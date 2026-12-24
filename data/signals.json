@@ -1,9 +1,417 @@
 {
-  "generated_at": null,
+  "generated_at": "2026-12-24T18:16:54+00:00",
   "currency": "IDR",
-  "usd_idr": null,
+  "usd_idr": 18433.16,
   "assumptions": {
+    "usdt_approx_usd": true,
+    "cost_per_side_pct": 0.5,
+    "stop_loss_pct": 4.0,
+    "take_profit_pct": 8.0,
     "signal_score_is_probability": false
   },
-  "signals": []
+  "signals": [
+    {
+      "symbol": "LTCUSDT",
+      "score": 54,
+      "status": "WATCH",
+      "price_usdt": 42.38,
+      "price_idr": 781197.19234622,
+      "change_24h_pct": -0.259,
+      "rsi_5m": 49.25,
+      "rvol": 0.83,
+      "buy_pressure_pct": 57.6,
+      "return_15m_pct": 0.094,
+      "return_30m_pct": -0.024,
+      "reasons": [
+        "Harga di atas EMA9",
+        "EMA9 > EMA21",
+        "EMA21 > EMA50",
+        "RSI momentum",
+        "Taker buy dominan",
+        "Perubahan 24h tidak terlalu lemah"
+      ],
+      "analyzed_at": "2026-12-24T18:16:42+00:00"
+    },
+    {
+      "symbol": "SOXSBUSDT",
+      "score": 48,
+      "status": "WATCH",
+      "price_usdt": 37.3,
+      "price_idr": 687556.7549436999,
+      "change_24h_pct": -0.374,
+      "rsi_5m": 83.33,
+      "rvol": 0.0,
+      "buy_pressure_pct": 50.0,
+      "return_15m_pct": 0.702,
+      "return_30m_pct": 1.524,
+      "reasons": [
+        "Harga di atas EMA9",
+        "EMA9 > EMA21",
+        "EMA21 > EMA50",
+        "Momentum 15m positif",
+        "Momentum 30m positif",
+        "Perubahan 24h tidak terlalu lemah"
+      ],
+      "analyzed_at": "2026-12-24T18:16:46+00:00"
+    },
+    {
+      "symbol": "TRXUSDT",
+      "score": 44,
+      "status": "WATCH",
+      "price_usdt": 0.2871,
+      "price_idr": 5292.1593657999,
+      "change_24h_pct": 1.127,
+      "rsi_5m": 47.06,
+      "rvol": 0.07,
+      "buy_pressure_pct": 78.9,
+      "return_15m_pct": 0.07,
+      "return_30m_pct": 0.035,
+      "reasons": [
+        "Harga di atas EMA9",
+        "EMA9 > EMA21",
+        "EMA21 > EMA50",
+        "Taker buy dominan",
+        "Perubahan 24h tidak terlalu lemah"
+      ],
+      "analyzed_at": "2026-12-24T18:16:40+00:00"
+    },
+    {
+      "symbol": "CYBERUSDT",
+      "score": 44,
+      "status": "WATCH",
+      "price_usdt": 0.163,
+      "price_idr": 3004.604585947,
+      "change_24h_pct": 5.844,
+      "rsi_5m": 50.0,
+      "rvol": 6.77,
+      "buy_pressure_pct": 44.3,
+      "return_15m_pct": 0.617,
+      "return_30m_pct": 0.0,
+      "reasons": [
+        "Harga di atas EMA9",
+        "RSI momentum",
+        "RVOL tinggi",
+        "Momentum 15m positif",
+        "Perubahan 24h tidak terlalu lemah"
+      ],
+      "analyzed_at": "2026-12-24T18:16:54+00:00"
+    },
+    {
+      "symbol": "EURUSDT",
+      "score": 42,
+      "status": "WATCH",
+      "price_usdt": 1.0716,
+      "price_idr": 19752.971007980403,
+      "change_24h_pct": 0.3,
+      "rsi_5m": 54.55,
+      "rvol": 0.11,
+      "buy_pressure_pct": 31.2,
+      "return_15m_pct": 0.0,
+      "return_30m_pct": -0.009,
+      "reasons": [
+        "Harga di atas EMA9",
+        "EMA9 > EMA21",
+        "EMA21 > EMA50",
+        "RSI momentum",
+        "Perubahan 24h tidak terlalu lemah"
+      ],
+      "analyzed_at": "2026-12-24T18:16:50+00:00"
+    },
+    {
+      "symbol": "OPGUSDT",
+      "score": 40,
+      "status": "WATCH",
+      "price_usdt": 0.1506,
+      "price_idr": 2776.0334395314003,
+      "change_24h_pct": 10.249,
+      "rsi_5m": 47.37,
+      "rvol": 0.02,
+      "buy_pressure_pct": 0.0,
+      "return_15m_pct": -0.066,
+      "return_30m_pct": 1.006,
+      "reasons": [
+        "Harga di atas EMA9",
+        "EMA9 > EMA21",
+        "EMA21 > EMA50",
+        "Momentum 30m positif",
+        "Perubahan 24h tidak terlalu lemah"
+      ],
+      "analyzed_at": "2026-12-24T18:16:50+00:00"
+    },
+    {
+      "symbol": "MMTUSDT",
+      "score": 36,
+      "status": "WATCH",
+      "price_usdt": 0.1575,
+      "price_idr": 2903.2222226175,
+      "change_24h_pct": 8.465,
+      "rsi_5m": 31.88,
+      "rvol": 0.52,
+      "buy_pressure_pct": 66.0,
+      "return_15m_pct": -0.442,
+      "return_30m_pct": 0.0,
+      "reasons": [
+        "EMA9 > EMA21",
+        "EMA21 > EMA50",
+        "Taker buy dominan",
+        "Perubahan 24h tidak terlalu lemah"
+      ],
+      "analyzed_at": "2026-12-24T18:16:46+00:00"
+    },
+    {
+      "symbol": "ZECUSDT",
+      "score": 34,
+      "status": "WATCH",
+      "price_usdt": 775.4,
+      "price_idr": 14293069.9137626,
+      "change_24h_pct": 9.646,
+      "rsi_5m": 50.09,
+      "rvol": 0.6,
+      "buy_pressure_pct": 40.5,
+      "return_15m_pct": -0.103,
+      "return_30m_pct": -0.958,
+      "reasons": [
+        "EMA9 > EMA21",
+        "EMA21 > EMA50",
+        "RSI momentum",
+        "Perubahan 24h tidak terlalu lemah"
+      ],
+      "analyzed_at": "2026-12-24T18:16:37+00:00"
+    },
+    {
+      "symbol": "HOMEUSDT",
+      "score": 34,
+      "status": "WATCH",
+      "price_usdt": 0.00853,
+      "price_idr": 157.23482894556997,
+      "change_24h_pct": 5.839,
+      "rsi_5m": 48.11,
+      "rvol": 0.23,
+      "buy_pressure_pct": 38.1,
+      "return_15m_pct": -1.841,
+      "return_30m_pct": -0.698,
+      "reasons": [
+        "EMA9 > EMA21",
+        "EMA21 > EMA50",
+        "RSI momentum",
+        "Perubahan 24h tidak terlalu lemah"
+      ],
+      "analyzed_at": "2026-12-24T18:16:42+00:00"
+    },
+    {
+      "symbol": "XAUTUSDT",
+      "score": 34,
+      "status": "WATCH",
+      "price_usdt": 3618.52,
+      "price_idr": 66700747.15546588,
+      "change_24h_pct": 0.755,
+      "rsi_5m": 50.7,
+      "rvol": 0.14,
+      "buy_pressure_pct": 99.6,
+      "return_15m_pct": 0.061,
+      "return_30m_pct": 0.108,
+      "reasons": [
+        "Harga di atas EMA9",
+        "RSI momentum",
+        "Taker buy dominan",
+        "Perubahan 24h tidak terlalu lemah"
+      ],
+      "analyzed_at": "2026-12-24T18:16:44+00:00"
+    },
+    {
+      "symbol": "BMTUSDT",
+      "score": 34,
+      "status": "WATCH",
+      "price_usdt": 0.01613,
+      "price_idr": 297.32682190996996,
+      "change_24h_pct": 11.134,
+      "rsi_5m": 50.0,
+      "rvol": 0.66,
+      "buy_pressure_pct": 11.2,
+      "return_15m_pct": 0.062,
+      "return_30m_pct": 0.311,
+      "reasons": [
+        "Harga di atas EMA9",
+        "EMA9 > EMA21",
+        "RSI momentum",
+        "Perubahan 24h tidak terlalu lemah"
+      ],
+      "analyzed_at": "2026-12-24T18:16:44+00:00"
+    },
+    {
+      "symbol": "ALLOUSDT",
+      "score": 34,
+      "status": "WATCH",
+      "price_usdt": 0.1733,
+      "price_idr": 3194.4661027277,
+      "change_24h_pct": -5.301,
+      "rsi_5m": 66.2,
+      "rvol": 0.53,
+      "buy_pressure_pct": 44.5,
+      "return_15m_pct": -3.238,
+      "return_30m_pct": -2.366,
+      "reasons": [
+        "EMA9 > EMA21",
+        "EMA21 > EMA50",
+        "RSI momentum",
+        "Perubahan 24h tidak terlalu lemah"
+      ],
+      "analyzed_at": "2026-12-24T18:16:48+00:00"
+    },
+    {
+      "symbol": "PAXGUSDT",
+      "score": 34,
+      "status": "WATCH",
+      "price_usdt": 3610.29,
+      "price_idr": 66549042.27361101,
+      "change_24h_pct": 0.68,
+      "rsi_5m": 54.0,
+      "rvol": 0.03,
+      "buy_pressure_pct": 100.0,
+      "return_15m_pct": 0.04,
+      "return_30m_pct": 0.099,
+      "reasons": [
+        "Harga di atas EMA9",
+        "RSI momentum",
+        "Taker buy dominan",
+        "Perubahan 24h tidak terlalu lemah"
+      ],
+      "analyzed_at": "2026-12-24T18:16:49+00:00"
+    },
+    {
+      "symbol": "PLUMEUSDT",
+      "score": 34,
+      "status": "WATCH",
+      "price_usdt": 0.00908,
+      "price_idr": 167.37306527852,
+      "change_24h_pct": 14.591,
+      "rsi_5m": 48.84,
+      "rvol": 0.1,
+      "buy_pressure_pct": 28.5,
+      "return_15m_pct": -0.656,
+      "return_30m_pct": 0.11,
+      "reasons": [
+        "EMA9 > EMA21",
+        "EMA21 > EMA50",
+        "RSI momentum",
+        "Perubahan 24h tidak terlalu lemah"
+      ],
+      "analyzed_at": "2026-12-24T18:16:52+00:00"
+    },
+    {
+      "symbol": "BABYUSDT",
+      "score": 32,
+      "status": "WATCH",
+      "price_usdt": 0.00511,
+      "price_idr": 94.19343211159,
+      "change_24h_pct": 11.087,
+      "rsi_5m": 40.54,
+      "rvol": 0.06,
+      "buy_pressure_pct": 98.3,
+      "return_15m_pct": 0.591,
+      "return_30m_pct": 0.196,
+      "reasons": [
+        "Harga di atas EMA9",
+        "Taker buy dominan",
+        "Momentum 15m positif",
+        "Perubahan 24h tidak terlalu lemah"
+      ],
+      "analyzed_at": "2026-12-24T18:16:47+00:00"
+    },
+    {
+      "symbol": "DIAUSDT",
+      "score": 28,
+      "status": "WATCH",
+      "price_usdt": 0.1737,
+      "price_idr": 3201.8393655153,
+      "change_24h_pct": -6.044,
+      "rsi_5m": 47.83,
+      "rvol": 0.04,
+      "buy_pressure_pct": 79.7,
+      "return_15m_pct": -0.172,
+      "return_30m_pct": -0.743,
+      "reasons": [
+        "EMA9 > EMA21",
+        "Taker buy dominan",
+        "Perubahan 24h tidak terlalu lemah"
+      ],
+      "analyzed_at": "2026-12-24T18:16:44+00:00"
+    },
+    {
+      "symbol": "PUMPUSDT",
+      "score": 24,
+      "status": "WATCH",
+      "price_usdt": 0.003023,
+      "price_idr": 55.723433517287,
+      "change_24h_pct": 14.975,
+      "rsi_5m": 33.06,
+      "rvol": 0.36,
+      "buy_pressure_pct": 57.3,
+      "return_15m_pct": -0.918,
+      "return_30m_pct": -0.788,
+      "reasons": [
+        "EMA21 > EMA50",
+        "Taker buy dominan",
+        "Perubahan 24h tidak terlalu lemah"
+      ],
+      "analyzed_at": "2026-12-24T18:16:40+00:00"
+    },
+    {
+      "symbol": "AVAXUSDT",
+      "score": 24,
+      "status": "WATCH",
+      "price_usdt": 5.985,
+      "price_idr": 110322.444459465,
+      "change_24h_pct": 4.229,
+      "rsi_5m": 29.87,
+      "rvol": 0.07,
+      "buy_pressure_pct": 62.1,
+      "return_15m_pct": -0.2,
+      "return_30m_pct": -0.73,
+      "reasons": [
+        "EMA21 > EMA50",
+        "Taker buy dominan",
+        "Perubahan 24h tidak terlalu lemah"
+      ],
+      "analyzed_at": "2026-12-24T18:16:45+00:00"
+    },
+    {
+      "symbol": "XLMUSDT",
+      "score": 24,
+      "status": "WATCH",
+      "price_usdt": 0.1195,
+      "price_idr": 2202.7622577955,
+      "change_24h_pct": 4.641,
+      "rsi_5m": 42.42,
+      "rvol": 0.06,
+      "buy_pressure_pct": 60.1,
+      "return_15m_pct": -0.417,
+      "return_30m_pct": -0.167,
+      "reasons": [
+        "EMA21 > EMA50",
+        "Taker buy dominan",
+        "Perubahan 24h tidak terlalu lemah"
+      ],
+      "analyzed_at": "2026-12-24T18:16:47+00:00"
+    },
+    {
+      "symbol": "GOOGLBUSDT",
+      "score": 24,
+      "status": "WATCH",
+      "price_usdt": 292.54,
+      "price_idr": 5392435.73971126,
+      "change_24h_pct": 1.256,
+      "rsi_5m": 41.33,
+      "rvol": 0.08,
+      "buy_pressure_pct": 0.0,
+      "return_15m_pct": -0.205,
+      "return_30m_pct": -0.194,
+      "reasons": [
+        "EMA9 > EMA21",
+        "EMA21 > EMA50",
+        "Perubahan 24h tidak terlalu lemah"
+      ],
+      "analyzed_at": "2026-12-24T18:16:48+00:00"
+    }
+  ]
 }

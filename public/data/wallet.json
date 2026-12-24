@@ -5,8 +5,27 @@
   "cash_idr": 1000000,
   "positions": [],
   "trades": [],
-  "equity_history": [],
+  "equity_history": [
+    {
+      "timestamp": "2026-12-24T18:16:54+00:00",
+      "equity_idr": 1000000.0,
+      "cash_idr": 1000000,
+      "total_pnl_idr": 0.0,
+      "total_pnl_pct": 0.0
+    }
+  ],
   "created_at": null,
-  "updated_at": null,
-  "last_run": null
+  "updated_at": "2026-12-24T18:16:54+00:00",
+  "last_run": {
+    "equity_idr": 1000000.0,
+    "cash_idr": 1000000,
+    "total_pnl_idr": 0.0,
+    "total_pnl_pct": 0.0,
+    "closed_pnl_idr": 0,
+    "closed_trades": 0,
+    "win_rate_pct": 0,
+    "open_positions": 0,
+    "updated_at": "2026-12-24T18:16:54+00:00",
+    "usd_idr": 18433.16
+  }
 }
