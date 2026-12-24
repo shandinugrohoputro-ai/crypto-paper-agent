@@ -4,7 +4,7 @@
   "initial_cash_usd": 1000.0,
   "initial_usd_idr": 18433.16,
   "initial_cash_idr": 18433156.97,
-  "cash_idr": 14746525.576,
+  "cash_idr": 7348754.178225396,
   "positions": [
     {
       "symbol": "GALAUSDT",
@@ -18,7 +18,36 @@
       "take_profit_usdt": 0.0011233889999999998,
       "opened_at": "2026-12-24T18:24:53+00:00",
       "signal_score": 84,
-      "last_price_usdt": 0.001035
+      "last_price_usdt": 0.001068,
+      "unrealized_pnl_pct": 2.675
+    },
+    {
+      "symbol": "OPGUSDT",
+      "quantity": 1314.039023862685,
+      "entry_price_usdt": 0.1528605,
+      "market_entry_price_usdt": 0.1521,
+      "entry_price_idr": 2817.7015908598246,
+      "entry_total_idr": 3702569.85,
+      "allocation_idr": 3702569.85,
+      "stop_loss_usdt": 0.14674608,
+      "take_profit_usdt": 0.16508934000000003,
+      "opened_at": "2026-12-24T18:32:38+00:00",
+      "signal_score": 96,
+      "last_price_usdt": 0.1521
+    },
+    {
+      "symbol": "SOMIUSDT",
+      "quantity": 1177.494649163292,
+      "entry_price_usdt": 0.17024699999999998,
+      "market_entry_price_usdt": 0.1694,
+      "entry_price_idr": 3138.189674501343,
+      "entry_total_idr": 3695201.55,
+      "allocation_idr": 3695201.55,
+      "stop_loss_usdt": 0.16343711999999996,
+      "take_profit_usdt": 0.18386676,
+      "opened_at": "2026-12-24T18:32:38+00:00",
+      "signal_score": 76,
+      "last_price_usdt": 0.1694
     }
   ],
   "trades": [],
@@ -29,21 +58,28 @@
       "cash_idr": 14746525.58,
       "total_pnl_idr": -1417.7,
       "total_pnl_pct": -0.008
+    },
+    {
+      "timestamp": "2026-12-24T18:32:38+00:00",
+      "equity_idr": 18406103.31,
+      "cash_idr": 7348754.18,
+      "total_pnl_idr": -27053.66,
+      "total_pnl_pct": -0.147
     }
   ],
   "created_at": "2026-12-24T18:24:22+00:00",
-  "updated_at": "2026-12-24T18:24:54+00:00",
+  "updated_at": "2026-12-24T18:32:38+00:00",
   "last_run": {
-    "equity_idr": 18431739.27,
-    "cash_idr": 14746525.58,
-    "total_pnl_idr": -1417.7,
-    "total_pnl_pct": -0.008,
+    "equity_idr": 18406103.31,
+    "cash_idr": 7348754.18,
+    "total_pnl_idr": -27053.66,
+    "total_pnl_pct": -0.147,
     "closed_pnl_idr": 0,
     "closed_trades": 0,
     "win_rate_pct": 0,
-    "open_positions": 1,
+    "open_positions": 3,
     "max_open_positions": 5,
-    "updated_at": "2026-12-24T18:24:54+00:00",
+    "updated_at": "2026-12-24T18:32:38+00:00",
     "usd_idr": 18433.16,
     "initial_cash_usd": 1000.0
   }
