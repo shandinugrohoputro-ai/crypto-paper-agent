@@ -1,0 +1,1 @@
+[build]\n  publish = "public"\n\n[[headers]]\n  for = "/data/*"\n  [headers.values]\n    Cache-Control = "public, max-age=60, must-revalidate"\n

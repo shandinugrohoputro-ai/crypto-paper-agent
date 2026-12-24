@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f4f7fb"><title>Crypto Paper Agent</title>
+<style>
+:root{--bg:#f4f7fb;--card:#fff;--ink:#172033;--muted:#64748b;--line:#e6ebf2;--green:#087f5b;--red:#c0392b;--blue:#2457c5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,Arial}
+.wrap{max-width:1180px;margin:auto;padding:26px 18px 48px}.top{display:flex;justify-content:space-between;gap:16px;align-items:center;margin-bottom:22px}
+h1{font-size:clamp(24px,4vw,34px);margin:0;letter-spacing:-.04em}.sub,.stamp{color:var(--muted)}.stamp{font-size:12px;text-align:right}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:17px;box-shadow:0 4px 16px #17203308}
+.metric-label{font-size:12px;color:var(--muted);font-weight:650}.metric{font-size:clamp(20px,3vw,28px);font-weight:750;letter-spacing:-.03em;margin-top:7px;overflow-wrap:anywhere}
+.positive{color:var(--green)}.negative{color:var(--red)}.section{margin-top:22px}.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
+h2{font-size:18px;margin:0}.pill{display:inline-block;border-radius:999px;padding:4px 9px;font-size:11px;font-weight:750;background:#eaf1ff;color:var(--blue);white-space:nowrap}.pill.strong{background:#e8f7ef;color:var(--green)}
+.table-wrap{overflow-x:auto}.table{width:100%;border-collapse:collapse;white-space:nowrap}.table th,.table td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--line);font-size:13px}.table th{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.empty{padding:22px;text-align:center;color:var(--muted)}.foot{margin-top:22px;color:var(--muted);font-size:12px}.error{color:var(--red);font-size:13px}
+@media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.top{align-items:flex-start;flex-direction:column}.stamp{text-align:left}}
+@media(max-width:420px){.wrap{padding:18px 12px 36px}.grid{gap:9px}.card{padding:13px}.metric{font-size:20px}}
+</style></head>
+<body><main class="wrap">
+<header class="top"><div><h1>Crypto Paper Agent</h1><div class="sub">Binance market scanner · Paper wallet IDR · Tidak mengirim order sungguhan</div></div><div class="stamp" id="updated">Memuat data…</div></header>
+<section class="grid">
+<article class="card"><div class="metric-label">Total Equity</div><div class="metric" id="equity">—</div></article>
+<article class="card"><div class="metric-label">Total PnL</div><div class="metric" id="pnl">—</div><div class="metric-label" id="pnlPct"></div></article>
+<article class="card"><div class="metric-label">Saldo Cash</div><div class="metric" id="cash">—</div></article>
+<article class="card"><div class="metric-label">Win Rate</div><div class="metric" id="winrate">—</div><div class="metric-label" id="tradeCount"></div></article>
+</section>
+<section class="section card"><div class="section-head"><h2>Posisi Aktif</h2><span class="pill" id="positionCount">0 posisi</span></div>
+<div class="table-wrap"><table class="table"><thead><tr><th>Pair</th><th>Entry USDT</th><th>Harga terakhir</th><th>Qty</th><th>Unrealized</th><th>SL</th><th>TP</th></tr></thead><tbody id="positions"></tbody></table></div></section>
+<section class="section card"><div class="section-head"><h2>Sinyal Terbaru</h2><span class="pill" id="signalTime">—</span></div>
+<div class="table-wrap"><table class="table"><thead><tr><th>Pair</th><th>Status</th><th>Score</th><th>Harga IDR</th><th>RSI</th><th>RVOL</th><th>24 jam</th></tr></thead><tbody id="signals"></tbody></table></div></section>
+<section class="section card"><div class="section-head"><h2>Riwayat Trade Terakhir</h2></div>
+<div class="table-wrap"><table class="table"><thead><tr><th>Pair</th><th>Exit</th><th>PnL IDR</th><th>PnL %</th><th>Ditutup</th></tr></thead><tbody id="trades"></tbody></table></div></section>
+<p class="foot">Data diperbarui GitHub Actions sekitar satu kali per jam. Skor sinyal adalah skor heuristik, bukan probabilitas profit. Konversi memakai pendekatan 1 USDT ≈ 1 USD × kurs USD/IDR. Biaya+slippage simulasi 0,5% per sisi. SL/TP hanya diperiksa saat workflow berjalan; level dapat terlewati di antara jadwal. Bukan saran investasi.</p>
+<p class="error" id="error"></p></main>
+<script>
+const money=n=>new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(Number(n||0));
+const number=(n,d=2)=>Number(n||0).toLocaleString('id-ID',{maximumFractionDigits:d});
+const cls=n=>Number(n)>=0?'positive':'negative';
+async function getJSON(p){const r=await fetch(p+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error(p+' HTTP '+r.status);return r.json()}
+const empty=(n,s)=>`<tr><td class="empty" colspan="${n}">${s}</td></tr>`;
+async function render(){try{
+ const [w,sd]=await Promise.all([getJSON('./data/wallet.json'),getJSON('./data/signals.json')]);const x=w.last_run||{};
+ document.getElementById('equity').textContent=money(x.equity_idr);
+ const pnl=Number(x.total_pnl_idr||0),pp=Number(x.total_pnl_pct||0),pe=document.getElementById('pnl');
+ pe.textContent=money(pnl);pe.className='metric '+cls(pnl);
+ const ppe=document.getElementById('pnlPct');ppe.textContent=(pp>=0?'+':'')+number(pp)+'%';ppe.className='metric-label '+cls(pp);
+ document.getElementById('cash').textContent=money(x.cash_idr);document.getElementById('winrate').textContent=number(x.win_rate_pct)+'%';
+ document.getElementById('tradeCount').textContent=(x.closed_trades||0)+' trade selesai';
+ document.getElementById('updated').textContent='Update: '+(x.updated_at||w.updated_at||'—')+' · USD/IDR '+number(x.usd_idr,0);
+ const pos=w.positions||[];document.getElementById('positionCount').textContent=pos.length+' posisi';
+ document.getElementById('positions').innerHTML=pos.length?pos.map(p=>{const last=Number(p.last_price_usdt||p.market_entry_price_usdt||p.entry_price_usdt),change=(last/Number(p.entry_price_usdt)-1)*100;
+ return `<tr><td><b>${p.symbol}</b></td><td>${number(p.entry_price_usdt,8)}</td><td>${number(last,8)}</td><td>${number(p.quantity,6)}</td><td class="${cls(change)}">${change>=0?'+':''}${number(change)}%</td><td>${number(p.stop_loss_usdt,8)}</td><td>${number(p.take_profit_usdt,8)}</td></tr>`}).join(''):empty(7,'Belum ada posisi aktif.');
+ const sig=sd.signals||[];document.getElementById('signalTime').textContent='Scan: '+(sd.generated_at||'—');
+ document.getElementById('signals').innerHTML=sig.length?sig.slice(0,20).map(s=>`<tr><td><b>${s.symbol}</b></td><td><span class="pill ${s.status==='SETUP KUAT'?'strong':''}">${s.status}</span></td><td>${s.score}/100</td><td>${money(s.price_idr)}</td><td>${number(s.rsi_5m,1)}</td><td>${number(s.rvol)}x</td><td class="${cls(s.change_24h_pct)}">${number(s.change_24h_pct)}%</td></tr>`).join(''):empty(7,'Belum ada sinyal.');
+ const trades=(w.trades||[]).slice(-12).reverse();document.getElementById('trades').innerHTML=trades.length?trades.map(t=>`<tr><td><b>${t.symbol}</b></td><td>${t.exit_reason}</td><td class="${cls(t.pnl_idr)}">${money(t.pnl_idr)}</td><td class="${cls(t.pnl_pct)}">${number(t.pnl_pct)}%</td><td>${t.closed_at||'—'}</td></tr>`).join(''):empty(5,'Belum ada trade yang ditutup.');
+ }catch(e){document.getElementById('error').textContent='Gagal memuat data: '+e.message+'. Pastikan workflow GitHub Actions berhasil.'}}
+render();setInterval(render,60000);
+</script></body></html>

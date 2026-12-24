@@ -1,0 +1,9 @@
+{
+  "generated_at": null,
+  "currency": "IDR",
+  "usd_idr": null,
+  "assumptions": {
+    "signal_score_is_probability": false
+  },
+  "signals": []
+}

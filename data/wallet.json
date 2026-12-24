@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "currency": "IDR",
+  "initial_cash_idr": 1000000,
+  "cash_idr": 1000000,
+  "positions": [],
+  "trades": [],
+  "equity_history": [],
+  "created_at": null,
+  "updated_at": null,
+  "last_run": null
+}
