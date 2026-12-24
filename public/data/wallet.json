@@ -2,11 +2,45 @@
   "schema_version": 1,
   "currency": "IDR",
   "initial_cash_idr": 1000000,
-  "cash_idr": 1000000,
-  "positions": [],
+  "cash_idr": 800000.0,
+  "positions": [
+    {
+      "symbol": "SOXSBUSDT",
+      "quantity": 0.2917846818233434,
+      "entry_price_usdt": 37.184999999999995,
+      "market_entry_price_usdt": 37.0,
+      "entry_price_idr": 685436.9418922649,
+      "entry_total_idr": 200000.0,
+      "allocation_idr": 200000.0,
+      "stop_loss_usdt": 35.697599999999994,
+      "take_profit_usdt": 40.1598,
+      "opened_at": "2026-12-24T17:53:46+00:00",
+      "signal_score": 74,
+      "last_price_usdt": 37.0
+    }
+  ],
   "trades": [],
-  "equity_history": [],
+  "equity_history": [
+    {
+      "timestamp": "2026-12-24T17:53:46+00:00",
+      "equity_idr": 998545.11,
+      "cash_idr": 800000.0,
+      "total_pnl_idr": -1454.89,
+      "total_pnl_pct": -0.145
+    }
+  ],
   "created_at": null,
-  "updated_at": null,
-  "last_run": null
+  "updated_at": "2026-12-24T17:53:46+00:00",
+  "last_run": {
+    "equity_idr": 998545.11,
+    "cash_idr": 800000.0,
+    "total_pnl_idr": -1454.89,
+    "total_pnl_pct": -0.145,
+    "closed_pnl_idr": 0,
+    "closed_trades": 0,
+    "win_rate_pct": 0,
+    "open_positions": 1,
+    "updated_at": "2026-12-24T17:53:46+00:00",
+    "usd_idr": 18433.16
+  }
 }
