@@ -8,14 +8,9 @@ on:
 permissions:
   contents: write
 
-concurrency:
-  group: crypto-paper-agent
-  cancel-in-progress: false
-
 jobs:
   simulate:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
     env:
       INITIAL_CASH_USD: "1000"
       MAX_OPEN_POSITIONS: "5"
@@ -26,41 +21,36 @@ jobs:
       STOP_LOSS_PCT: "4"
       TAKE_PROFIT_PCT: "8"
       COST_PER_SIDE: "0.005"
-
+      MAX_ENTRY_RET15_PCT: "3"
+      MAX_ENTRY_RET30_PCT: "6"
+      MAX_ENTRY_CHANGE24_PCT: "35"
+      MAX_POSITION_EQUITY_PCT: "20"
     steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@v4
-        with:
-          persist-credentials: true
-
-      - name: Setup Python
+      - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-          cache: "pip"
-
-      - name: Install requirements
+      - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt
-
+          pip install requests
       - name: Run Crypto Paper Agent
         run: python scripts/sim_bot.py
-
-      - name: Update dashboard data
+      - name: Publish dashboard data
         run: |
           mkdir -p public/data
           cp data/wallet.json public/data/wallet.json
           cp data/signals.json public/data/signals.json
-
-      - name: Commit updated data
+      - name: Commit updated paper data
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/wallet.json data/signals.json public/data/wallet.json public/data/signals.json
-          if ! git diff --cached --quiet; then
-            git commit -m "Update crypto paper trading data"
-            git push
+          if git diff --cached --quiet; then
+            echo "No data changes to commit."
           else
-            echo "No data changes to commit"
+            git commit -m "Update paper trading data"
+            git push
           fi
