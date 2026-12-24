@@ -54,7 +54,7 @@ function connectBinance(){
  if(ws){try{ws.close()}catch(e){}}
  clearTimeout(reconnectTimer);
  const streams=unique.map(s=>s+'@ticker').join('/');
- ws=new WebSocket('wss://stream.binance.com:9443/stream?streams='+streams);
+ ws=new WebSocket('wss://data-stream.binance.vision/stream?streams='+streams);
  setLiveStatus(false,'Menghubungkan ke Binance…');
  ws.onopen=()=>setLiveStatus(true,'Stream aktif');
  ws.onmessage=event=>{
