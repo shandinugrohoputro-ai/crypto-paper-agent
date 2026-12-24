@@ -1,31 +1,50 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "currency": "IDR",
-  "initial_cash_idr": 1000000,
-  "cash_idr": 1000000,
-  "positions": [],
+  "initial_cash_usd": 1000.0,
+  "initial_usd_idr": 18433.16,
+  "initial_cash_idr": 18433156.97,
+  "cash_idr": 14746525.576,
+  "positions": [
+    {
+      "symbol": "GALAUSDT",
+      "quantity": 192275.33829485427,
+      "entry_price_usdt": 0.0010401749999999997,
+      "market_entry_price_usdt": 0.001035,
+      "entry_price_idr": 19.17370905022957,
+      "entry_total_idr": 3686631.39,
+      "allocation_idr": 3686631.39,
+      "stop_loss_usdt": 0.0009985679999999998,
+      "take_profit_usdt": 0.0011233889999999998,
+      "opened_at": "2026-12-24T18:24:53+00:00",
+      "signal_score": 84,
+      "last_price_usdt": 0.001035
+    }
+  ],
   "trades": [],
   "equity_history": [
     {
-      "timestamp": "2026-12-24T18:16:54+00:00",
-      "equity_idr": 1000000.0,
-      "cash_idr": 1000000,
-      "total_pnl_idr": 0.0,
-      "total_pnl_pct": 0.0
+      "timestamp": "2026-12-24T18:24:54+00:00",
+      "equity_idr": 18431739.27,
+      "cash_idr": 14746525.58,
+      "total_pnl_idr": -1417.7,
+      "total_pnl_pct": -0.008
     }
   ],
-  "created_at": null,
-  "updated_at": "2026-12-24T18:16:54+00:00",
+  "created_at": "2026-12-24T18:24:22+00:00",
+  "updated_at": "2026-12-24T18:24:54+00:00",
   "last_run": {
-    "equity_idr": 1000000.0,
-    "cash_idr": 1000000,
-    "total_pnl_idr": 0.0,
-    "total_pnl_pct": 0.0,
+    "equity_idr": 18431739.27,
+    "cash_idr": 14746525.58,
+    "total_pnl_idr": -1417.7,
+    "total_pnl_pct": -0.008,
     "closed_pnl_idr": 0,
     "closed_trades": 0,
     "win_rate_pct": 0,
-    "open_positions": 0,
-    "updated_at": "2026-12-24T18:16:54+00:00",
-    "usd_idr": 18433.16
+    "open_positions": 1,
+    "max_open_positions": 5,
+    "updated_at": "2026-12-24T18:24:54+00:00",
+    "usd_idr": 18433.16,
+    "initial_cash_usd": 1000.0
   }
 }
