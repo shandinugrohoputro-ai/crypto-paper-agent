@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-# Crypto Paper Agent v4: Binance public Spot market data; simulated trades only.
+# Crypto Paper Agent v5: accumulation + early rebound + momentum scanner.
+# Binance public Spot data only. Paper trading; no real orders.
+
 import os
 import sys
 import time
@@ -24,11 +26,21 @@ MAX_UNIVERSE = int(os.getenv("MAX_UNIVERSE", "150"))
 MIN_SCORE = int(os.getenv("MIN_SIGNAL_SCORE", "72"))
 MAX_SIGNALS = int(os.getenv("MAX_SIGNALS", "30"))
 
-# Prevent automatic entries after an unusually sharp short-term move.
 MAX_ENTRY_RET15_PCT = float(os.getenv("MAX_ENTRY_RET15_PCT", "3.0"))
 MAX_ENTRY_RET30_PCT = float(os.getenv("MAX_ENTRY_RET30_PCT", "6.0"))
 MAX_ENTRY_CHANGE24_PCT = float(os.getenv("MAX_ENTRY_CHANGE24_PCT", "35.0"))
 MAX_POSITION_EQUITY_PCT = float(os.getenv("MAX_POSITION_EQUITY_PCT", "20")) / 100
+
+# Rebound-specific thresholds. These can be changed in GitHub Actions env.
+MIN_REBOUND_SCORE = int(os.getenv("MIN_REBOUND_SCORE", "70"))
+MIN_STRONG_REBOUND_SCORE = int(os.getenv("MIN_STRONG_REBOUND_SCORE", "78"))
+MIN_REBOUND_RVOL = float(os.getenv("MIN_REBOUND_RVOL", "1.15"))
+MAX_DISTANCE_FROM_24H_LOW_PCT = float(os.getenv("MAX_DISTANCE_FROM_24H_LOW_PCT", "8.0"))
+MAX_24H_DRAWDOWN_PCT = float(os.getenv("MAX_24H_DRAWDOWN_PCT", "18.0"))
+
+# 500 x 5m ~= 41 hours; 720 x 1h ~= 30 days of broader trend context.
+KLINES_5M_LIMIT = int(os.getenv("KLINES_5M_LIMIT", "500"))
+KLINES_1H_LIMIT = int(os.getenv("KLINES_1H_LIMIT", "720"))
 
 BASES = [
     "https://data-api.binance.vision",
@@ -38,18 +50,17 @@ BASES = [
     "https://api.binance.com",
 ]
 S = requests.Session()
-S.headers["User-Agent"] = "CryptoPaperAgent/4.0"
+S.headers["User-Agent"] = "CryptoPaperAgent/5.0"
 
-# Stablecoins, fiat-linked assets, tokenized commodities and known tokenized securities.
 EXCLUDED_BASES = {
-    # Stablecoins / fiat-linked
+    # Stablecoins / fiat-linked assets
     "USDC", "FDUSD", "TUSD", "USDP", "DAI", "BUSD", "UST", "USTC",
     "EUR", "GBP", "AUD", "BRL", "TRY", "RUB", "UAH", "BIDR", "IDRT",
     "USDE", "USDD", "PYUSD", "EURC", "EURI", "AEUR", "USD1", "RWUSD",
-    "USDS", "USDT", "USTB", "USDJ", "USDX", "USDF",
+    "USDS", "USDT", "USTB", "USDJ", "USDX", "USDF", "RLUSD", "U",
     # Tokenized commodities / precious metals
     "PAXG", "XAUT", "KAU", "KAG",
-    # Tokenized equities / indices
+    # Known tokenized equities / indices
     "GOOGLB", "MSTRB", "COINB", "TSLAB", "AAPL", "AMZNB", "NVDA",
     "MSFT", "META", "QQQ", "SP500", "SOXSB", "MUB",
 }
@@ -57,17 +68,19 @@ LEVERAGED_SUFFIXES = ("UP", "DOWN", "BULL", "BEAR")
 EXCLUDED_SYMBOLS = {
     "EURUSDT", "PAXGUSDT", "XAUTUSDT", "GOOGLBUSDT", "MSTRBUSDT",
     "COINBUSDT", "TSLABUSDT", "SOXSBUSDT", "RWUSDUSDT", "USD1USDT",
-    "MUBUSDT",
+    "MUBUSDT", "RLUSDUSDT",
 }
+
 
 def now():
     return datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds")
+
 
 def api(path, params=None):
     errors = []
     for base in BASES:
         try:
-            response = S.get(base + path, params=params or {}, timeout=15)
+            response = S.get(base + path, params=params or {}, timeout=20)
             if response.status_code in (418, 429):
                 errors.append(f"{base} HTTP {response.status_code}")
                 continue
@@ -76,6 +89,7 @@ def api(path, params=None):
         except requests.RequestException as exc:
             errors.append(f"{base}: {exc}")
     raise RuntimeError("Binance API unavailable: " + " | ".join(errors[-3:]))
+
 
 def fx_rate():
     try:
@@ -87,6 +101,7 @@ def fx_rate():
     except Exception as exc:
         print("[WARN] FX fallback:", exc, file=sys.stderr)
     return float(os.getenv("USD_IDR_FALLBACK", "16000"))
+
 
 def load(path, default):
     if not path.exists():
@@ -100,6 +115,7 @@ def load(path, default):
             pass
         return default
 
+
 def save(path, obj):
     path.parent.mkdir(parents=True, exist_ok=True)
     temp_path = path.with_suffix(path.suffix + ".tmp")
@@ -108,6 +124,7 @@ def save(path, obj):
         encoding="utf-8",
     )
     temp_path.replace(path)
+
 
 def default_wallet(rate):
     initial_idr = round(INITIAL_CASH_USD * rate, 2)
@@ -127,24 +144,42 @@ def default_wallet(rate):
         "last_run": None,
     }
 
+
 def ema(values, period):
+    if not values:
+        return []
     alpha = 2 / (period + 1)
     output = [values[0]]
     for value in values[1:]:
         output.append(alpha * value + (1 - alpha) * output[-1])
     return output
 
-def rsi(values, period=14):
-    differences = [values[i] - values[i - 1] for i in range(1, len(values))]
-    recent = differences[-period:]
-    if not recent:
-        return 50.0
-    divisor = len(recent)
-    gains = sum(max(value, 0) for value in recent) / divisor
-    losses = sum(max(-value, 0) for value in recent) / divisor
-    if losses == 0:
-        return 100.0 if gains else 50.0
-    return 100 - 100 / (1 + gains / losses)
+
+def rsi_series(values, period=14):
+    output = [50.0] * len(values)
+    if len(values) <= period:
+        return output
+    gains = []
+    losses = []
+    for index in range(1, len(values)):
+        diff = values[index] - values[index - 1]
+        gains.append(max(diff, 0.0))
+        losses.append(max(-diff, 0.0))
+        if index >= period:
+            avg_gain = sum(gains[index - period:index]) / period
+            avg_loss = sum(losses[index - period:index]) / period
+            if avg_loss == 0:
+                output[index] = 100.0 if avg_gain else 50.0
+            else:
+                output[index] = 100 - 100 / (1 + avg_gain / avg_loss)
+    return output
+
+
+def safe_pct(current, previous):
+    if not previous:
+        return 0.0
+    return (current / previous - 1) * 100
+
 
 def universe():
     info = api("/api/v3/exchangeInfo")
@@ -195,53 +230,160 @@ def universe():
 
     return sorted(rows, key=lambda row: row["quote_volume"], reverse=True)[:MAX_UNIVERSE]
 
-def analyze(ticker, rate):
+
+def get_closed_klines(symbol, interval, limit):
     raw = api("/api/v3/klines", {
-        "symbol": ticker["symbol"],
-        "interval": "5m",
-        "limit": 121,
+        "symbol": symbol,
+        "interval": interval,
+        "limit": min(limit, 1000),
     })
-    # Binance includes the currently forming candle as the final row.
-    # Drop it so signals use only completed 5-minute candles.
+    # Exclude the currently forming candle; use completed candles only.
     if len(raw) > 1:
         raw = raw[:-1]
-    if len(raw) < 60:
+    return raw
+
+
+def analyze(ticker, rate):
+    raw5 = get_closed_klines(ticker["symbol"], "5m", KLINES_5M_LIMIT)
+    if len(raw5) < 100:
         return None
 
-    high = [float(row[2]) for row in raw]
-    close = [float(row[4]) for row in raw]
-    volume = [float(row[5]) for row in raw]
-    quote_volume = [float(row[7]) for row in raw]
-    taker_buy_quote = [float(row[10]) for row in raw]
+    high = [float(row[2]) for row in raw5]
+    low = [float(row[3]) for row in raw5]
+    close = [float(row[4]) for row in raw5]
+    volume = [float(row[5]) for row in raw5]
+    quote_volume = [float(row[7]) for row in raw5]
+    taker_buy_quote = [float(row[10]) for row in raw5]
 
     price = close[-1]
     e9 = ema(close, 9)
     e21 = ema(close, 21)
     e50 = ema(close, 50)
-    avg_volume = sum(volume[-21:-1]) / 20 or 1
-    rvol = volume[-1] / avg_volume
-    buy_pressure = (
-        taker_buy_quote[-1] / quote_volume[-1]
-        if quote_volume[-1] else 0.5
-    )
-    momentum = rsi(close)
+    rsi_values = rsi_series(close)
+    momentum = rsi_values[-1]
+    rsi_3bars_ago = rsi_values[-4] if len(rsi_values) >= 4 else momentum
+    rsi_rising = momentum > rsi_3bars_ago
+
+    avg_volume20 = sum(volume[-21:-1]) / max(len(volume[-21:-1]), 1)
+    rvol = volume[-1] / avg_volume20 if avg_volume20 else 0.0
+
+    # Compare recent taker-buy share with the preceding three completed candles.
+    recent_quote = sum(quote_volume[-3:])
+    recent_buy = sum(taker_buy_quote[-3:])
+    prior_quote = sum(quote_volume[-6:-3])
+    prior_buy = sum(taker_buy_quote[-6:-3])
+    buy_pressure_recent = recent_buy / recent_quote if recent_quote else 0.5
+    buy_pressure_prior = prior_buy / prior_quote if prior_quote else 0.5
+    buy_pressure_change = buy_pressure_recent - buy_pressure_prior
+
     ret15 = price / close[-4] - 1
     ret30 = price / close[-7] - 1
     breakout = price > max(high[-21:-1])
 
-    checks = [
+    # Short-term range and location relative to the recent 24h low.
+    lookback_24h = min(288, len(close))
+    low_24h = min(low[-lookback_24h:])
+    high_24h = max(high[-lookback_24h:])
+    distance_from_low = safe_pct(price, low_24h)
+    range_24h_pct = safe_pct(high_24h, low_24h)
+    near_24h_low = distance_from_low <= MAX_DISTANCE_FROM_24H_LOW_PCT
+
+    # Accumulation: price is relatively compressed while quote volume builds.
+    range_12 = max(high[-12:]) - min(low[-12:])
+    range_12_pct = (range_12 / price * 100) if price else 999
+    quote_recent6 = sum(quote_volume[-6:])
+    quote_prior6 = sum(quote_volume[-12:-6])
+    quote_volume_build = (
+        quote_recent6 / quote_prior6 if quote_prior6 > 0 else 1.0
+    )
+    tight_range = range_12_pct <= 3.5
+    volume_build = quote_volume_build >= 1.15
+
+    # Last-candle rejection: long lower wick and close in upper half of candle.
+    candle_range = max(high[-1] - low[-1], 1e-12)
+    open_price = float(raw5[-1][1])
+    lower_wick_pct = (min(close[-1], open_price) - low[-1]) / candle_range
+    close_location = (close[-1] - low[-1]) / candle_range
+    rejection = lower_wick_pct >= 0.35 and close_location >= 0.55
+
+    # Simple bullish divergence approximation over two adjacent 12-candle windows.
+    prior_low = min(low[-24:-12])
+    recent_low = min(low[-12:])
+    prior_rsi = min(rsi_values[-24:-12])
+    recent_rsi_low = min(rsi_values[-12:])
+    bullish_divergence = recent_low < prior_low and recent_rsi_low > prior_rsi + 2
+
+    # A seller-pressure fade needs both improving taker-buy share and price stability.
+    seller_pressure_fading = (
+        buy_pressure_change >= 0.035
+        and price >= min(close[-4:])
+    )
+    reclaim_ema9 = price > e9[-1] and close[-2] <= e9[-2]
+    ema9_turning_up = e9[-1] > e9[-4]
+    higher_lows = low[-1] > low[-3] and low[-2] >= low[-4]
+
+    # Broader 1h context: approximately one month, used as a regime filter.
+    raw1h = get_closed_klines(ticker["symbol"], "1h", KLINES_1H_LIMIT)
+    trend_1h = "UNKNOWN"
+    change_7d_pct = 0.0
+    change_30d_pct = 0.0
+    above_1h_ema21 = False
+    if len(raw1h) >= 30:
+        close1h = [float(row[4]) for row in raw1h]
+        ema21_1h = ema(close1h, 21)
+        trend_1h = (
+            "BULLISH" if close1h[-1] > ema21_1h[-1]
+            else "BEARISH"
+        )
+        above_1h_ema21 = close1h[-1] > ema21_1h[-1]
+        change_7d_pct = safe_pct(close1h[-1], close1h[-min(169, len(close1h))])
+        change_30d_pct = safe_pct(close1h[-1], close1h[0])
+
+    # Momentum score: rewards established upward movement.
+    momentum_checks = [
         (price > e9[-1], 8, "Harga di atas EMA9"),
         (e9[-1] > e21[-1], 12, "EMA9 > EMA21"),
         (e21[-1] > e50[-1], 8, "EMA21 > EMA50"),
-        (48 <= momentum <= 70, 10, "RSI momentum"),
+        (48 <= momentum <= 70, 10, "RSI momentum sehat"),
         (rvol >= 1.5, 14, "RVOL tinggi"),
-        (buy_pressure >= 0.55, 12, "Taker buy dominan"),
+        (buy_pressure_recent >= 0.55, 12, "Taker buy dominan"),
         (ret15 > 0.002, 8, "Momentum 15m positif"),
         (ret30 > 0.004, 8, "Momentum 30m positif"),
         (breakout, 12, "Breakout high 20 candle"),
         (ticker["change24"] > -8, 4, "Perubahan 24h tidak terlalu lemah"),
+        (above_1h_ema21, 4, "Tren 1h di atas EMA21"),
     ]
-    score = min(sum(points for passed, points, _ in checks if passed), 100)
+    momentum_score = min(
+        sum(points for passed, points, _ in momentum_checks if passed), 100
+    )
+
+    # Rebound score: detects selling exhaustion, absorption and early recovery.
+    rebound_checks = [
+        (near_24h_low, 10, "Harga dekat low 24 jam"),
+        (32 <= momentum <= 55, 10, "RSI berada di zona pemulihan"),
+        (rsi_rising, 10, "RSI mulai naik"),
+        (seller_pressure_fading, 15, "Tekanan jual melemah"),
+        (buy_pressure_recent >= 0.52, 8, "Taker buy mulai dominan"),
+        (rvol >= MIN_REBOUND_RVOL, 10, "Volume di atas rata-rata"),
+        (volume_build, 8, "Volume transaksi mulai meningkat"),
+        (tight_range, 6, "Harga konsolidasi dalam range sempit"),
+        (rejection, 8, "Ada rejection dari harga bawah"),
+        (bullish_divergence, 12, "Potensi bullish divergence RSI"),
+        (reclaim_ema9 or ema9_turning_up, 8, "Harga mulai pulih terhadap EMA9"),
+        (higher_lows, 5, "Struktur higher low mulai terbentuk"),
+        (above_1h_ema21 or change_7d_pct > -12, 5, "Konteks 1h tidak terlalu lemah"),
+    ]
+    rebound_score = min(
+        sum(points for passed, points, _ in rebound_checks if passed), 100
+    )
+
+    # Do not buy a falling knife: a strong rebound score still needs confirmation.
+    rebound_confirmed = (
+        rsi_rising
+        and (seller_pressure_fading or reclaim_ema9 or higher_lows)
+        and rvol >= 0.8
+        and ticker["change24"] > -MAX_24H_DRAWDOWN_PCT
+    )
 
     overextended_reasons = []
     if ret15 * 100 > MAX_ENTRY_RET15_PCT:
@@ -259,26 +401,59 @@ def analyze(ticker, rate):
 
     if overextended_reasons:
         status = "WATCH - JANGAN KEJAR"
-    elif score >= MIN_SCORE:
+        strategy = "OVEREXTENDED"
+    elif momentum_score >= MIN_SCORE:
         status = "SETUP KUAT"
+        strategy = "MOMENTUM"
+    elif rebound_score >= MIN_STRONG_REBOUND_SCORE and rebound_confirmed:
+        status = "SETUP REBOUND"
+        strategy = "EARLY_REBOUND"
+    elif rebound_score >= MIN_REBOUND_SCORE:
+        status = "KANDIDAT REBOUND"
+        strategy = "ACCUMULATION"
+    elif rebound_score >= 50:
+        status = "AKUMULASI AWAL"
+        strategy = "ACCUMULATION"
     else:
         status = "WATCH"
+        strategy = "NONE"
+
+    reasons = [
+        message for passed, _, message in momentum_checks if passed
+    ]
+    reasons += [
+        message for passed, _, message in rebound_checks if passed
+    ]
+    reasons += overextended_reasons
 
     return {
         "symbol": ticker["symbol"],
-        "score": score,
+        "score": max(momentum_score, rebound_score),
+        "momentum_score": momentum_score,
+        "rebound_score": rebound_score,
+        "strategy": strategy,
         "status": status,
         "price_usdt": price,
         "price_idr": price * rate,
         "change_24h_pct": ticker["change24"],
+        "change_7d_pct": round(change_7d_pct, 3),
+        "change_30d_pct": round(change_30d_pct, 3),
+        "trend_1h": trend_1h,
         "rsi_5m": round(momentum, 2),
+        "rsi_rising": rsi_rising,
         "rvol": round(rvol, 2),
-        "buy_pressure_pct": round(buy_pressure * 100, 1),
+        "buy_pressure_pct": round(buy_pressure_recent * 100, 1),
+        "buy_pressure_change_pct": round(buy_pressure_change * 100, 2),
+        "distance_from_24h_low_pct": round(distance_from_low, 3),
+        "range_12_candles_pct": round(range_12_pct, 3),
+        "quote_volume_build_ratio": round(quote_volume_build, 2),
         "return_15m_pct": round(ret15 * 100, 3),
         "return_30m_pct": round(ret30 * 100, 3),
-        "reasons": [message for passed, _, message in checks if passed] + overextended_reasons,
+        "rebound_confirmed": rebound_confirmed,
+        "reasons": list(dict.fromkeys(reasons)),
         "analyzed_at": now(),
     }
+
 
 def prices(symbols):
     if not symbols:
@@ -291,18 +466,17 @@ def prices(symbols):
         if item["symbol"] in wanted
     }
 
+
 def equity(wallet, price_map, rate):
-    # Liquidation estimate: current market value less the estimated exit fee.
     market_value = 0.0
     for position in wallet["positions"]:
         mark_price = price_map.get(
             position["symbol"],
             position.get("last_price_usdt", position["entry_price_usdt"]),
         )
-        market_value += (
-            position["quantity"] * mark_price * rate * (1 - COST)
-        )
+        market_value += position["quantity"] * mark_price * rate * (1 - COST)
     return float(wallet["cash_idr"]) + market_value
+
 
 def close_position(wallet, position, price, rate, reason):
     gross = position["quantity"] * price * rate
@@ -325,6 +499,7 @@ def close_position(wallet, position, price, rate, reason):
     })
     wallet["trades"] = wallet["trades"][-500:]
     print(f"[SELL PAPER] {position['symbol']} {reason} pnl={pnl:.0f} IDR")
+
 
 def manage_positions(wallet, rate):
     price_map = prices([position["symbol"] for position in wallet["positions"]])
@@ -352,9 +527,14 @@ def manage_positions(wallet, rate):
     wallet["positions"] = keep
     return price_map, closed_symbols
 
+
 def scan(rate):
     tickers = universe()
     print(f"[INFO] Scan {len(tickers)} eligible crypto spot pairs")
+    print(
+        f"[INFO] History: {KLINES_5M_LIMIT} x 5m candles + "
+        f"{KLINES_1H_LIMIT} x 1h candles (completed candles only)"
+    )
     results = []
 
     for index, ticker in enumerate(tickers, 1):
@@ -369,9 +549,18 @@ def scan(rate):
             )
         if index % 10 == 0:
             print(f"[INFO] {index}/{len(tickers)}")
-        time.sleep(0.08)
+        time.sleep(0.06)
 
-    return sorted(results, key=lambda row: row["score"], reverse=True)[:MAX_SIGNALS], len(tickers)
+    results.sort(
+        key=lambda row: (
+            row["status"] in ("SETUP KUAT", "SETUP REBOUND"),
+            max(row["momentum_score"], row["rebound_score"]),
+            row["quote_volume_build_ratio"],
+        ),
+        reverse=True,
+    )
+    return results[:MAX_SIGNALS], len(tickers)
+
 
 def open_positions(wallet, signals, rate, price_map, closed_symbols):
     opened = {position["symbol"] for position in wallet["positions"]}
@@ -379,9 +568,10 @@ def open_positions(wallet, signals, rate, price_map, closed_symbols):
     for signal in signals:
         if len(wallet["positions"]) >= MAX_POS:
             break
+
         symbol = signal["symbol"]
         if (
-            signal["status"] != "SETUP KUAT"
+            signal["status"] not in ("SETUP KUAT", "SETUP REBOUND")
             or symbol in opened
             or symbol in closed_symbols
         ):
@@ -417,12 +607,18 @@ def open_positions(wallet, signals, rate, price_map, closed_symbols):
             "take_profit_usdt": fill_price * (1 + TP),
             "opened_at": now(),
             "signal_score": signal["score"],
+            "momentum_score": signal["momentum_score"],
+            "rebound_score": signal["rebound_score"],
+            "strategy": signal["strategy"],
             "last_price_usdt": market_price,
         })
         opened.add(symbol)
-        # Mark the new position at its observed market price for subsequent sizing.
         price_map[symbol] = market_price
-        print(f"[BUY PAPER] {symbol} allocation={debit:.0f} IDR")
+        print(
+            f"[BUY PAPER] {symbol} strategy={signal['strategy']} "
+            f"score={signal['score']} allocation={debit:.0f} IDR"
+        )
+
 
 def main():
     DATA.mkdir(exist_ok=True)
@@ -430,7 +626,7 @@ def main():
     print(f"[INFO] USD/IDR {rate:.2f}")
 
     existing = load(WALLET, None)
-    # Keep schema v2 wallets: this update must not reset the user's paper capital.
+    # Preserve schema v2 wallet and all existing paper positions.
     if not isinstance(existing, dict) or existing.get("schema_version", 0) < 2:
         wallet = default_wallet(rate)
         print(
@@ -443,13 +639,12 @@ def main():
         wallet.setdefault("trades", [])
         wallet.setdefault("equity_history", [])
         wallet.setdefault("cash_idr", wallet.get("initial_cash_idr", 0))
-        print("[INFO] Existing schema v2 wallet retained; initial capital will not be reset.")
+        print("[INFO] Existing schema v2 wallet retained; no reset.")
 
     price_map, closed_symbols = manage_positions(wallet, rate)
     signals, universe_count = scan(rate)
     open_positions(wallet, signals, rate, price_map, closed_symbols)
 
-    # Refresh marks after simulated entries and before writing equity.
     price_map.update(prices([position["symbol"] for position in wallet["positions"]]))
     total_equity = equity(wallet, price_map, rate)
     initial = float(wallet["initial_cash_idr"])
@@ -487,8 +682,10 @@ def main():
 
     save(SIGNALS, {
         "generated_at": now(),
+        "agent_version": "5.0",
         "currency": "IDR",
         "usd_idr": round(rate, 2),
+        "universe_pairs_considered": universe_count,
         "assumptions": {
             "initial_cash_usd": INITIAL_CASH_USD,
             "usdt_approx_usd": True,
@@ -497,16 +694,27 @@ def main():
             "take_profit_pct": TP * 100,
             "signal_score_is_probability": False,
             "max_open_positions": MAX_POS,
+            "max_position_equity_pct": MAX_POSITION_EQUITY_PCT * 100,
             "max_entry_return_15m_pct": MAX_ENTRY_RET15_PCT,
             "max_entry_return_30m_pct": MAX_ENTRY_RET30_PCT,
             "max_entry_change_24h_pct": MAX_ENTRY_CHANGE24_PCT,
-            "max_position_equity_pct": MAX_POSITION_EQUITY_PCT * 100,
-            "closed_5m_candles_only": True,
+            "min_rebound_score": MIN_REBOUND_SCORE,
+            "min_strong_rebound_score": MIN_STRONG_REBOUND_SCORE,
+            "min_rebound_rvol": MIN_REBOUND_RVOL,
+            "history_5m_candles": KLINES_5M_LIMIT,
+            "history_1h_candles": KLINES_1H_LIMIT,
+            "closed_candles_only": True,
+            "strategies": ["EARLY_REBOUND", "MOMENTUM"],
         },
-        "universe_pairs_considered": universe_count,
         "signals": signals,
     })
+
+    counts = {}
+    for signal in signals:
+        counts[signal["status"]] = counts.get(signal["status"], 0) + 1
+    print("[INFO] Signal categories:", json.dumps(counts, ensure_ascii=False))
     print("[DONE]", json.dumps(summary, ensure_ascii=False))
+
 
 if __name__ == "__main__":
     main()
