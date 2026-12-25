@@ -1,40 +1,61 @@
 {
-  "updated_at": "2026-12-25T10:56:09+07:00",
+  "updated_at": "2026-12-25T11:01:36+07:00",
   "agent_version": "10.0",
   "method": "adaptive_per_coin_trade_learning",
   "learning_description": "Win rate, average return and net PnL calculated from completed paper trades only.",
   "not_a_predictive_probability_model": true,
   "day_wib": "2026-12-25",
   "day_1_review": {
-    "closed_trades": 0,
+    "closed_trades": 1,
     "wins": 0,
-    "losses": 0,
-    "win_rate_pct": 0,
-    "realized_pnl_idr": 0,
+    "losses": 1,
+    "win_rate_pct": 0.0,
+    "realized_pnl_idr": -251676.11,
     "assessment": "SAMPLE_TOO_SMALL",
     "notes": [
       "Belum cukup transaksi selesai untuk mengubah parameter secara bertanggung jawab."
     ]
   },
-  "strategy_performance_last_100": {},
-  "symbol_performance": {},
+  "strategy_performance_last_100": {
+    "MOMENTUM": {
+      "closed_trades": 1,
+      "wins": 0,
+      "losses": 1,
+      "win_rate_pct": 0.0,
+      "net_pnl_idr": -251676.11,
+      "profit_factor": 0.0,
+      "avg_pnl_pct": -0.546
+    }
+  },
+  "symbol_performance": {
+    "ZECUSDT": {
+      "closed_trades": 1,
+      "wins": 0,
+      "losses": 1,
+      "win_rate_pct": 0.0,
+      "net_pnl_idr": -251676.11,
+      "avg_pnl_pct": -0.546,
+      "profit_factor": 0.0,
+      "last_closed_at": "2026-12-25T11:01:35+07:00"
+    }
+  },
   "minimum_closed_trades_for_symbol_filter": 10,
-  "total_closed_trades_available": 0,
-  "open_positions": 3,
+  "total_closed_trades_available": 1,
+  "open_positions": 2,
   "learning_policy": "Per-coin entry filter activates only after 10 completed trades: block a coin only when win rate is below 40% AND average PnL is negative. No predictive probability is claimed.",
   "daily_history": [
     {
-      "closed_trades": 0,
+      "closed_trades": 1,
       "wins": 0,
-      "losses": 0,
-      "win_rate_pct": 0,
-      "realized_pnl_idr": 0,
+      "losses": 1,
+      "win_rate_pct": 0.0,
+      "realized_pnl_idr": -251676.11,
       "assessment": "SAMPLE_TOO_SMALL",
       "notes": [
         "Belum cukup transaksi selesai untuk mengubah parameter secara bertanggung jawab."
       ],
       "day_wib": "2026-12-25",
-      "updated_at": "2026-12-25T10:56:09+07:00"
+      "updated_at": "2026-12-25T11:01:36+07:00"
     }
   ]
 }

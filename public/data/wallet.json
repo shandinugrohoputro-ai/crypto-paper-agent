@@ -5,43 +5,8 @@
   "initial_cash_usd": 100000.0,
   "initial_usd_idr": 18428.69,
   "initial_cash_idr": 1842868948.2,
-  "cash_idr": 1704653777.0850003,
+  "cash_idr": 1750473824.6737251,
   "positions": [
-    {
-      "symbol": "ZECUSDT",
-      "quantity": 3.0473627208804683,
-      "entry_price_usdt": 820.3814999999998,
-      "market_entry_price_usdt": 816.3,
-      "entry_price_idr": 15118555.920277381,
-      "entry_total_idr": 46071723.7,
-      "allocation_idr": 46071723.7,
-      "stop_loss_usdt": 799.8719624999999,
-      "active_stop_loss_usdt": 799.8719624999999,
-      "take_profit_usdt": 861.4005749999999,
-      "peak_price_usdt": 822.1,
-      "trailing_active": false,
-      "opened_at": "2026-12-25T10:41:21+07:00",
-      "signal_score": 88,
-      "entry_features": {
-        "momentum_score": 88,
-        "rvol": 1.94,
-        "buy_pressure_pct": 59.6,
-        "return_15m_pct": 0.295,
-        "return_30m_pct": 1.19
-      },
-      "momentum_score": 88,
-      "rebound_score": 62,
-      "strategy": "MOMENTUM",
-      "last_price_usdt": 818.4,
-      "momentum_state": "WEAK 0.1/0.17 JAM",
-      "last_momentum_strong_at": "2026-12-25T10:41:21+07:00",
-      "momentum_weak_since": "2026-12-25T10:51:23+07:00",
-      "negative_since": "2026-12-25T10:46:18+07:00",
-      "last_risk_check_at": "2026-12-25T10:55:33+07:00",
-      "last_risk_low_1m": 817.3,
-      "last_risk_high_1m": 822.1,
-      "unrealized_pnl_pct": -0.242
-    },
     {
       "symbol": "ZAMAUSDT",
       "quantity": 79525.6454301383,
@@ -67,15 +32,15 @@
       "momentum_score": 100,
       "rebound_score": 70,
       "strategy": "MOMENTUM",
-      "last_price_usdt": 0.03125,
-      "momentum_state": "WEAK - TIMER 10 MENIT",
+      "last_price_usdt": 0.03119,
+      "momentum_state": "WEAK 0.1/0.17 JAM",
       "last_momentum_strong_at": "2026-12-25T10:46:18+07:00",
       "momentum_weak_since": "2026-12-25T10:56:09+07:00",
       "negative_since": "2026-12-25T10:51:23+07:00",
-      "last_risk_check_at": "2026-12-25T10:55:33+07:00",
-      "last_risk_low_1m": 0.03122,
-      "last_risk_high_1m": 0.03132,
-      "unrealized_pnl_pct": -0.593
+      "last_risk_check_at": "2026-12-25T11:00:44+07:00",
+      "last_risk_low_1m": 0.03119,
+      "last_risk_high_1m": 0.03126,
+      "unrealized_pnl_pct": -0.784
     },
     {
       "symbol": "SHIBUSDT",
@@ -102,18 +67,42 @@
       "momentum_score": 88,
       "rebound_score": 75,
       "strategy": "MOMENTUM",
-      "last_price_usdt": 3.24e-06,
-      "momentum_state": "WEAK - TIMER 10 MENIT",
+      "last_price_usdt": 3.23e-06,
+      "momentum_state": "WEAK 0.1/0.17 JAM",
       "last_momentum_strong_at": "2026-12-25T10:46:18+07:00",
       "momentum_weak_since": "2026-12-25T10:56:09+07:00",
       "negative_since": "2026-12-25T10:51:23+07:00",
-      "last_risk_check_at": "2026-12-25T10:55:33+07:00",
-      "last_risk_low_1m": 3.23e-06,
+      "last_risk_check_at": "2026-12-25T11:00:45+07:00",
+      "last_risk_low_1m": 3.22e-06,
       "last_risk_high_1m": 3.24e-06,
-      "unrealized_pnl_pct": -0.498
+      "unrealized_pnl_pct": -0.805
     }
   ],
-  "trades": [],
+  "trades": [
+    {
+      "symbol": "ZECUSDT",
+      "opened_at": "2026-12-25T10:41:21+07:00",
+      "closed_at": "2026-12-25T11:01:35+07:00",
+      "entry_price_usdt": 820.3814999999998,
+      "exit_price_usdt": 820.0,
+      "quantity": 3.0473627208804683,
+      "entry_total_idr": 46071723.7,
+      "exit_proceeds_idr": 45820047.59,
+      "pnl_idr": -251676.11,
+      "pnl_pct": -0.546,
+      "exit_reason": "CONTINUOUS_NEGATIVE_15M",
+      "strategy": "MOMENTUM",
+      "signal_score": 88,
+      "entry_features": {
+        "momentum_score": 88,
+        "rvol": 1.94,
+        "buy_pressure_pct": 59.6,
+        "return_15m_pct": 0.295,
+        "return_30m_pct": 1.19
+      },
+      "cost_per_side": 0.005
+    }
+  ],
   "equity_history": [
     {
       "timestamp": "2026-12-25T10:34:27+07:00",
@@ -156,21 +145,28 @@
       "cash_idr": 1704653777.09,
       "total_pnl_idr": -1284914.65,
       "total_pnl_pct": -0.07
+    },
+    {
+      "timestamp": "2026-12-25T11:01:36+07:00",
+      "equity_idr": 1841569181.55,
+      "cash_idr": 1750473824.67,
+      "total_pnl_idr": -1299766.65,
+      "total_pnl_pct": -0.071
     }
   ],
   "created_at": "2026-12-25T10:33:51+07:00",
-  "updated_at": "2026-12-25T10:56:09+07:00",
+  "updated_at": "2026-12-25T11:01:36+07:00",
   "last_run": {
-    "equity_idr": 1841584033.55,
-    "cash_idr": 1704653777.09,
-    "total_pnl_idr": -1284914.65,
-    "total_pnl_pct": -0.07,
-    "closed_pnl_idr": 0,
-    "closed_trades": 0,
-    "win_rate_pct": 0,
-    "open_positions": 3,
+    "equity_idr": 1841569181.55,
+    "cash_idr": 1750473824.67,
+    "total_pnl_idr": -1299766.65,
+    "total_pnl_pct": -0.071,
+    "closed_pnl_idr": -251676.11,
+    "closed_trades": 1,
+    "win_rate_pct": 0.0,
+    "open_positions": 2,
     "max_open_positions": 40,
-    "updated_at": "2026-12-25T10:56:09+07:00",
+    "updated_at": "2026-12-25T11:01:36+07:00",
     "usd_idr": 18428.69,
     "initial_cash_usd": 100000.0
   }
