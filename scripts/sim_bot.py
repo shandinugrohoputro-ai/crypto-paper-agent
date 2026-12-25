@@ -939,7 +939,7 @@ def apply_momentum_timeout(wallet, signals, rate, price_map):
                 position["symbol"],
                 position.get("last_price_usdt", position["entry_price_usdt"]),
             )
-            close_position(wallet, position, float(price), rate, "MOMENTUM_WEAK_12H")
+            close_position(wallet, position, float(price), rate, "MOMENTUM_WEAK_TIMEOUT")
             closed_symbols.add(position["symbol"])
             print(f"[AUTO SELL PAPER] {position['symbol']}: momentum weak for {weak_hours:.1f}h")
         else:
@@ -1062,7 +1062,7 @@ def main():
 
     save(SIGNALS, {
         "generated_at": now(),
-        "agent_version": "9.0",
+        "agent_version": "10.0",
         "currency": "IDR",
         "usd_idr": round(rate, 2),
         "universe_pairs_considered": universe_count,
