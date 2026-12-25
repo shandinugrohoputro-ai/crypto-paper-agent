@@ -19,19 +19,19 @@ SIGNALS = DATA / "signals.json"
 LEARNING = DATA / "learning.json"
 
 INITIAL_CASH_USD = float(os.getenv("INITIAL_CASH_USD", "1000"))
-MAX_POS = int(os.getenv("MAX_OPEN_POSITIONS", "10"))
+MAX_POS = int(os.getenv("MAX_OPEN_POSITIONS", "0"))
 SL = float(os.getenv("STOP_LOSS_PCT", "4")) / 100
 TP = float(os.getenv("TAKE_PROFIT_PCT", "8")) / 100
 COST = float(os.getenv("COST_PER_SIDE", "0.005"))
 MIN_VOL = float(os.getenv("MIN_QUOTE_VOLUME_USDT", "1000000"))
-MAX_UNIVERSE = int(os.getenv("MAX_UNIVERSE", "150"))
+MAX_UNIVERSE = int(os.getenv("MAX_UNIVERSE", "10000"))
 MIN_SCORE = int(os.getenv("MIN_SIGNAL_SCORE", "72"))
 MAX_SIGNALS = int(os.getenv("MAX_SIGNALS", "30"))
 
 MAX_ENTRY_RET15_PCT = float(os.getenv("MAX_ENTRY_RET15_PCT", "3.0"))
 MAX_ENTRY_RET30_PCT = float(os.getenv("MAX_ENTRY_RET30_PCT", "6.0"))
 MAX_ENTRY_CHANGE24_PCT = float(os.getenv("MAX_ENTRY_CHANGE24_PCT", "35.0"))
-MAX_POSITION_EQUITY_PCT = float(os.getenv("MAX_POSITION_EQUITY_PCT", "16")) / 100
+MAX_POSITION_EQUITY_PCT = float(os.getenv("MAX_POSITION_EQUITY_PCT", "50")) / 100
 RESERVE_CASH_PCT = float(os.getenv("RESERVE_CASH_PCT", "20")) / 100
 MIN_MOMENTUM_ENTRY_RVOL = float(os.getenv("MIN_MOMENTUM_ENTRY_RVOL", "1.5"))
 MIN_REBOUND_ENTRY_RVOL = float(os.getenv("MIN_REBOUND_ENTRY_RVOL", "1.0"))
@@ -39,7 +39,7 @@ REENTRY_COOLDOWN_MINUTES = int(os.getenv("REENTRY_COOLDOWN_MINUTES", "60"))
 TRAIL_ACTIVATE_PCT = float(os.getenv("TRAIL_ACTIVATE_PCT", "3.0")) / 100
 TRAIL_LOCK_PCT = float(os.getenv("TRAIL_LOCK_PCT", "0.5")) / 100
 TRAIL_DISTANCE_PCT = float(os.getenv("TRAIL_DISTANCE_PCT", "3.0")) / 100
-MOMENTUM_WEAK_TIMEOUT_HOURS = float(os.getenv("MOMENTUM_WEAK_TIMEOUT_HOURS", "12"))
+MOMENTUM_WEAK_TIMEOUT_HOURS = float(os.getenv("MOMENTUM_WEAK_TIMEOUT_HOURS", "0.17"))
 
 # Rebound-specific thresholds. These can be changed in GitHub Actions env.
 MIN_REBOUND_SCORE = int(os.getenv("MIN_REBOUND_SCORE", "70"))
@@ -141,7 +141,7 @@ def default_wallet(rate):
     stamp = now()
     return {
         "schema_version": 2,
-        "agent_version": "9.0",
+        "agent_version": "10.0",
         "currency": "IDR",
         "initial_cash_usd": INITIAL_CASH_USD,
         "initial_usd_idr": round(rate, 2),
@@ -861,12 +861,24 @@ def apply_symbol_learning(signals, wallet):
 
 
 def entry_quality_ok(signal):
-    """Buy only confirmed strong pumps; exclude coins with a sufficiently bad record."""
-    return (
+    """Fast scalp entry using confirmed short-term momentum or rebound."""
+    if signal.get("learning_blocked", False):
+        return False
+    momentum_entry = (
         signal.get("status") == "SETUP KUAT"
-        and momentum_is_strong(signal)
-        and not signal.get("learning_blocked", False)
+        and float(signal.get("momentum_score", 0)) >= 68
+        and float(signal.get("rvol", 0)) >= 1.25
+        and float(signal.get("buy_pressure_pct", 0)) >= 53
+        and float(signal.get("return_15m_pct", 0)) > 0
+        and float(signal.get("return_30m_pct", 0)) > 0
     )
+    rebound_entry = (
+        signal.get("status") == "SETUP REBOUND"
+        and bool(signal.get("rebound_confirmed"))
+        and float(signal.get("rebound_score", 0)) >= 78
+        and float(signal.get("rvol", 0)) >= 1.15
+    )
+    return momentum_entry or rebound_entry
 
 
 def apply_momentum_timeout(wallet, signals, rate, price_map):
@@ -907,7 +919,11 @@ def apply_momentum_timeout(wallet, signals, rate, price_map):
             keep.append(position)
             continue
 
-        if weak_hours >= MOMENTUM_WEAK_TIMEOUT_HOURS:
+        if float(signal.get("momentum_score", 0)) < 35 and float(signal.get("return_15m_pct", 0)) < -0.8 and float(signal.get("buy_pressure_pct", 50)) < 45:
+            price = price_map.get(position["symbol"], position.get("last_price_usdt", position["entry_price_usdt"]))
+            close_position(wallet, position, float(price), rate, "AI_EARLY_REVERSAL")
+            closed_symbols.add(position["symbol"])
+        elif weak_hours >= MOMENTUM_WEAK_TIMEOUT_HOURS:
             price = price_map.get(
                 position["symbol"],
                 position.get("last_price_usdt", position["entry_price_usdt"]),
@@ -929,7 +945,7 @@ def open_positions(wallet, signals, rate, price_map, closed_symbols):
     cash_reserve = current_equity * RESERVE_CASH_PCT
 
     for signal in signals:
-        if len(wallet["positions"]) >= MAX_POS:
+        if MAX_POS > 0 and len(wallet["positions"]) >= MAX_POS:
             break
         symbol = signal["symbol"]
         if (
@@ -942,7 +958,9 @@ def open_positions(wallet, signals, rate, price_map, closed_symbols):
 
         # Keep a cash buffer; never deploy the last rupiah simply to fill a slot.
         deployable_cash = max(0.0, float(wallet["cash_idr"]) - cash_reserve)
-        allocation = min(current_equity * MAX_POSITION_EQUITY_PCT, deployable_cash)
+        confidence = max(float(signal.get("momentum_score", 0)), float(signal.get("rebound_score", 0)))
+        allocation_pct = 0.25 if confidence < 88 else min(MAX_POSITION_EQUITY_PCT, 0.50)
+        allocation = min(current_equity * allocation_pct, deployable_cash)
         if allocation < 25000:
             print(f"[SKIP BUY] {symbol}: cash reserve protected; available={deployable_cash:.0f} IDR")
             break
@@ -996,7 +1014,7 @@ def main():
 
     existing = load(WALLET, None)
     # One-time V9 reset: remove old paper positions and restart from $1,000.
-    fresh_wallet = not isinstance(existing, dict) or existing.get("agent_version") != "9.0"
+    fresh_wallet = not isinstance(existing, dict) or existing.get("agent_version") != "10.0"
     if fresh_wallet:
         wallet = default_wallet(rate)
         save(LEARNING, {})
@@ -1061,10 +1079,10 @@ def main():
             "history_5m_candles": KLINES_5M_LIMIT,
             "history_1h_candles": KLINES_1H_LIMIT,
             "closed_candles_only": True,
-            "scan_interval_minutes": 30,
-            "risk_check_interval_minutes": 30,
+            "scan_interval_minutes": 5,
+            "risk_check_interval_minutes": 5,
             "max_momentum_weak_hours": MOMENTUM_WEAK_TIMEOUT_HOURS,
-            "strong_pump_only_entry": True,
+            "strong_pump_only_entry": False,
             "risk_candle_interval": "1m",
             "stop_loss_priority_if_both_hit_same_candle": True,
             "trailing_stop_enabled": True,
