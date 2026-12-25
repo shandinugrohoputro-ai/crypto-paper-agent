@@ -730,10 +730,22 @@ def save_learning(wallet):
     report["daily_history"] = history[-90:]
     report["market_learning"] = previous.get("market_learning", {}) if isinstance(previous, dict) else {}
     market = report["market_learning"]
+    sample_rows = market.get("samples", [])
+    by_coin_samples = {}
+    for sample in sample_rows:
+        if int(sample.get("horizon_minutes", 15)) != 15:
+            continue
+        by_coin_samples.setdefault(sample.get("symbol"), []).append(sample)
+    for symbol, rows in report.get("symbol_performance", {}).items():
+        labelled = by_coin_samples.get(symbol, [])
+        rows_count = len(labelled)
+        rows["ai_samples_15m"] = rows_count
+        rows["ai_bullish_rate_15m_pct"] = round(sum(int(x.get("label_bullish", 0)) for x in labelled) / rows_count * 100, 1) if rows_count else None
+        rows["ai_avg_forward_net_15m_pct"] = round(sum(float(x.get("forward_return_net_pct", 0)) for x in labelled) / rows_count, 3) if rows_count else None
     report["ai_learning_summary"] = {
         "tracked_symbols_limit": LEARNING_SYMBOL_LIMIT,
         "tracked_symbols": market.get("tracked_symbols", []),
-        "labelled_samples": len(market.get("samples", [])),
+        "labelled_samples": len(sample_rows),
         "pending_observations": len(market.get("pending", [])),
         "newly_labelled_this_scan": market.get("newly_labelled_this_scan", 0),
         "model": "distance_weighted_nearest_patterns",
