@@ -1,4 +1,4 @@
-name: Crypto Paper Agent V6
+name: Crypto Paper Agent V7
 
 on:
   schedule:
@@ -32,7 +32,14 @@ jobs:
       MAX_ENTRY_RET15_PCT: "3"
       MAX_ENTRY_RET30_PCT: "6"
       MAX_ENTRY_CHANGE24_PCT: "35"
-      MAX_POSITION_EQUITY_PCT: "20"
+      MAX_POSITION_EQUITY_PCT: "16"
+      RESERVE_CASH_PCT: "20"
+      MIN_MOMENTUM_ENTRY_RVOL: "1.25"
+      MIN_REBOUND_ENTRY_RVOL: "1.0"
+      REENTRY_COOLDOWN_MINUTES: "60"
+      TRAIL_ACTIVATE_PCT: "3"
+      TRAIL_LOCK_PCT: "0.5"
+      TRAIL_DISTANCE_PCT: "3"
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -45,7 +52,9 @@ jobs:
           python -m pip install --upgrade pip
           pip install requests
       - name: Validate Python syntax
-        run: python -m py_compile scripts/sim_bot.py
+        run: python -m py_compile scripts/sim_bot.py scripts/test_v7.py
+      - name: Run V7 risk-control tests
+        run: python -m unittest discover -s scripts -p "test_*.py" -v
       - name: Run risk manager every 15 minutes; full scan hourly
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "${{ github.event.schedule }}" = "0 * * * *" ]; then
