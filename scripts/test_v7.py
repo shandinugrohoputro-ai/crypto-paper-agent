@@ -23,12 +23,15 @@ class V13AIMomentumTests(unittest.TestCase):
 
     def test_configured_momentum_gate_accepts_confirmed_setup_not_rebound(self):
         self.assertTrue(sim_bot.entry_quality_ok(self.strong_signal()))
+        original_min_score = sim_bot.MIN_SCORE
+        sim_bot.MIN_SCORE = 68  # Match the production GitHub Actions configuration.
         live_cyber = {
             "status": "SETUP KUAT", "momentum_score": 68, "trend_1h": "BULLISH",
             "rvol": 2.05, "buy_pressure_pct": 97.7,
             "return_15m_pct": 0.621, "return_30m_pct": 0.621, "rsi_5m": 60,
         }
         self.assertTrue(sim_bot.entry_quality_ok(live_cyber))
+        sim_bot.MIN_SCORE = original_min_score
         weak = self.strong_signal()
         weak["rvol"] = 1.1
         self.assertFalse(sim_bot.entry_quality_ok(weak))
