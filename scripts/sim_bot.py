@@ -521,6 +521,8 @@ def recent_exit_trigger(position, current_price):
             "symbol": symbol, "interval": "1m", "startTime": start_ms, "limit": 1000
         })
         relevant = [c for c in candles if int(c[0]) >= start_ms]
+        # Advance checkpoint only after the 1m API call succeeded.
+        position["last_risk_check_at"] = now()
         lows = [float(c[3]) for c in relevant]
         highs = [float(c[2]) for c in relevant]
         min_low = min(lows) if lows else current_price
@@ -553,7 +555,6 @@ def manage_positions(wallet, rate):
             continue
 
         reason, exit_price, observed = recent_exit_trigger(position, price)
-        position["last_risk_check_at"] = now()
         position["last_risk_low_1m"] = observed["low_1m"]
         position["last_risk_high_1m"] = observed["high_1m"]
         if reason:
