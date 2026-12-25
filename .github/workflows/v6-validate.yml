@@ -1,0 +1,32 @@
+name: V6 Branch Validation
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile Python bot
+        run: python -m py_compile scripts/sim_bot.py
+      - name: Check required V6 modules
+        run: |
+          python - <<'PY'
+          import ast
+          from pathlib import Path
+          tree = ast.parse(Path("scripts/sim_bot.py").read_text(encoding="utf-8"))
+          names = {n.name for n in tree.body if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))}
+          required = {"recent_exit_trigger", "manage_positions", "learning_report", "save_learning", "update_wallet_summary"}
+          missing = required - names
+          if missing:
+              raise SystemExit(f"Missing V6 functions: {sorted(missing)}")
+          print("V6 modules present.")
+          PY
