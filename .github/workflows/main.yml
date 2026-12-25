@@ -83,6 +83,8 @@ jobs:
     steps:
       - name: Checkout latest dashboard files
         uses: actions/checkout@v4
+        with:
+          ref: main
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
       - name: Upload dashboard artifact
