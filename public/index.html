@@ -30,9 +30,12 @@ h2{font-size:18px;margin:0}.pill{display:inline-block;border-radius:999px;paddin
 <div class="table-wrap"><table class="table"><thead><tr><th>Pair</th><th>Entry USDT</th><th>Harga Binance Live</th><th>Qty</th><th>Unrealized PnL (net)</th><th>Momentum</th><th>SL</th><th>TP</th></tr></thead><tbody id="positions"></tbody></table></div></section>
 <section class="section card"><div class="section-head"><h2>Sinyal Terbaru</h2><span class="pill" id="signalTime">—</span></div>
 <div class="table-wrap"><table class="table"><thead><tr><th>Pair</th><th>Status</th><th>Score</th><th>Harga Live IDR</th><th>RSI</th><th>RVOL</th><th>24 jam Live</th></tr></thead><tbody id="signals"></tbody></table></div></section>
+<section class="section card"><div class="section-head"><h2>AI Learning per Koin</h2><span class="pill">Berdasarkan trade selesai</span></div>
+<p class="sub">Bot menghitung win rate, rata-rata PnL, dan total PnL tiap pair. Filter entry aktif setelah minimal 10 trade selesai jika win rate di bawah 40% dan rata-rata PnL negatif.</p>
+<div class="table-wrap"><table class="table"><thead><tr><th>Pair</th><th>Trade selesai</th><th>Win rate</th><th>Rata-rata PnL</th><th>Net PnL</th><th>Status pembelajaran</th></tr></thead><tbody id="coinLearning"></tbody></table></div></section>
 <section class="section card"><div class="section-head"><h2>Riwayat Trade Terakhir</h2></div>
 <div class="table-wrap"><table class="table"><thead><tr><th>Pair</th><th>Exit</th><th>PnL IDR</th><th>PnL %</th><th>Ditutup</th></tr></thead><tbody id="trades"></tbody></table></div></section>
-<p class="foot">V8 melakukan full scan pasar setiap 5 menit (jadwal GitHub Actions dapat terlambat). Auto-buy paper hanya untuk momentum pump terkonfirmasi: skor minimal 78, RVOL minimal 1,5x, tren 1h bullish, tekanan beli minimal 55%, dan kenaikan 15m/30m positif. Maksimal 10 posisi, dengan cadangan cash 10%. Jika sinyal momentum tidak kuat selama 12 jam, posisi ditutup otomatis pada siklus scan berikutnya. Harga Binance WebSocket hanya untuk tampilan live; transaksi paper dicatat oleh workflow. Skor adalah heuristik, bukan probabilitas profit. Bukan saran investasi.</p>
+<p class="foot">V9 melakukan full scan pasar setiap 5 menit (jadwal GitHub Actions dapat terlambat). Auto-buy paper hanya untuk momentum pump terkonfirmasi: skor minimal 78, RVOL minimal 1,5x, tren 1h bullish, tekanan beli minimal 55%, dan kenaikan 15m/30m positif. Maksimal 10 posisi, dengan cadangan cash 10%. Jika sinyal momentum tidak kuat selama 12 jam, posisi ditutup otomatis pada siklus scan berikutnya. Harga Binance WebSocket hanya untuk tampilan live; transaksi paper dicatat oleh workflow. AI Learning adalah pembelajaran statistik adaptif dari trade paper yang sudah ditutup, bukan model yang menjamin profit. Skor adalah heuristik, bukan probabilitas profit. Bukan saran investasi.</p>
 <p class="error" id="error"></p></main>
 <script>
 const money=n=>new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(Number(n||0));
@@ -47,7 +50,7 @@ const wibTime=value=>new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Jakarta',ho
 const cls=n=>Number(n)>=0?'positive':'negative';
 async function getJSON(p){const r=await fetch(p+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error(p+' HTTP '+r.status);return r.json()}
 const empty=(n,s)=>`<tr><td class="empty" colspan="${n}">${s}</td></tr>`;
-let walletData=null, signalData=null, livePrices={}, liveChanges={}, ws=null, reconnectTimer=null, lastLiveAt=null;
+let walletData=null, signalData=null, learningData=null, livePrices={}, liveChanges={}, ws=null, reconnectTimer=null, lastLiveAt=null;
 let socketSymbols='';
 function setLiveStatus(ok,msg){const el=document.getElementById('liveStatus');el.textContent=ok?'BINANCE LIVE':'BINANCE DISCONNECTED';el.className='pill '+(ok?'live':'offline');document.getElementById('liveUpdated').textContent=msg||''}
 function connectBinance(){
@@ -106,8 +109,10 @@ function renderLiveValues(){
  }).join(''):empty(7,'Belum ada sinyal.');
 }
 async function render(){try{
- const [w,sd]=await Promise.all([getJSON('./data/wallet.json'),getJSON('./data/signals.json')]);
- walletData=w;signalData=sd;const x=w.last_run||{};
+ const [w,sd,ld]=await Promise.all([getJSON('./data/wallet.json'),getJSON('./data/signals.json'),getJSON('./data/learning.json')]);
+ walletData=w;signalData=sd;learningData=ld;const x=w.last_run||{};
+ const coinRows=Object.entries(ld.symbol_performance||{});
+ document.getElementById('coinLearning').innerHTML=coinRows.length?coinRows.map(([symbol,v])=>{const count=Number(v.closed_trades||0),wr=Number(v.win_rate_pct||0),avg=Number(v.avg_pnl_pct||0);const status=count<10?'Mengumpulkan data':(wr<40&&avg<0?'Difilter dari entry otomatis':'Riwayat cukup');return '<tr><td><b>'+symbol+'</b></td><td>'+count+'</td><td class="'+cls(wr-50)+'">'+number(wr)+'%</td><td class="'+cls(avg)+'">'+number(avg)+'%</td><td class="'+cls(v.net_pnl_idr)+'">'+money(v.net_pnl_idr)+'</td><td>'+status+'</td></tr>'}).join(''):empty(6,'Belum ada trade selesai. Win rate per koin mulai dihitung setelah posisi ditutup.');
  document.getElementById('cash').textContent=money(x.cash_idr??w.cash_idr);
  document.getElementById('winrate').textContent=number(x.win_rate_pct)+'%';
  document.getElementById('tradeCount').textContent=(x.closed_trades||0)+' trade selesai';
