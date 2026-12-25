@@ -839,7 +839,7 @@ def main():
             "history_5m_candles": KLINES_5M_LIMIT,
             "history_1h_candles": KLINES_1H_LIMIT,
             "closed_candles_only": True,
-            "risk_check_interval_minutes": 5,
+            "risk_check_interval_minutes": 15,
             "risk_candle_interval": "1m",
             "stop_loss_priority_if_both_hit_same_candle": True,
             "strategies": ["EARLY_REBOUND", "MOMENTUM"],
