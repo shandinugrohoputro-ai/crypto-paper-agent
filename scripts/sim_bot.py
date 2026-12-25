@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Crypto Paper Agent v5: accumulation + early rebound + momentum scanner.
+# Crypto Paper Agent v7: quality-gated entries, portfolio cash reserve, cooldowns and trailing risk.
 # Binance public Spot data only. Paper trading; no real orders.
 
 import os
@@ -30,7 +30,14 @@ MAX_SIGNALS = int(os.getenv("MAX_SIGNALS", "30"))
 MAX_ENTRY_RET15_PCT = float(os.getenv("MAX_ENTRY_RET15_PCT", "3.0"))
 MAX_ENTRY_RET30_PCT = float(os.getenv("MAX_ENTRY_RET30_PCT", "6.0"))
 MAX_ENTRY_CHANGE24_PCT = float(os.getenv("MAX_ENTRY_CHANGE24_PCT", "35.0"))
-MAX_POSITION_EQUITY_PCT = float(os.getenv("MAX_POSITION_EQUITY_PCT", "20")) / 100
+MAX_POSITION_EQUITY_PCT = float(os.getenv("MAX_POSITION_EQUITY_PCT", "16")) / 100
+RESERVE_CASH_PCT = float(os.getenv("RESERVE_CASH_PCT", "20")) / 100
+MIN_MOMENTUM_ENTRY_RVOL = float(os.getenv("MIN_MOMENTUM_ENTRY_RVOL", "1.25"))
+MIN_REBOUND_ENTRY_RVOL = float(os.getenv("MIN_REBOUND_ENTRY_RVOL", "1.0"))
+REENTRY_COOLDOWN_MINUTES = int(os.getenv("REENTRY_COOLDOWN_MINUTES", "60"))
+TRAIL_ACTIVATE_PCT = float(os.getenv("TRAIL_ACTIVATE_PCT", "3.0")) / 100
+TRAIL_LOCK_PCT = float(os.getenv("TRAIL_LOCK_PCT", "0.5")) / 100
+TRAIL_DISTANCE_PCT = float(os.getenv("TRAIL_DISTANCE_PCT", "3.0")) / 100
 
 # Rebound-specific thresholds. These can be changed in GitHub Actions env.
 MIN_REBOUND_SCORE = int(os.getenv("MIN_REBOUND_SCORE", "70"))
@@ -51,7 +58,7 @@ BASES = [
     "https://api.binance.com",
 ]
 S = requests.Session()
-S.headers["User-Agent"] = "CryptoPaperAgent/5.0"
+S.headers["User-Agent"] = "CryptoPaperAgent/7.0"
 
 EXCLUDED_BASES = {
     # Stablecoins / fiat-linked assets
@@ -382,7 +389,7 @@ def analyze(ticker, rate):
     rebound_confirmed = (
         rsi_rising
         and (seller_pressure_fading or reclaim_ema9 or higher_lows)
-        and rvol >= 0.8
+        and rvol >= MIN_REBOUND_ENTRY_RVOL
         and ticker["change24"] > -MAX_24H_DRAWDOWN_PCT
     )
 
@@ -505,49 +512,88 @@ def close_position(wallet, position, price, rate, reason):
 
 
 def recent_exit_trigger(position, current_price):
-    """Use 1m candle extremes since previous check; if both barriers hit, assume SL first."""
+    """Evaluate completed 1m candles in order; SL wins if both barriers hit in one candle."""
     symbol = position["symbol"]
-    stop = float(position.get("stop_loss_usdt") or position["entry_price_usdt"] * (1 - SL))
-    target = float(position.get("take_profit_usdt") or position["entry_price_usdt"] * (1 + TP))
+    entry = float(position["entry_price_usdt"])
+    base_stop = float(position.get("stop_loss_usdt") or entry * (1 - SL))
+    target = float(position.get("take_profit_usdt") or entry * (1 + TP))
+    peak = max(float(position.get("peak_price_usdt", entry)), entry)
+    last_stop = max(base_stop, float(position.get("active_stop_loss_usdt", base_stop)))
+    observed_low = current_price
+    observed_high = current_price
     try:
         opened = datetime.fromisoformat(position["opened_at"].replace("Z", "+00:00"))
         opened_ms = int(opened.timestamp() * 1000)
-        # Ignore the partially elapsed entry minute to avoid counting pre-entry extremes.
         first_full_minute = ((opened_ms // 60000) + 1) * 60000
         last_check = position.get("last_risk_check_at")
         since = datetime.fromisoformat(last_check.replace("Z", "+00:00")) if last_check else opened
-        # Re-fetch the minute containing the prior checkpoint; it may have been
-        # incomplete during the previous run. This prevents a 1-minute gap.
         since_ms = int(since.timestamp() * 1000)
         checkpoint_minute = (since_ms // 60000) * 60000
         start_ms = max(first_full_minute, checkpoint_minute)
         candles = api("/api/v3/klines", {
             "symbol": symbol, "interval": "1m", "startTime": start_ms, "limit": 1000
         })
-        # Binance includes the currently forming candle as the final row.
-        # Only evaluate completed 1m candles; the last row is deliberately excluded.
         completed = candles[:-1] if candles else []
-        relevant = [c for c in completed if int(c[0]) >= start_ms]
-        lows = [float(c[3]) for c in relevant]
-        highs = [float(c[2]) for c in relevant]
-        # Advance checkpoint only after a successful response and candle parse.
+        relevant = [row for row in completed if int(row[0]) >= start_ms]
         position["last_risk_check_at"] = now()
-        min_low = min(lows) if lows else current_price
-        max_high = max(highs) if highs else current_price
+        for row in relevant:
+            candle_high = float(row[2])
+            candle_low = float(row[3])
+            candle_close = float(row[4])
+            observed_low = min(observed_low, candle_low)
+            observed_high = max(observed_high, candle_high)
+
+            # Apply the stop known before this candle. OHLC cannot reveal intrabar order.
+            peak_return = peak / entry - 1 if entry else 0.0
+            stop = base_stop
+            trailing_active = peak_return >= TRAIL_ACTIVATE_PCT
+            if trailing_active:
+                stop = max(stop, entry * (1 + TRAIL_LOCK_PCT), peak * (1 - TRAIL_DISTANCE_PCT))
+            if candle_low <= stop:
+                position["peak_price_usdt"] = peak
+                position["active_stop_loss_usdt"] = stop
+                position["trailing_active"] = trailing_active
+                reason = "TRAILING_STOP" if trailing_active and stop > base_stop else "STOP_LOSS"
+                return reason, stop, {"low_1m": observed_low, "high_1m": observed_high, "active_stop": stop}
+            if candle_high >= target:
+                position["peak_price_usdt"] = peak
+                position["active_stop_loss_usdt"] = stop
+                position["trailing_active"] = trailing_active
+                return "TAKE_PROFIT", target, {"low_1m": observed_low, "high_1m": observed_high, "active_stop": stop}
+
+            # A candle's high only raises the trailing stop for subsequent candles.
+            peak = max(peak, candle_high, candle_close)
     except Exception as exc:
         print(f"[WARN] 1m risk candles {symbol}: {exc}; fallback to ticker price", file=sys.stderr)
-        min_low = max_high = current_price
 
-    hit_sl = min_low <= stop or current_price <= stop
-    hit_tp = max_high >= target or current_price >= target
+    peak_return = peak / entry - 1 if entry else 0.0
+    trailing_active = peak_return >= TRAIL_ACTIVATE_PCT
+    stop = base_stop
+    if trailing_active:
+        stop = max(base_stop, entry * (1 + TRAIL_LOCK_PCT), peak * (1 - TRAIL_DISTANCE_PCT))
+    observed_low = min(observed_low, current_price)
+    observed_high = max(observed_high, current_price)
+    if current_price <= stop:
+        position["peak_price_usdt"] = peak
+        position["active_stop_loss_usdt"] = stop
+        position["trailing_active"] = trailing_active
+        reason = "TRAILING_STOP" if trailing_active and stop > base_stop else "STOP_LOSS"
+        return reason, current_price if current_price < stop else stop, {"low_1m": observed_low, "high_1m": observed_high, "active_stop": stop}
+    if current_price >= target:
+        position["peak_price_usdt"] = peak
+        position["active_stop_loss_usdt"] = stop
+        position["trailing_active"] = trailing_active
+        return "TAKE_PROFIT", target, {"low_1m": observed_low, "high_1m": observed_high, "active_stop": stop}
 
-    # Conservative ordering when both barriers occur in the sampled window.
-    if hit_sl:
-        exit_price = current_price if current_price < stop else stop
-        return "STOP_LOSS", exit_price, {"low_1m": min_low, "high_1m": max_high}
-    if hit_tp:
-        return "TAKE_PROFIT", target, {"low_1m": min_low, "high_1m": max_high}
-    return None, current_price, {"low_1m": min_low, "high_1m": max_high}
+    peak = max(peak, current_price)
+    peak_return = peak / entry - 1 if entry else 0.0
+    trailing_active = peak_return >= TRAIL_ACTIVATE_PCT
+    if trailing_active:
+        stop = max(base_stop, entry * (1 + TRAIL_LOCK_PCT), peak * (1 - TRAIL_DISTANCE_PCT))
+    position["peak_price_usdt"] = peak
+    position["active_stop_loss_usdt"] = stop
+    position["trailing_active"] = trailing_active
+    return None, current_price, {"low_1m": observed_low, "high_1m": observed_high, "active_stop": stop}
 
 
 def manage_positions(wallet, rate):
@@ -564,6 +610,7 @@ def manage_positions(wallet, rate):
         reason, exit_price, observed = recent_exit_trigger(position, price)
         position["last_risk_low_1m"] = observed["low_1m"]
         position["last_risk_high_1m"] = observed["high_1m"]
+        position["active_stop_loss_usdt"] = observed.get("active_stop", position.get("stop_loss_usdt"))
         if reason:
             close_position(wallet, position, exit_price, rate, reason)
             closed_symbols.add(position["symbol"])
@@ -620,7 +667,7 @@ def learning_report(wallet):
 
     return {
         "updated_at": now(),
-        "agent_version": "6.0",
+        "agent_version": "7.0",
         "method": "rule_based_trade_review",
         "not_a_predictive_probability_model": True,
         "day_utc": today,
@@ -722,35 +769,71 @@ def scan(rate):
     return results[:MAX_SIGNALS], len(tickers)
 
 
+def recent_stop_cooldown(wallet, symbol):
+    """Avoid immediately re-buying a symbol that was just stopped out."""
+    if REENTRY_COOLDOWN_MINUTES <= 0:
+        return False
+    cutoff = datetime.now(timezone.utc).timestamp() - REENTRY_COOLDOWN_MINUTES * 60
+    for trade in reversed(wallet.get("trades", [])):
+        if trade.get("symbol") != symbol or trade.get("exit_reason") not in ("STOP_LOSS", "TRAILING_STOP"):
+            continue
+        try:
+            closed = datetime.fromisoformat(trade["closed_at"].replace("Z", "+00:00")).timestamp()
+            return closed >= cutoff
+        except Exception:
+            return False
+    return False
+
+
+def entry_quality_ok(signal):
+    """Separate a high displayed score from an executable, volume-confirmed entry."""
+    status = signal.get("status")
+    rvol = float(signal.get("rvol", 0))
+    if status == "SETUP KUAT":
+        return (
+            float(signal.get("momentum_score", 0)) >= MIN_SCORE
+            and rvol >= MIN_MOMENTUM_ENTRY_RVOL
+            and signal.get("trend_1h") != "BEARISH"
+        )
+    if status == "SETUP REBOUND":
+        return (
+            float(signal.get("rebound_score", 0)) >= MIN_STRONG_REBOUND_SCORE
+            and bool(signal.get("rebound_confirmed"))
+            and bool(signal.get("rsi_rising"))
+            and rvol >= MIN_REBOUND_ENTRY_RVOL
+        )
+    return False
+
+
 def open_positions(wallet, signals, rate, price_map, closed_symbols):
     opened = {position["symbol"] for position in wallet["positions"]}
+    current_equity = equity(wallet, price_map, rate)
+    cash_reserve = current_equity * RESERVE_CASH_PCT
 
     for signal in signals:
         if len(wallet["positions"]) >= MAX_POS:
             break
-
         symbol = signal["symbol"]
         if (
-            signal["status"] not in ("SETUP KUAT", "SETUP REBOUND")
+            not entry_quality_ok(signal)
             or symbol in opened
             or symbol in closed_symbols
+            or recent_stop_cooldown(wallet, symbol)
         ):
             continue
 
-        current_equity = equity(wallet, price_map, rate)
-        allocation = min(
-            current_equity * MAX_POSITION_EQUITY_PCT,
-            float(wallet["cash_idr"]),
-        )
+        # Keep a cash buffer; never deploy the last rupiah simply to fill a slot.
+        deployable_cash = max(0.0, float(wallet["cash_idr"]) - cash_reserve)
+        allocation = min(current_equity * MAX_POSITION_EQUITY_PCT, deployable_cash)
         if allocation < 25000:
+            print(f"[SKIP BUY] {symbol}: cash reserve protected; available={deployable_cash:.0f} IDR")
             break
 
-        market_price = signal["price_usdt"]
-        market_price_idr = signal["price_idr"]
+        market_price = float(signal["price_usdt"])
+        market_price_idr = float(signal["price_idr"])
         quantity = allocation / (market_price_idr * (1 + COST))
         fill_price = market_price * (1 + COST)
         debit = quantity * market_price_idr * (1 + COST)
-
         if debit > wallet["cash_idr"] or quantity <= 0:
             continue
 
@@ -764,7 +847,10 @@ def open_positions(wallet, signals, rate, price_map, closed_symbols):
             "entry_total_idr": round(debit, 2),
             "allocation_idr": round(debit, 2),
             "stop_loss_usdt": fill_price * (1 - SL),
+            "active_stop_loss_usdt": fill_price * (1 - SL),
             "take_profit_usdt": fill_price * (1 + TP),
+            "peak_price_usdt": market_price,
+            "trailing_active": False,
             "opened_at": now(),
             "signal_score": signal["score"],
             "momentum_score": signal["momentum_score"],
@@ -774,9 +860,11 @@ def open_positions(wallet, signals, rate, price_map, closed_symbols):
         })
         opened.add(symbol)
         price_map[symbol] = market_price
+        current_equity = equity(wallet, price_map, rate)
+        cash_reserve = current_equity * RESERVE_CASH_PCT
         print(
             f"[BUY PAPER] {symbol} strategy={signal['strategy']} "
-            f"score={signal['score']} allocation={debit:.0f} IDR"
+            f"score={signal['score']} rvol={signal.get('rvol')} allocation={debit:.0f} IDR"
         )
 
 
@@ -817,7 +905,7 @@ def main():
 
     save(SIGNALS, {
         "generated_at": now(),
-        "agent_version": "6.0",
+        "agent_version": "7.0",
         "currency": "IDR",
         "usd_idr": round(rate, 2),
         "universe_pairs_considered": universe_count,
@@ -830,6 +918,12 @@ def main():
             "signal_score_is_probability": False,
             "max_open_positions": MAX_POS,
             "max_position_equity_pct": MAX_POSITION_EQUITY_PCT * 100,
+            "reserve_cash_pct": RESERVE_CASH_PCT * 100,
+            "min_momentum_entry_rvol": MIN_MOMENTUM_ENTRY_RVOL,
+            "min_rebound_entry_rvol": MIN_REBOUND_ENTRY_RVOL,
+            "reentry_cooldown_minutes": REENTRY_COOLDOWN_MINUTES,
+            "trailing_stop_activation_pct": TRAIL_ACTIVATE_PCT * 100,
+            "trailing_stop_distance_pct": TRAIL_DISTANCE_PCT * 100,
             "max_entry_return_15m_pct": MAX_ENTRY_RET15_PCT,
             "max_entry_return_30m_pct": MAX_ENTRY_RET30_PCT,
             "max_entry_change_24h_pct": MAX_ENTRY_CHANGE24_PCT,
@@ -842,6 +936,9 @@ def main():
             "risk_check_interval_minutes": 15,
             "risk_candle_interval": "1m",
             "stop_loss_priority_if_both_hit_same_candle": True,
+            "trailing_stop_enabled": True,
+            "cash_reserve_enabled": True,
+            "entry_quality_gate_enabled": True,
             "strategies": ["EARLY_REBOUND", "MOMENTUM"],
         },
         "signals": signals,
