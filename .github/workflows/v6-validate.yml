@@ -30,3 +30,6 @@ jobs:
               raise SystemExit(f"Missing V6 functions: {sorted(missing)}")
           print("V6 modules present.")
           PY
+
+      - name: Run behavioral risk manager tests
+        run: python -m unittest discover -s tests -v
