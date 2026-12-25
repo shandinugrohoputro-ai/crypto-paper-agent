@@ -7,7 +7,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import sim_bot
 
 
-class V9AdaptiveLearningTests(unittest.TestCase):
+class V10AdaptiveLearningTests(unittest.TestCase):
     def strong_signal(self):
         return {
             "symbol": "ABCUSDT",
@@ -30,7 +30,12 @@ class V9AdaptiveLearningTests(unittest.TestCase):
         self.assertFalse(sim_bot.entry_quality_ok(bearish))
         rebound = self.strong_signal()
         rebound["status"] = "SETUP REBOUND"
-        self.assertFalse(sim_bot.entry_quality_ok(rebound))
+        rebound["rebound_confirmed"] = True
+        rebound["rebound_score"] = 82
+        self.assertTrue(sim_bot.entry_quality_ok(rebound))
+        bearish_rebound = dict(rebound)
+        bearish_rebound["rebound_confirmed"] = False
+        self.assertFalse(sim_bot.entry_quality_ok(bearish_rebound))
 
     def test_weak_momentum_starts_12h_timer(self):
         wallet = {"positions": [{
@@ -108,7 +113,7 @@ class V9AdaptiveLearningTests(unittest.TestCase):
         self.assertEqual(wallet["initial_cash_idr"], 18000000)
         self.assertEqual(wallet["positions"], [])
         self.assertEqual(wallet["trades"], [])
-        self.assertEqual(wallet["agent_version"], "9.0")
+        self.assertEqual(wallet["agent_version"], "10.0")
 
 
 if __name__ == "__main__":
