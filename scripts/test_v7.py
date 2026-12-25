@@ -79,7 +79,7 @@ class V9AdaptiveLearningTests(unittest.TestCase):
 
     def test_coin_learning_filters_only_after_ten_bad_closed_trades(self):
         wallet = {"trades": [
-            {"symbol": "BADUSDT", "pnl_idr": -100, "pnl_pct": -1.0, "closed_at": "2026-12-25T10:00:00+07:00"}
+            {"symbol": "ABCUSDT", "pnl_idr": -100, "pnl_pct": -1.0, "closed_at": "2026-12-25T10:00:00+07:00"}
             for _ in range(10)
         ]}
         signal = self.strong_signal()
