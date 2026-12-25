@@ -46,7 +46,7 @@ jobs:
           pip install requests
       - name: Validate Python syntax
         run: python -m py_compile scripts/sim_bot.py
-      - name: Run risk manager every 5 minutes; full scan hourly
+      - name: Run risk manager every 15 minutes; full scan hourly
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "${{ github.event.schedule }}" = "0 * * * *" ]; then
             python scripts/sim_bot.py
