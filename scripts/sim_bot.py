@@ -505,7 +505,7 @@ def close_position(wallet, position, price, rate, reason):
 
 
 def recent_exit_trigger(position, current_price):
-    """Use 1m candle extremes since entry; if both barriers hit in one candle, assume SL first."""
+    """Use 1m candle extremes since previous check; if both barriers hit, assume SL first."""
     symbol = position["symbol"]
     stop = float(position.get("stop_loss_usdt") or position["entry_price_usdt"] * (1 - SL))
     target = float(position.get("take_profit_usdt") or position["entry_price_usdt"] * (1 + TP))
@@ -520,7 +520,7 @@ def recent_exit_trigger(position, current_price):
         candles = api("/api/v3/klines", {
             "symbol": symbol, "interval": "1m", "startTime": start_ms, "limit": 1000
         })
-        relevant = [c for c in candles if int(c[0]) >= first_full_minute]
+        relevant = [c for c in candles if int(c[0]) >= start_ms]
         lows = [float(c[3]) for c in relevant]
         highs = [float(c[2]) for c in relevant]
         min_low = min(lows) if lows else current_price
