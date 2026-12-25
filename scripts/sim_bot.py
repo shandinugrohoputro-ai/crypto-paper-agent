@@ -632,7 +632,7 @@ def manage_positions(wallet, rate):
 def learning_report(wallet):
     """Evidence-based trade review; does not silently change live strategy parameters."""
     trades = wallet.get("trades", [])
-    today = datetime.now(timezone.utc).date().isoformat()
+    today = datetime.now(ZoneInfo("Asia/Jakarta")).date().isoformat()
     by_strategy = {}
     for trade in trades[-100:]:
         strategy = trade.get("strategy", "UNKNOWN")
@@ -673,7 +673,7 @@ def learning_report(wallet):
         "agent_version": "8.0",
         "method": "rule_based_trade_review",
         "not_a_predictive_probability_model": True,
-        "day_utc": today,
+        "day_wib": today,
         "day_1_review": {
             "closed_trades": sample,
             "wins": day_wins,
@@ -694,9 +694,9 @@ def save_learning(wallet):
     previous = load(LEARNING, {})
     report = learning_report(wallet)
     history = previous.get("daily_history", []) if isinstance(previous, dict) else []
-    day = report["day_utc"]
-    history = [item for item in history if item.get("day_utc") != day]
-    history.append(report["day_1_review"] | {"day_utc": day, "updated_at": report["updated_at"]})
+    day = report["day_wib"]
+    history = [item for item in history if item.get("day_wib") != day]
+    history.append(report["day_1_review"] | {"day_wib": day, "updated_at": report["updated_at"]})
     report["daily_history"] = history[-90:]
     save(LEARNING, report)
     return report
