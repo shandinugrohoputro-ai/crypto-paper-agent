@@ -5,7 +5,7 @@
   "initial_cash_usd": 1000.0,
   "initial_usd_idr": 18428.69,
   "initial_cash_idr": 18428689.48,
-  "cash_idr": 4635401.612219371,
+  "cash_idr": 1826832.1356772915,
   "positions": [
     {
       "symbol": "CKBUSDT",
@@ -25,14 +25,14 @@
       "momentum_score": 26,
       "rebound_score": 91,
       "strategy": "EARLY_REBOUND",
-      "last_price_usdt": 0.001286,
+      "last_price_usdt": 0.001287,
       "momentum_state": "WEAK 0.1/0.17 JAM",
       "last_momentum_strong_at": "2026-12-25T10:01:35+07:00",
       "momentum_weak_since": "2026-12-25T10:13:43+07:00",
-      "last_risk_check_at": "2026-12-25T10:17:36+07:00",
+      "last_risk_check_at": "2026-12-25T10:20:37+07:00",
       "last_risk_low_1m": 0.001286,
-      "last_risk_high_1m": 0.001286,
-      "unrealized_pnl_pct": -0.729
+      "last_risk_high_1m": 0.001287,
+      "unrealized_pnl_pct": -0.652
     },
     {
       "symbol": "HYPEUSDT",
@@ -52,14 +52,44 @@
       "momentum_score": 82,
       "rebound_score": 65,
       "strategy": "MOMENTUM",
-      "last_price_usdt": 70.58,
-      "momentum_state": "WEAK - TIMER 10 MENIT",
+      "last_price_usdt": 70.64,
+      "momentum_state": "WEAK 0.1/0.17 JAM",
       "last_momentum_strong_at": "2026-12-25T10:13:43+07:00",
       "momentum_weak_since": "2026-12-25T10:18:21+07:00",
-      "last_risk_check_at": "2026-12-25T10:17:36+07:00",
-      "last_risk_low_1m": 70.58,
-      "last_risk_high_1m": 70.72,
-      "unrealized_pnl_pct": -0.779
+      "last_risk_check_at": "2026-12-25T10:20:37+07:00",
+      "last_risk_low_1m": 70.56,
+      "last_risk_high_1m": 70.66,
+      "unrealized_pnl_pct": -0.694
+    },
+    {
+      "symbol": "VIRTUALUSDT",
+      "quantity": 457.99999868909657,
+      "entry_price_usdt": 0.3327555,
+      "market_entry_price_usdt": 0.3311,
+      "entry_price_idr": 6132.247782927651,
+      "entry_total_idr": 2808569.48,
+      "allocation_idr": 2808569.48,
+      "stop_loss_usdt": 0.3244366125,
+      "active_stop_loss_usdt": 0.3244366125,
+      "take_profit_usdt": 0.349393275,
+      "peak_price_usdt": 0.3311,
+      "trailing_active": false,
+      "opened_at": "2026-12-25T10:21:28+07:00",
+      "signal_score": 100,
+      "entry_features": {
+        "momentum_score": 100,
+        "rvol": 4.51,
+        "buy_pressure_pct": 61.4,
+        "return_15m_pct": 0.516,
+        "return_30m_pct": 0.638
+      },
+      "momentum_score": 100,
+      "rebound_score": 60,
+      "strategy": "MOMENTUM",
+      "last_price_usdt": 0.3311,
+      "momentum_state": "STRONG",
+      "last_momentum_strong_at": "2026-12-25T10:21:28+07:00",
+      "momentum_weak_since": null
     }
   ],
   "trades": [],
@@ -91,21 +121,28 @@
       "cash_idr": 4635401.61,
       "total_pnl_idr": -161649.1,
       "total_pnl_pct": -0.877
+    },
+    {
+      "timestamp": "2026-12-25T10:21:29+07:00",
+      "equity_idr": 18256650.81,
+      "cash_idr": 1826832.14,
+      "total_pnl_idr": -172038.67,
+      "total_pnl_pct": -0.934
     }
   ],
   "created_at": "2026-12-25T09:59:27+07:00",
-  "updated_at": "2026-12-25T10:18:22+07:00",
+  "updated_at": "2026-12-25T10:21:29+07:00",
   "last_run": {
-    "equity_idr": 18267040.38,
-    "cash_idr": 4635401.61,
-    "total_pnl_idr": -161649.1,
-    "total_pnl_pct": -0.877,
+    "equity_idr": 18256650.81,
+    "cash_idr": 1826832.14,
+    "total_pnl_idr": -172038.67,
+    "total_pnl_pct": -0.934,
     "closed_pnl_idr": 0,
     "closed_trades": 0,
     "win_rate_pct": 0,
-    "open_positions": 2,
+    "open_positions": 3,
     "max_open_positions": 0,
-    "updated_at": "2026-12-25T10:18:22+07:00",
+    "updated_at": "2026-12-25T10:21:29+07:00",
     "usd_idr": 18428.69,
     "initial_cash_usd": 1000.0
   }
