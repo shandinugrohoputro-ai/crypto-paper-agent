@@ -7,7 +7,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import sim_bot
 
 
-class V10AdaptiveLearningTests(unittest.TestCase):
+class V11AIMomentumTests(unittest.TestCase):
     def strong_signal(self):
         return {
             "symbol": "ABCUSDT",
@@ -18,9 +18,10 @@ class V10AdaptiveLearningTests(unittest.TestCase):
             "buy_pressure_pct": 62,
             "return_15m_pct": 0.8,
             "return_30m_pct": 1.4,
+            "rsi_5m": 58,
         }
 
-    def test_only_confirmed_strong_pump_is_buyable(self):
+    def test_v11_requires_confirmed_strong_momentum_not_rebound(self):
         self.assertTrue(sim_bot.entry_quality_ok(self.strong_signal()))
         weak = self.strong_signal()
         weak["rvol"] = 1.1
@@ -31,11 +32,14 @@ class V10AdaptiveLearningTests(unittest.TestCase):
         rebound = self.strong_signal()
         rebound["status"] = "SETUP REBOUND"
         rebound["rebound_confirmed"] = True
-        rebound["rebound_score"] = 82
-        self.assertTrue(sim_bot.entry_quality_ok(rebound))
-        bearish_rebound = dict(rebound)
-        bearish_rebound["rebound_confirmed"] = False
-        self.assertFalse(sim_bot.entry_quality_ok(bearish_rebound))
+        rebound["rebound_score"] = 95
+        self.assertFalse(sim_bot.entry_quality_ok(rebound))
+        low_buy_pressure = self.strong_signal()
+        low_buy_pressure["buy_pressure_pct"] = 51
+        self.assertFalse(sim_bot.entry_quality_ok(low_buy_pressure))
+        overextended = self.strong_signal()
+        overextended["return_15m_pct"] = 2.8
+        self.assertFalse(sim_bot.entry_quality_ok(overextended))
 
     def test_weak_momentum_starts_10m_timer(self):
         wallet = {"positions": [{
@@ -107,13 +111,35 @@ class V10AdaptiveLearningTests(unittest.TestCase):
         self.assertEqual(report["symbol_performance"]["TESTUSDT"]["closed_trades"], 2)
         self.assertEqual(report["symbol_performance"]["TESTUSDT"]["win_rate_pct"], 50.0)
 
+    def test_ai_model_stays_cold_until_twenty_completed_trades(self):
+        model = sim_bot.ai_training_model({"trades": []})
+        self.assertEqual(model["status"], "COLD_START")
+        self.assertEqual(model["samples"], 0)
+
+    def test_ai_model_trains_on_completed_trade_features(self):
+        trades = []
+        for i in range(24):
+            trades.append({
+                "pnl_pct": 1.0 if i % 2 == 0 else -0.5,
+                "entry_features": {
+                    "momentum_score": 90 if i % 2 == 0 else 55,
+                    "rvol": 2.0 if i % 2 == 0 else 0.8,
+                    "buy_pressure_pct": 65 if i % 2 == 0 else 42,
+                    "return_15m_pct": 0.8 if i % 2 == 0 else -0.4,
+                    "return_30m_pct": 1.2 if i % 2 == 0 else -0.8,
+                },
+            })
+        model = sim_bot.ai_training_model({"trades": trades})
+        self.assertEqual(model["status"], "TRAINED")
+        self.assertEqual(model["samples"], 24)
+
     def test_wallet_factory_starts_with_one_thousand_usd(self):
         wallet = sim_bot.default_wallet(18000)
         self.assertEqual(wallet["initial_cash_usd"], 1000)
         self.assertEqual(wallet["initial_cash_idr"], 18000000)
         self.assertEqual(wallet["positions"], [])
         self.assertEqual(wallet["trades"], [])
-        self.assertEqual(wallet["agent_version"], "10.0")
+        self.assertEqual(wallet["agent_version"], "11.0")
 
 
 if __name__ == "__main__":
