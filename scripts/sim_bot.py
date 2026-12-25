@@ -45,7 +45,7 @@ MOMENTUM_WEAK_TIMEOUT_HOURS = float(os.getenv("MOMENTUM_WEAK_TIMEOUT_HOURS", "12
 MIN_REBOUND_SCORE = int(os.getenv("MIN_REBOUND_SCORE", "70"))
 MIN_STRONG_REBOUND_SCORE = int(os.getenv("MIN_STRONG_REBOUND_SCORE", "78"))
 MIN_REBOUND_RVOL = float(os.getenv("MIN_REBOUND_RVOL", "1.15"))
-MAX_DISTANCE_FROM_24H_LOW_PCT = float(os.getenv("MAX_DISTANCE_FROM_24H_LOW_PCT", "8.0"))
+MAX_DISTANCE_FROM_24H_LOW_PCT = float(os.getenv("MAX_DISTANCE_FROM_24H_LOW_PCT", "9.0"))
 MAX_24H_DRAWDOWN_PCT = float(os.getenv("MAX_24H_DRAWDOWN_PCT", "18.0"))
 
 # 500 x 5m ~= 41 hours; 720 x 1h ~= 30 days of broader trend context.
@@ -141,7 +141,7 @@ def default_wallet(rate):
     stamp = now()
     return {
         "schema_version": 2,
-        "agent_version": "8.0",
+        "agent_version": "9.0",
         "currency": "IDR",
         "initial_cash_usd": INITIAL_CASH_USD,
         "initial_usd_idr": round(rate, 2),
@@ -654,6 +654,32 @@ def learning_report(wallet):
             "avg_pnl_pct": round(sum(float(t.get("pnl_pct", 0)) for t in rows) / len(rows), 3) if rows else 0,
         }
 
+    # Per-coin statistics are calculated only from completed paper trades.
+    by_symbol = {}
+    for trade in trades:
+        by_symbol.setdefault(trade.get("symbol", "UNKNOWN"), []).append(trade)
+    symbol_performance = {}
+    for symbol, rows in by_symbol.items():
+        wins = [t for t in rows if float(t.get("pnl_idr", 0)) > 0]
+        losses = [t for t in rows if float(t.get("pnl_idr", 0)) < 0]
+        gross_profit = sum(float(t.get("pnl_idr", 0)) for t in wins)
+        gross_loss = abs(sum(float(t.get("pnl_idr", 0)) for t in losses))
+        symbol_performance[symbol] = {
+            "closed_trades": len(rows),
+            "wins": len(wins),
+            "losses": len(losses),
+            "win_rate_pct": round(len(wins) / len(rows) * 100, 2) if rows else 0,
+            "net_pnl_idr": round(sum(float(t.get("pnl_idr", 0)) for t in rows), 2),
+            "avg_pnl_pct": round(sum(float(t.get("pnl_pct", 0)) for t in rows) / len(rows), 3) if rows else 0,
+            "profit_factor": round(gross_profit / gross_loss, 3) if gross_loss else (None if not gross_profit else "inf"),
+            "last_closed_at": rows[-1].get("closed_at"),
+        }
+    symbol_performance = dict(sorted(
+        symbol_performance.items(),
+        key=lambda item: (item[1]["closed_trades"], item[1]["net_pnl_idr"]),
+        reverse=True,
+    ))
+
     todays = [t for t in trades if str(t.get("closed_at", "")).startswith(today)]
     day_wins = sum(1 for t in todays if float(t.get("pnl_idr", 0)) > 0)
     day_pnl = round(sum(float(t.get("pnl_idr", 0)) for t in todays), 2)
@@ -670,8 +696,8 @@ def learning_report(wallet):
 
     return {
         "updated_at": now(),
-        "agent_version": "8.0",
-        "method": "rule_based_trade_review",
+        "agent_version": "9.0",
+        "method": "adaptive_per_coin_trade_learning",\n        "learning_description": "Win rate, average return and net PnL calculated from completed paper trades only.",
         "not_a_predictive_probability_model": True,
         "day_wib": today,
         "day_1_review": {
@@ -683,10 +709,10 @@ def learning_report(wallet):
             "assessment": assessment,
             "notes": notes,
         },
-        "strategy_performance_last_100": performance,
+        "strategy_performance_last_100": performance,\n        "symbol_performance": symbol_performance,\n        "minimum_closed_trades_for_symbol_filter": 10,
         "total_closed_trades_available": len(trades),
         "open_positions": len(wallet.get("positions", [])),
-        "learning_policy": "No automatic parameter change until at least 20 closed trades per strategy and out-of-sample validation.",
+        "learning_policy": "Per-coin entry filter activates only after 10 completed trades: block a coin only when win rate is below 40% AND average PnL is negative. No predictive probability is claimed.",
     }
 
 
@@ -813,9 +839,31 @@ def momentum_is_strong(signal):
     )
 
 
+def apply_symbol_learning(signals, wallet):
+    """Attach per-coin history and conservatively filter persistent underperformers."""
+    stats_by_symbol = learning_report(wallet).get("symbol_performance", {})
+    for signal in signals:
+        stats = stats_by_symbol.get(signal.get("symbol"), {})
+        count = int(stats.get("closed_trades", 0))
+        win_rate = float(stats.get("win_rate_pct", 0))
+        avg_pnl = float(stats.get("avg_pnl_pct", 0))
+        blocked = count >= 10 and win_rate < 40 and avg_pnl < 0
+        signal["coin_learning"] = {
+            "closed_trades": count,
+            "win_rate_pct": win_rate if count else None,
+            "avg_pnl_pct": avg_pnl if count else None,
+            "status": "FILTERED_LOW_HISTORY" if blocked else ("LEARNING" if count < 10 else "TRACK_RECORD_OK"),
+        }
+        signal["learning_blocked"] = blocked
+
+
 def entry_quality_ok(signal):
-    """Only buy a confirmed, already-active pump; rebound/accumulation is watch-only."""
-    return signal.get("status") == "SETUP KUAT" and momentum_is_strong(signal)
+    """Buy only confirmed strong pumps; exclude coins with a sufficiently bad record."""
+    return (
+        signal.get("status") == "SETUP KUAT"
+        and momentum_is_strong(signal)
+        and not signal.get("learning_blocked", False)
+    )
 
 
 def apply_momentum_timeout(wallet, signals, rate, price_map):
@@ -944,14 +992,15 @@ def main():
     print(f"[INFO] USD/IDR {rate:.2f}")
 
     existing = load(WALLET, None)
-    # One-time V8 reset: discard all V7 paper positions, trades and equity history.
-    if not isinstance(existing, dict) or existing.get("agent_version") != "8.0":
+    # One-time V9 reset: remove old paper positions and restart from $1,000.
+    fresh_wallet = not isinstance(existing, dict) or existing.get("agent_version") != "9.0"
+    if fresh_wallet:
         wallet = default_wallet(rate)
         save(LEARNING, {})
         print(
-            f"[RESET V8] Fresh paper wallet: "
+            f"[RESET V9] Fresh paper wallet: "
             f"${INITIAL_CASH_USD:.2f} = Rp{wallet['initial_cash_idr']:,.0f}; "
-            "all previous positions/trades/history discarded."
+            "old positions, trades and learning history cleared."
         )
     else:
         wallet = existing
@@ -959,13 +1008,21 @@ def main():
         wallet.setdefault("trades", [])
         wallet.setdefault("equity_history", [])
         wallet.setdefault("cash_idr", wallet.get("initial_cash_idr", 0))
-        print("[INFO] V8 paper wallet retained.")
+        print("[INFO] V9 paper wallet retained.")
 
-    price_map, closed_symbols = manage_positions(wallet, rate)
+    if fresh_wallet:
+        price_map, closed_symbols = {}, set()
+    else:
+        price_map, closed_symbols = manage_positions(wallet, rate)
+
     signals, universe_count = scan(rate, [p["symbol"] for p in wallet["positions"]])
-    timed_out = apply_momentum_timeout(wallet, signals, rate, price_map)
-    closed_symbols.update(timed_out)
-    open_positions(wallet, signals, rate, price_map, closed_symbols)
+    apply_symbol_learning(signals, wallet)
+    if not fresh_wallet:
+        timed_out = apply_momentum_timeout(wallet, signals, rate, price_map)
+        closed_symbols.update(timed_out)
+        open_positions(wallet, signals, rate, price_map, closed_symbols)
+    else:
+        print("[INFO] Reset scan only: skip new entries until the next scheduled scan.")
 
     price_map.update(prices([position["symbol"] for position in wallet["positions"]]))
     summary = update_wallet_summary(wallet, rate, price_map)
@@ -973,7 +1030,7 @@ def main():
 
     save(SIGNALS, {
         "generated_at": now(),
-        "agent_version": "8.0",
+        "agent_version": "9.0",
         "currency": "IDR",
         "usd_idr": round(rate, 2),
         "universe_pairs_considered": universe_count,
