@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-25T09:46:53+07:00",
+  "updated_at": "2026-12-25T09:51:20+07:00",
   "agent_version": "9.0",
   "method": "adaptive_per_coin_trade_learning",
   "learning_description": "Win rate, average return and net PnL calculated from completed paper trades only.",
@@ -34,7 +34,7 @@
         "Belum cukup transaksi selesai untuk mengubah parameter secara bertanggung jawab."
       ],
       "day_wib": "2026-12-25",
-      "updated_at": "2026-12-25T09:46:53+07:00"
+      "updated_at": "2026-12-25T09:51:20+07:00"
     }
   ]
 }
