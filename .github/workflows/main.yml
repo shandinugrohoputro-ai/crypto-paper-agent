@@ -1,4 +1,4 @@
-name: Crypto Paper Agent V11
+name: Crypto Paper Agent V12
 
 on:
   push:
@@ -25,8 +25,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      INITIAL_CASH_USD: "1000"
-      MAX_OPEN_POSITIONS: "0"
+      INITIAL_CASH_USD: "100000"
+      MAX_OPEN_POSITIONS: "40"
       MAX_UNIVERSE: "10000"
       MAX_SIGNALS: "30"
       MIN_QUOTE_VOLUME_USDT: "1000000"
@@ -37,10 +37,9 @@ jobs:
       MAX_ENTRY_RET15_PCT: "3"
       MAX_ENTRY_RET30_PCT: "6"
       MAX_ENTRY_CHANGE24_PCT: "35"
-      MAX_POSITION_EQUITY_PCT: "50"
-      RESERVE_CASH_PCT: "10"
       MIN_MOMENTUM_ENTRY_RVOL: "1.25"
       MOMENTUM_WEAK_TIMEOUT_HOURS: "0.17"
+      NEGATIVE_HOLD_TIMEOUT_MINUTES: "15"
       MIN_REBOUND_ENTRY_RVOL: "1.0"
       REENTRY_COOLDOWN_MINUTES: "10"
       TRAIL_ACTIVATE_PCT: "3"
@@ -59,7 +58,7 @@ jobs:
           pip install requests
       - name: Validate Python syntax
         run: python -m py_compile scripts/sim_bot.py scripts/test_v7.py
-      - name: Run V11 AI momentum and learning tests
+      - name: Run V12 AI momentum and learning tests
         run: python -m unittest discover -s scripts -p "test_*.py" -v
       - name: Full market scan, adaptive coin learning and paper risk manager every 5 minutes
         run: python scripts/sim_bot.py
