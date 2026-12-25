@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-25T01:05:19+00:00",
-  "agent_version": "6.0",
+  "updated_at": "2026-12-25T01:30:59+00:00",
+  "agent_version": "7.0",
   "method": "rule_based_trade_review",
   "not_a_predictive_probability_model": true,
   "day_utc": "2026-12-25",
@@ -41,7 +41,7 @@
         "Belum cukup transaksi selesai untuk mengubah parameter secara bertanggung jawab."
       ],
       "day_utc": "2026-12-25",
-      "updated_at": "2026-12-25T01:05:19+00:00"
+      "updated_at": "2026-12-25T01:30:59+00:00"
     }
   ]
 }

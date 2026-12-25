@@ -18,11 +18,14 @@
       "take_profit_usdt": 0.16508934000000003,
       "opened_at": "2026-12-24T18:32:38+00:00",
       "signal_score": 96,
-      "last_price_usdt": 0.1515,
-      "unrealized_pnl_pct": -0.89,
-      "last_risk_check_at": "2026-12-25T01:04:33+00:00",
-      "last_risk_low_1m": 0.149,
-      "last_risk_high_1m": 0.1528
+      "last_price_usdt": 0.1512,
+      "unrealized_pnl_pct": -1.086,
+      "last_risk_check_at": "2026-12-25T01:30:15+00:00",
+      "last_risk_low_1m": 0.1505,
+      "last_risk_high_1m": 0.1516,
+      "peak_price_usdt": 0.1528605,
+      "active_stop_loss_usdt": 0.14674608,
+      "trailing_active": false
     },
     {
       "symbol": "SOMIUSDT",
@@ -36,11 +39,14 @@
       "take_profit_usdt": 0.18386676,
       "opened_at": "2026-12-24T18:32:38+00:00",
       "signal_score": 76,
-      "last_price_usdt": 0.1687,
-      "unrealized_pnl_pct": -0.909,
-      "last_risk_check_at": "2026-12-25T01:04:33+00:00",
-      "last_risk_low_1m": 0.1673,
-      "last_risk_high_1m": 0.1725
+      "last_price_usdt": 0.1683,
+      "unrealized_pnl_pct": -1.144,
+      "last_risk_check_at": "2026-12-25T01:30:15+00:00",
+      "last_risk_low_1m": 0.168,
+      "last_risk_high_1m": 0.1691,
+      "peak_price_usdt": 0.17024699999999998,
+      "active_stop_loss_usdt": 0.16343711999999996,
+      "trailing_active": false
     },
     {
       "symbol": "ANTBUSDT",
@@ -57,11 +63,14 @@
       "momentum_score": 50,
       "rebound_score": 95,
       "strategy": "EARLY_REBOUND",
-      "last_price_usdt": 157.63,
-      "unrealized_pnl_pct": -0.117,
-      "last_risk_check_at": "2026-12-25T01:04:33+00:00",
-      "last_risk_low_1m": 156.57,
-      "last_risk_high_1m": 158.19
+      "last_price_usdt": 157.34,
+      "unrealized_pnl_pct": -0.301,
+      "last_risk_check_at": "2026-12-25T01:30:15+00:00",
+      "last_risk_low_1m": 157.34,
+      "last_risk_high_1m": 157.86,
+      "peak_price_usdt": 157.86,
+      "active_stop_loss_usdt": 151.50254399999997,
+      "trailing_active": false
     },
     {
       "symbol": "BBUSDT",
@@ -78,11 +87,14 @@
       "momentum_score": 26,
       "rebound_score": 94,
       "strategy": "EARLY_REBOUND",
-      "last_price_usdt": 0.00359,
-      "unrealized_pnl_pct": 0.624,
-      "last_risk_check_at": "2026-12-25T01:04:33+00:00",
-      "last_risk_low_1m": 0.00347,
-      "last_risk_high_1m": 0.0036
+      "last_price_usdt": 0.00358,
+      "unrealized_pnl_pct": 0.343,
+      "last_risk_check_at": "2026-12-25T01:30:16+00:00",
+      "last_risk_low_1m": 0.00357,
+      "last_risk_high_1m": 0.0036,
+      "peak_price_usdt": 0.0036,
+      "active_stop_loss_usdt": 0.0034250399999999994,
+      "trailing_active": false
     },
     {
       "symbol": "DODOUSDT",
@@ -99,7 +111,14 @@
       "momentum_score": 44,
       "rebound_score": 86,
       "strategy": "EARLY_REBOUND",
-      "last_price_usdt": 0.03615
+      "last_price_usdt": 0.0362,
+      "last_risk_check_at": "2026-12-25T01:30:16+00:00",
+      "peak_price_usdt": 0.036330749999999995,
+      "active_stop_loss_usdt": 0.034877519999999995,
+      "trailing_active": false,
+      "last_risk_low_1m": 0.0361,
+      "last_risk_high_1m": 0.03622,
+      "unrealized_pnl_pct": -0.36
     }
   ],
   "trades": [
@@ -155,21 +174,28 @@
       "cash_idr": 0.0,
       "total_pnl_idr": -440457.7,
       "total_pnl_pct": -2.389
+    },
+    {
+      "timestamp": "2026-12-25T01:30:59+00:00",
+      "equity_idr": 17962993.96,
+      "cash_idr": 0.0,
+      "total_pnl_idr": -470163.01,
+      "total_pnl_pct": -2.551
     }
   ],
   "created_at": "2026-12-24T18:24:22+00:00",
-  "updated_at": "2026-12-25T01:05:19+00:00",
+  "updated_at": "2026-12-25T01:30:59+00:00",
   "last_run": {
-    "equity_idr": 17992699.27,
+    "equity_idr": 17962993.96,
     "cash_idr": 0.0,
-    "total_pnl_idr": -440457.7,
-    "total_pnl_pct": -2.389,
+    "total_pnl_idr": -470163.01,
+    "total_pnl_pct": -2.551,
     "closed_pnl_idr": -284364.09,
     "closed_trades": 1,
     "win_rate_pct": 0.0,
     "open_positions": 5,
     "max_open_positions": 5,
-    "updated_at": "2026-12-25T01:05:19+00:00",
+    "updated_at": "2026-12-25T01:30:59+00:00",
     "usd_idr": 18428.69,
     "initial_cash_usd": 1000.0
   }
