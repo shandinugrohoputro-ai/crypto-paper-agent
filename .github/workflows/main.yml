@@ -1,4 +1,4 @@
-name: Crypto Paper Agent V13
+name: Crypto Paper Agent V14
 
 on:
   push:
@@ -29,6 +29,10 @@ jobs:
       MAX_OPEN_POSITIONS: "40"
       MAX_UNIVERSE: "10000"
       MAX_SIGNALS: "30"
+      LEARNING_SYMBOL_LIMIT: "20"
+      LEARNING_MIN_COIN_SAMPLES: "8"
+      LEARNING_MIN_GLOBAL_SAMPLES: "60"
+      LEARNING_MAX_SAMPLES: "10000"
       MIN_QUOTE_VOLUME_USDT: "1000000"
       MIN_SIGNAL_SCORE: "68"
       STOP_LOSS_PCT: "2.5"
@@ -59,9 +63,9 @@ jobs:
           pip install requests
       - name: Validate Python syntax
         run: python -m py_compile scripts/sim_bot.py scripts/test_v7.py
-      - name: Run V13 momentum gate and risk timer tests
+      - name: Run V14 adaptive AI learning tests
         run: python -m unittest discover -s scripts -p "test_*.py" -v
-      - name: Full market scan, V13 entry gate, adaptive coin learning and paper risk manager
+      - name: Full market scan, V14 forward-labelled AI learning, adaptive entries and paper risk manager
         run: python scripts/sim_bot.py
       - name: Publish dashboard data
         run: |
