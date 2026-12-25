@@ -14,7 +14,8 @@ h1{font-size:clamp(24px,4vw,34px);margin:0;letter-spacing:-.04em}.sub,.stamp{col
 h2{font-size:18px;margin:0}.pill{display:inline-block;border-radius:999px;padding:4px 9px;font-size:11px;font-weight:750;background:#eaf1ff;color:var(--blue);white-space:nowrap}.pill.strong{background:#e8f7ef;color:var(--green)}
 .pill.live{background:#e8f7ef;color:var(--green)}.pill.offline{background:#fff0ee;color:var(--red)}
 .table-wrap{overflow-x:auto}.table{width:100%;border-collapse:collapse;white-space:nowrap}.table th,.table td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--line);font-size:13px}.table th{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
-.empty{padding:22px;text-align:center;color:var(--muted)}.foot{margin-top:22px;color:var(--muted);font-size:12px}.error{color:var(--red);font-size:13px}
+.empty{padding:22px;text-align:center;color:var(--muted)}
+.chart-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.chart-tools select{padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:white;color:var(--ink)}.chart-tools button{padding:7px 11px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);cursor:pointer}.chart-tools button.active{background:#eaf1ff;border-color:#9bb6f4;color:var(--blue)}.chart-frame{width:100%;overflow:hidden}.chart-frame canvas{display:block;width:100%;height:340px}.chart-legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin-top:8px}.foot{margin-top:22px;color:var(--muted);font-size:12px}.error{color:var(--red);font-size:13px}
 @media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.top{align-items:flex-start;flex-direction:column}.stamp{text-align:left}}
 @media(max-width:420px){.wrap{padding:18px 12px 36px}.grid{gap:9px}.card{padding:13px}.metric{font-size:20px}}
 </style></head>
@@ -29,14 +30,15 @@ h2{font-size:18px;margin:0}.pill{display:inline-block;border-radius:999px;paddin
 </section>
 <section class="section card"><div class="section-head"><h2>Posisi Aktif</h2><span class="pill" id="positionCount">0 posisi</span></div>
 <div class="table-wrap"><table class="table"><thead><tr><th>Pair</th><th>Entry USDT</th><th>Harga Binance Live</th><th>Qty</th><th>Modal Masuk (IDR)</th><th>Unrealized PnL (net)</th><th>Momentum</th><th>SL</th><th>TP</th></tr></thead><tbody id="positions"></tbody></table></div></section>
+<section class="section card"><div class="section-head"><h2>Grafik Multi-Timeframe Binance</h2><span class="pill">Candle selesai · 5m / 15m / 1H</span></div><div class="chart-tools"><select id="chartSymbol" aria-label="Pilih koin"><option>Memuat pair…</option></select><button type="button" class="active" data-tf="5m">5m</button><button type="button" data-tf="15m">15m</button><button type="button" data-tf="1h">1H</button></div><div class="chart-frame"><canvas id="priceChart" width="1100" height="380"></canvas></div><div class="chart-legend"><span style="color:#2563eb">EMA 20</span><span style="color:#d97706">EMA 50</span><span style="color:#8b5cf6">EMA 200</span><span style="color:#0a9b70">Bullish candle</span><span style="color:#d94841">Bearish candle</span></div><p class="sub" id="chartSummary">Pilih koin untuk melihat struktur tren, volume, dan EMA.</p></section>
 <section class="section card"><div class="section-head"><h2>Sinyal Terbaru</h2><span class="pill" id="signalTime">—</span></div>
-<div class="table-wrap"><table class="table"><thead><tr><th>Pair</th><th>Status</th><th>Score</th><th>Harga Live IDR</th><th>RSI</th><th>RVOL</th><th>24 jam Live</th></tr></thead><tbody id="signals"></tbody></table></div></section>
+<div class="table-wrap"><table class="table"><thead><tr><th>Pair</th><th>Keputusan V17</th><th>Skor MTF</th><th>Tren 1H / 15m</th><th>Harga Live IDR</th><th>RSI 15m</th><th>AI 15/30/60m</th></tr></thead><tbody id="signals"></tbody></table></div></section>
 <section class="section card"><div class="section-head"><h2>AI Learning per Koin</h2><span class="pill">Berdasarkan trade selesai</span></div>
 <p class="sub" id="aiStatus">AI mengumpulkan pola harga 20 koin dan menguji hasil 15/30 menit ke depan. Observasi pasar terpisah dari transaksi paper.</p>
 <div class="table-wrap"><table class="table"><thead><tr><th>Pair</th><th>Trade</th><th>Sampel AI</th><th>Win rate</th><th>Rata-rata PnL</th><th>Net PnL</th><th>Historis bullish 15m</th><th>Confidence</th></tr></thead><tbody id="coinLearning"></tbody></table></div></section>
 <section class="section card"><div class="section-head"><h2>Riwayat Trade Terakhir</h2></div>
 <div class="table-wrap"><table class="table"><thead><tr><th>Pair</th><th>Exit</th><th>PnL IDR</th><th>PnL %</th><th>Ditutup</th></tr></thead><tbody id="trades"></tbody></table></div></section>
-<p class="foot">V16 Calibrated Pattern Learning: modal simulasi US$100.000, maksimal 40 posisi, nominal tetap IDR per slot (modal awal dibagi 40), tanpa cash reserve. Tidak memaksa entry jika sinyal tidak memenuhi syarat. Posisi yang net-negatif melewati -1,1% selama 15 menit berturut-turut ditutup otomatis; timer momentum lemah tidak memaksa cut posisi rugi. Estimasi biaya V16: fee 0,10% + slippage 0,05% per sisi (total round-trip 0,30%); sesuaikan dengan biaya akun sebenarnya. TP 5% dan SL 2,5%. Pemindaian Spot USDT setiap 5 menit melalui GitHub Actions (jadwal dapat antre). Entry adaptif menerima momentum bullish atau rebound yang sudah terkonfirmasi, dengan batas volume, tekanan beli, RSI, dan anti-kejar harga. AI mengumpulkan snapshot 20 koin setiap 5 menit, memberi label return bersih setelah 15 dan 30 menit, lalu mencari pola historis terdekat per koin atau lintas koin. Entry lebih adaptif: momentum kuat dan rebound terkonfirmasi dapat dipertimbangkan; AI menjadi indikator tambahan dan tidak memblokir entry sampai lolos validasi out-of-time. Observasi pasar tidak dihitung sebagai trade atau PnL wallet. TP/SL dan trailing tetap mengelola risiko; tidak ada jaminan harga langsung naik. Harga Binance WebSocket hanya untuk tampilan live; transaksi paper dicatat oleh workflow. Paper trading saja, bukan saran investasi.</p>
+<p class="foot">V17 Multi-Timeframe Entry & Extended Hold: modal simulasi US$100.000, maksimal 40 posisi, nominal tetap IDR per slot (modal awal dibagi 40). Entry wajib lolos konfluensi tren 1H, struktur 15m, dan trigger candle 5m. Tidak ada cut otomatis hanya karena posisi negatif selama 15 menit atau momentum melemah sesaat; posisi dipertahankan selama struktur belum rusak. Estimasi biaya V16: fee 0,10% + slippage 0,05% per sisi (total round-trip 0,30%); sesuaikan dengan biaya akun sebenarnya. Target awal 12%, hard stop 3,5%, trailing aktif setelah kenaikan 5% dengan jarak 3,5%; angka ini parameter simulasi, bukan jaminan hasil. Pemindaian Spot USDT setiap 5 menit melalui GitHub Actions (jadwal dapat antre). Entry adaptif menerima momentum bullish atau rebound yang sudah terkonfirmasi, dengan batas volume, tekanan beli, RSI, dan anti-kejar harga. AI mengumpulkan snapshot 20 koin setiap 5 menit dan memberi label hasil bersih 15/30/60 menit. Prediksi AI masih bersifat pembelajaran historis, bukan probabilitas profit yang terkalibrasi. Grafik menampilkan candle Binance yang telah selesai beserta EMA20/50/200 dan volume. Observasi pasar tidak dihitung sebagai trade atau PnL wallet. TP/SL dan trailing tetap mengelola risiko; tidak ada jaminan harga langsung naik. Harga Binance WebSocket hanya untuk tampilan live; transaksi paper dicatat oleh workflow. Paper trading saja, bukan saran investasi.</p>
 <p class="error" id="error"></p></main>
 <script>
 const money=n=>new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(Number(n||0));
@@ -51,6 +53,35 @@ const wibTime=value=>new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Jakarta',ho
 const cls=n=>Number(n)>=0?'positive':'negative';
 async function getJSON(p){const r=await fetch(p+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error(p+' HTTP '+r.status);return r.json()}
 const empty=(n,s)=>`<tr><td class="empty" colspan="${n}">${s}</td></tr>`;
+let activeTf="5m";
+function drawPriceChart(){
+ const canvas=document.getElementById("priceChart");if(!canvas||!signalData)return;
+ const symbol=document.getElementById("chartSymbol")?.value||"";
+ const signal=(signalData.signals||[]).find(x=>x.symbol===symbol)|| (signalData.signals||[]).find(x=>x.chart);
+ const rows=signal?.chart?.[activeTf]||[];const ctx=canvas.getContext("2d");
+ const dpr=window.devicePixelRatio||1,w=canvas.clientWidth||1000,h=340;canvas.width=w*dpr;canvas.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+ if(!rows.length){ctx.fillStyle="#64748b";ctx.font="14px system-ui";ctx.fillText("Data grafik belum tersedia untuk pair ini.",20,35);return}
+ const left=62,right=18,top=18,priceBottom=245,volTop=270,bottom=315,plotW=w-left-right;
+ const min=Math.min(...rows.map(x=>x[3]))*.998,max=Math.max(...rows.map(x=>x[2]))*1.002,span=max-min||1;
+ const y=v=>priceBottom-(v-min)/span*(priceBottom-top),step=plotW/rows.length,cw=Math.max(2,Math.min(9,step*.62));
+ ctx.font="11px system-ui";ctx.strokeStyle="#e8edf4";ctx.fillStyle="#64748b";ctx.lineWidth=1;
+ for(let i=0;i<=4;i++){const val=min+span*i/4,yy=y(val);ctx.beginPath();ctx.moveTo(left,yy);ctx.lineTo(w-right,yy);ctx.stroke();ctx.fillText(number(val,6),4,yy+4)}
+ const maxVol=Math.max(...rows.map(x=>x[5]),1);
+ rows.forEach((r,i)=>{const x=left+(i+.5)*step,up=r[4]>=r[1];ctx.strokeStyle=up?"#0a9b70":"#d94841";ctx.fillStyle=ctx.strokeStyle;ctx.beginPath();ctx.moveTo(x,y(r[2]));ctx.lineTo(x,y(r[3]));ctx.stroke();const yy=y(Math.max(r[1],r[4])),hh=Math.max(1,Math.abs(y(r[1])-y(r[4])));ctx.fillRect(x-cw/2,yy,cw,hh);ctx.globalAlpha=.28;ctx.fillRect(x-cw/2,volTop+(1-r[5]/maxVol)*38,cw,(r[5]/maxVol)*38);ctx.globalAlpha=1});
+ const lines=[[6,"#2563eb"],[7,"#d97706"],[8,"#8b5cf6"]];for(const pair of lines){const idx=pair[0],color=pair[1];ctx.beginPath();ctx.strokeStyle=color;ctx.lineWidth=1.5;let started=false;rows.forEach((r,i)=>{if(!r[idx])return;const x=left+(i+.5)*step,yy=y(r[idx]);if(!started){ctx.moveTo(x,yy);started=true}else ctx.lineTo(x,yy)});ctx.stroke()}
+ ctx.fillStyle="#64748b";ctx.fillText("Volume",left,volTop-7);ctx.fillText("Terbaru →",w-78,bottom+12);
+ const trend=signal.trend_1h+" / "+signal.trend_15m+" / "+signal.trend_5m;
+ document.getElementById("chartSummary").textContent=signal.symbol+" · Skor MTF "+number(signal.v17_score,0)+"/100 · Tren 1H/15m/5m: "+trend+" · RSI 15m "+number(signal.rsi_15m,1)+" · RVOL 15m "+number(signal.volume_ratio_15m,2)+"x · "+(signal.v17_entry_ready?"ENTRY TERKONFIRMASI":"WAIT — "+(signal.v17_entry_reason||"menunggu konfirmasi"));
+}
+function setupChartControls(){
+ const select=document.getElementById("chartSymbol");if(!select||!signalData)return;
+ const choices=(signalData.signals||[]).filter(s=>s.chart),old=select.value;
+ select.innerHTML=choices.map(s=>"<option value=\""+s.symbol+"\">"+s.symbol+" · MTF "+number(s.v17_score,0)+"</option>").join("")||"<option value=\"\">Belum ada grafik</option>";
+ if(choices.some(s=>s.symbol===old))select.value=old;
+ select.onchange=drawPriceChart;
+ document.querySelectorAll("[data-tf]").forEach(btn=>{btn.onclick=()=>{activeTf=btn.dataset.tf;document.querySelectorAll("[data-tf]").forEach(b=>b.classList.toggle("active",b===btn));drawPriceChart()}});
+ drawPriceChart();
+}
 let walletData=null, signalData=null, learningData=null, livePrices={}, liveChanges={}, ws=null, reconnectTimer=null, lastLiveAt=null;
 let socketSymbols='';
 function setLiveStatus(ok,msg){const el=document.getElementById('liveStatus');el.textContent=ok?'BINANCE LIVE':'BINANCE DISCONNECTED';el.className='pill '+(ok?'live':'offline');document.getElementById('liveUpdated').textContent=msg||''}
@@ -105,8 +136,8 @@ function renderLiveValues(){
  const sig=signalData.signals||[];
  document.getElementById('signals').innerHTML=sig.length?sig.slice(0,20).map(s=>{
   const live=livePrices[s.symbol]||Number(s.price_usdt||0),priceIdr=live*rate;
-  const change=liveChanges[s.symbol]??Number(s.change_24h_pct||0);
-  return `<tr><td><b>${s.symbol}</b></td><td><span class="pill ${s.status==='SETUP KUAT'?'strong':''}">${s.status}</span></td><td>${s.score}/100</td><td>${money(priceIdr)}</td><td>${number(s.rsi_5m,1)}</td><td>${number(s.rvol)}x</td><td class="${cls(change)}">${number(change)}%</td></tr>`;
+  const ai=[s.ai_win_probability,s.ai_bullish_probability_30m,s.ai_bullish_probability_60m].map(v=>v==null?'—':number(Number(v)*100,0)+'%').join(' / ');
+  return '<tr><td><b>'+s.symbol+'</b></td><td><span class="pill '+(s.v17_entry_ready?'strong':'')+'">'+(s.v17_entry_ready?'BUY':'WAIT')+'</span></td><td>'+number(s.v17_score,0)+'/100</td><td>'+(s.trend_1h||'—')+' / '+(s.trend_15m||'—')+'</td><td>'+money(priceIdr)+'</td><td>'+number(s.rsi_15m,1)+'</td><td>'+ai+'</td></tr>';
  }).join(''):empty(7,'Belum ada sinyal.');
 }
 async function render(){try{
@@ -133,7 +164,7 @@ async function render(){try{
  document.getElementById('positionCount').textContent=(w.positions||[]).length+' posisi';
  document.getElementById('signalTime').textContent='Scan: '+wibDateTime(sd.generated_at);
  const trades=(w.trades||[]).slice(-12).reverse();document.getElementById('trades').innerHTML=trades.length?trades.map(t=>`<tr><td><b>${t.symbol}</b></td><td>${t.exit_reason}</td><td class="${cls(t.pnl_idr)}">${money(t.pnl_idr)}</td><td class="${cls(t.pnl_pct)}">${number(t.pnl_pct)}%</td><td>${wibDateTime(t.closed_at)}</td></tr>`).join(''):empty(5,'Belum ada trade yang ditutup.');
- renderLiveValues();connectBinance();
+ setupChartControls();renderLiveValues();connectBinance();
  }catch(e){document.getElementById('error').textContent='Gagal memuat data: '+e.message+'. Pastikan workflow GitHub Actions berhasil.'}}
 render();setInterval(render,60000);
 </script></body></html>
