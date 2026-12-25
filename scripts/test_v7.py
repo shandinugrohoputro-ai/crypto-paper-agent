@@ -7,7 +7,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import sim_bot
 
 
-class V11AIMomentumTests(unittest.TestCase):
+class V12AIMomentumTests(unittest.TestCase):
     def strong_signal(self):
         return {
             "symbol": "ABCUSDT",
@@ -60,18 +60,46 @@ class V11AIMomentumTests(unittest.TestCase):
         wallet = {"positions": [{
             "symbol": "ABCUSDT",
             "entry_price_usdt": 1.0,
-            "last_price_usdt": 0.9,
-            "entry_total_idr": 100000,
+            "last_price_usdt": 1.1,
+            "entry_total_idr": 10000,
             "quantity": 1,
             "opened_at": (datetime.now(timezone.utc) - timedelta(days=1)).isoformat(),
             "momentum_weak_since": weak_since,
+        }], "trades": [], "cash_idr": 0}
+        closed = sim_bot.apply_momentum_timeout(
+            wallet, [{"symbol": "ABCUSDT", "status": "WATCH"}], 16000, {"ABCUSDT": 1.1}
+        )
+        self.assertIn("ABCUSDT", closed)
+        self.assertEqual(wallet["positions"], [])
+        self.assertEqual(wallet["trades"][-1]["exit_reason"], "MOMENTUM_WEAK_TIMEOUT")
+
+    def test_continuous_net_negative_closes_after_15_minutes(self):
+        negative_since = (datetime.now(timezone.utc) - timedelta(minutes=16)).isoformat()
+        wallet = {"positions": [{
+            "symbol": "ABCUSDT", "entry_price_usdt": 1.0, "last_price_usdt": 0.9,
+            "entry_total_idr": 100000, "quantity": 1,
+            "opened_at": (datetime.now(timezone.utc) - timedelta(minutes=20)).isoformat(),
+            "negative_since": negative_since, "momentum_weak_since": None,
         }], "trades": [], "cash_idr": 0}
         closed = sim_bot.apply_momentum_timeout(
             wallet, [{"symbol": "ABCUSDT", "status": "WATCH"}], 16000, {"ABCUSDT": 0.9}
         )
         self.assertIn("ABCUSDT", closed)
         self.assertEqual(wallet["positions"], [])
-        self.assertEqual(wallet["trades"][-1]["exit_reason"], "MOMENTUM_WEAK_TIMEOUT")
+        self.assertEqual(wallet["trades"][-1]["exit_reason"], "CONTINUOUS_NEGATIVE_15M")
+
+    def test_positive_net_pnl_resets_negative_timer(self):
+        wallet = {"positions": [{
+            "symbol": "ABCUSDT", "entry_price_usdt": 1.0, "last_price_usdt": 1.1,
+            "entry_total_idr": 10000, "quantity": 1,
+            "opened_at": datetime.now(timezone.utc).isoformat(),
+            "negative_since": (datetime.now(timezone.utc) - timedelta(minutes=20)).isoformat(),
+            "momentum_weak_since": None,
+        }], "trades": [], "cash_idr": 0}
+        sim_bot.apply_momentum_timeout(
+            wallet, [{"symbol": "ABCUSDT", "status": "WATCH"}], 16000, {"ABCUSDT": 1.1}
+        )
+        self.assertIsNone(wallet["positions"][0]["negative_since"])
 
     def test_strong_signal_resets_weak_timer(self):
         wallet = {"positions": [{
@@ -133,13 +161,13 @@ class V11AIMomentumTests(unittest.TestCase):
         self.assertEqual(model["status"], "TRAINED")
         self.assertEqual(model["samples"], 24)
 
-    def test_wallet_factory_starts_with_one_thousand_usd(self):
+    def test_wallet_factory_starts_with_one_hundred_thousand_usd(self):
         wallet = sim_bot.default_wallet(18000)
-        self.assertEqual(wallet["initial_cash_usd"], 1000)
-        self.assertEqual(wallet["initial_cash_idr"], 18000000)
+        self.assertEqual(wallet["initial_cash_usd"], 100000)
+        self.assertEqual(wallet["initial_cash_idr"], 1800000000)
         self.assertEqual(wallet["positions"], [])
         self.assertEqual(wallet["trades"], [])
-        self.assertEqual(wallet["agent_version"], "11.0")
+        self.assertEqual(wallet["agent_version"], "12.0")
 
 
 if __name__ == "__main__":

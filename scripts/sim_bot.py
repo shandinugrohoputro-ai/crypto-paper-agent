@@ -18,8 +18,8 @@ WALLET = DATA / "wallet.json"
 SIGNALS = DATA / "signals.json"
 LEARNING = DATA / "learning.json"
 
-INITIAL_CASH_USD = float(os.getenv("INITIAL_CASH_USD", "1000"))
-MAX_POS = int(os.getenv("MAX_OPEN_POSITIONS", "0"))
+INITIAL_CASH_USD = float(os.getenv("INITIAL_CASH_USD", "100000"))
+MAX_POS = int(os.getenv("MAX_OPEN_POSITIONS", "40"))
 SL = float(os.getenv("STOP_LOSS_PCT", "4")) / 100
 TP = float(os.getenv("TAKE_PROFIT_PCT", "8")) / 100
 COST = float(os.getenv("COST_PER_SIDE", "0.005"))
@@ -31,8 +31,6 @@ MAX_SIGNALS = int(os.getenv("MAX_SIGNALS", "30"))
 MAX_ENTRY_RET15_PCT = float(os.getenv("MAX_ENTRY_RET15_PCT", "3.0"))
 MAX_ENTRY_RET30_PCT = float(os.getenv("MAX_ENTRY_RET30_PCT", "6.0"))
 MAX_ENTRY_CHANGE24_PCT = float(os.getenv("MAX_ENTRY_CHANGE24_PCT", "35.0"))
-MAX_POSITION_EQUITY_PCT = float(os.getenv("MAX_POSITION_EQUITY_PCT", "50")) / 100
-RESERVE_CASH_PCT = float(os.getenv("RESERVE_CASH_PCT", "20")) / 100
 MIN_MOMENTUM_ENTRY_RVOL = float(os.getenv("MIN_MOMENTUM_ENTRY_RVOL", "1.5"))
 MIN_REBOUND_ENTRY_RVOL = float(os.getenv("MIN_REBOUND_ENTRY_RVOL", "1.0"))
 REENTRY_COOLDOWN_MINUTES = int(os.getenv("REENTRY_COOLDOWN_MINUTES", "60"))
@@ -40,6 +38,7 @@ TRAIL_ACTIVATE_PCT = float(os.getenv("TRAIL_ACTIVATE_PCT", "3.0")) / 100
 TRAIL_LOCK_PCT = float(os.getenv("TRAIL_LOCK_PCT", "0.5")) / 100
 TRAIL_DISTANCE_PCT = float(os.getenv("TRAIL_DISTANCE_PCT", "3.0")) / 100
 MOMENTUM_WEAK_TIMEOUT_HOURS = float(os.getenv("MOMENTUM_WEAK_TIMEOUT_HOURS", "0.17"))
+NEGATIVE_HOLD_TIMEOUT_MINUTES = int(os.getenv("NEGATIVE_HOLD_TIMEOUT_MINUTES", "15"))
 
 # Rebound-specific thresholds. These can be changed in GitHub Actions env.
 MIN_REBOUND_SCORE = int(os.getenv("MIN_REBOUND_SCORE", "70"))
@@ -60,7 +59,7 @@ BASES = [
     "https://api.binance.com",
 ]
 S = requests.Session()
-S.headers["User-Agent"] = "CryptoPaperAgent/11.0"
+S.headers["User-Agent"] = "CryptoPaperAgent/12.0"
 
 EXCLUDED_BASES = {
     # Stablecoins / fiat-linked assets
@@ -141,7 +140,7 @@ def default_wallet(rate):
     stamp = now()
     return {
         "schema_version": 2,
-        "agent_version": "11.0",
+        "agent_version": "12.0",
         "currency": "IDR",
         "initial_cash_usd": INITIAL_CASH_USD,
         "initial_usd_idr": round(rate, 2),
@@ -915,7 +914,7 @@ def apply_ai_predictions(signals, wallet):
 
 
 def entry_quality_ok(signal):
-    """V11: buy only confirmed upward continuation; never buy a falling-knife rebound."""
+    """V12: buy only confirmed upward continuation; never buy a falling-knife rebound."""
     if signal.get("learning_blocked", False):
         return False
     if signal.get("ai_model_status") == "TRAINED" and float(signal.get("ai_win_probability", 0)) < 0.60:
@@ -943,8 +942,45 @@ def apply_momentum_timeout(wallet, signals, rate, price_map):
 
     for position in wallet.get("positions", []):
         signal = by_symbol.get(position.get("symbol"))
+        price = price_map.get(
+            position["symbol"],
+            position.get("last_price_usdt", position.get("entry_price_usdt", 0)),
+        )
+        if not price:
+            keep.append(position)
+            continue
+
+        # Close a position that remains net-negative for 15 minutes, regardless of SL.
+        quantity = float(position.get("quantity", 0))
+        entry_cost = float(position.get("entry_total_idr", 0))
+        net_value = quantity * float(price) * rate * (1 - COST)
+        if net_value - entry_cost < 0:
+            negative_since = position.get("negative_since")
+            if not negative_since:
+                position["negative_since"] = now()
+                position["momentum_state"] = "NEGATIVE - TIMER 15 MENIT"
+                keep.append(position)
+                continue
+            try:
+                negative_at = datetime.fromisoformat(negative_since.replace("Z", "+00:00"))
+                if negative_at.tzinfo is None:
+                    negative_at = negative_at.replace(tzinfo=timezone.utc)
+                negative_minutes = (now_utc - negative_at.astimezone(timezone.utc)).total_seconds() / 60
+            except (TypeError, ValueError):
+                position["negative_since"] = now()
+                keep.append(position)
+                continue
+            if negative_minutes >= NEGATIVE_HOLD_TIMEOUT_MINUTES:
+                close_position(wallet, position, float(price), rate, "CONTINUOUS_NEGATIVE_15M")
+                closed_symbols.add(position["symbol"])
+                print(f"[AUTO SELL PAPER] {position['symbol']}: net negative for {negative_minutes:.1f} minutes")
+                continue
+            position["momentum_state"] = f"NEGATIVE {negative_minutes:.0f}/{NEGATIVE_HOLD_TIMEOUT_MINUTES} MENIT"
+        else:
+            position["negative_since"] = None
+
         if signal is None:
-            # Missing/failed analysis is not evidence that momentum has weakened.
+            # Missing signal data does not disable the independent negative-PnL timer.
             keep.append(position)
             continue
 
@@ -1000,8 +1036,8 @@ def apply_momentum_timeout(wallet, signals, rate, price_map):
 
 def open_positions(wallet, signals, rate, price_map, closed_symbols):
     opened = {position["symbol"] for position in wallet["positions"]}
-    current_equity = equity(wallet, price_map, rate)
-    cash_reserve = current_equity * RESERVE_CASH_PCT
+    # Fixed nominal IDR ticket per slot; no percentage sizing and no cash reserve.
+    slot_allocation_idr = float(wallet["initial_cash_idr"]) / max(MAX_POS, 1)
 
     for signal in signals:
         if MAX_POS > 0 and len(wallet["positions"]) >= MAX_POS:
@@ -1015,13 +1051,10 @@ def open_positions(wallet, signals, rate, price_map, closed_symbols):
         ):
             continue
 
-        # Keep a cash buffer; never deploy the last rupiah simply to fill a slot.
-        deployable_cash = max(0.0, float(wallet["cash_idr"]) - cash_reserve)
-        confidence = max(float(signal.get("momentum_score", 0)), float(signal.get("rebound_score", 0)))
-        allocation_pct = 0.25 if confidence < 88 else min(MAX_POSITION_EQUITY_PCT, 0.50)
-        allocation = min(current_equity * allocation_pct, deployable_cash)
+        # Fixed IDR amount per coin; remaining cash can fund later qualified entries.
+        allocation = min(slot_allocation_idr, float(wallet["cash_idr"]))
         if allocation < 25000:
-            print(f"[SKIP BUY] {symbol}: cash reserve protected; available={deployable_cash:.0f} IDR")
+            print(f"[SKIP BUY] {symbol}: insufficient cash; available={wallet['cash_idr']:.0f} IDR")
             break
 
         market_price = float(signal["price_usdt"])
@@ -1056,11 +1089,10 @@ def open_positions(wallet, signals, rate, price_map, closed_symbols):
             "momentum_state": "STRONG",
             "last_momentum_strong_at": now(),
             "momentum_weak_since": None,
+            "negative_since": None,
         })
         opened.add(symbol)
         price_map[symbol] = market_price
-        current_equity = equity(wallet, price_map, rate)
-        cash_reserve = current_equity * RESERVE_CASH_PCT
         print(
             f"[BUY PAPER] {symbol} strategy={signal['strategy']} "
             f"score={signal['score']} rvol={signal.get('rvol')} allocation={debit:.0f} IDR"
@@ -1073,13 +1105,13 @@ def main():
     print(f"[INFO] USD/IDR {rate:.2f}")
 
     existing = load(WALLET, None)
-    # One-time V9 reset: remove old paper positions and restart from $1,000.
+    # V12 reset: remove old paper positions, trades and learning history.
     fresh_wallet = not isinstance(existing, dict)
     if fresh_wallet:
         wallet = default_wallet(rate)
         save(LEARNING, {})
         print(
-            f"[RESET V11] Fresh paper wallet: "
+            f"[RESET V12] Fresh paper wallet: "
             f"${INITIAL_CASH_USD:.2f} = Rp{wallet['initial_cash_idr']:,.0f}; "
             "old positions, trades and learning history cleared."
         )
@@ -1089,8 +1121,8 @@ def main():
         wallet.setdefault("trades", [])
         wallet.setdefault("equity_history", [])
         wallet.setdefault("cash_idr", wallet.get("initial_cash_idr", 0))
-        wallet["agent_version"] = "11.0"
-        print("[INFO] V11 paper wallet retained; existing positions and cash preserved.")
+        wallet["agent_version"] = "12.0"
+        print("[INFO] V12 paper wallet retained; existing positions and cash preserved.")
 
     if fresh_wallet:
         price_map, closed_symbols = {}, set()
@@ -1113,7 +1145,7 @@ def main():
 
     save(SIGNALS, {
         "generated_at": now(),
-        "agent_version": "11.0",
+        "agent_version": "12.0",
         "currency": "IDR",
         "usd_idr": round(rate, 2),
         "universe_pairs_considered": universe_count,
@@ -1125,8 +1157,8 @@ def main():
             "take_profit_pct": TP * 100,
             "signal_score_is_probability": False,
             "max_open_positions": MAX_POS,
-            "max_position_equity_pct": MAX_POSITION_EQUITY_PCT * 100,
-            "reserve_cash_pct": RESERVE_CASH_PCT * 100,
+            "fixed_allocation_per_slot_idr": round(float(wallet["initial_cash_idr"]) / max(MAX_POS, 1), 2),
+            "negative_hold_timeout_minutes": NEGATIVE_HOLD_TIMEOUT_MINUTES,
             "min_momentum_entry_rvol": MIN_MOMENTUM_ENTRY_RVOL,
             "min_rebound_entry_rvol": MIN_REBOUND_ENTRY_RVOL,
             "reentry_cooldown_minutes": REENTRY_COOLDOWN_MINUTES,
@@ -1142,7 +1174,7 @@ def main():
             "history_1h_candles": KLINES_1H_LIMIT,
             "closed_candles_only": True,
             "scan_interval_minutes": 5,
-            "strategy_version": "V11_AI_MOMENTUM",
+            "strategy_version": "V12_AI_SCALPING",
             "ai_model": "online_logistic_regression_from_closed_paper_trades",
             "ai_min_training_trades": 20,
             "ai_cold_start_policy": "strict_momentum_rules",
@@ -1153,7 +1185,7 @@ def main():
             "stop_loss_priority_if_both_hit_same_candle": True,
             "trailing_stop_enabled": True,
             "momentum_timeout_exit_enabled": True,
-            "cash_reserve_enabled": True,
+            "cash_reserve_enabled": False,
             "entry_quality_gate_enabled": True,
             "strategies": ["AI_MOMENTUM_SCALP"],
         },
