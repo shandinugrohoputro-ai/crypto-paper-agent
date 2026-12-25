@@ -514,8 +514,11 @@ def recent_exit_trigger(position, current_price):
         opened_ms = int(opened.timestamp() * 1000)
         # Ignore the partially elapsed entry minute to avoid counting pre-entry extremes.
         first_full_minute = ((opened_ms // 60000) + 1) * 60000
+        last_check = position.get("last_risk_check_at")
+        since = datetime.fromisoformat(last_check.replace("Z", "+00:00")) if last_check else opened
+        start_ms = max(first_full_minute, int(since.timestamp() * 1000))
         candles = api("/api/v3/klines", {
-            "symbol": symbol, "interval": "1m", "limit": 6
+            "symbol": symbol, "interval": "1m", "startTime": start_ms, "limit": 1000
         })
         relevant = [c for c in candles if int(c[0]) >= first_full_minute]
         lows = [float(c[3]) for c in relevant]
@@ -801,7 +804,7 @@ def main():
     open_positions(wallet, signals, rate, price_map, closed_symbols)
 
     price_map.update(prices([position["symbol"] for position in wallet["positions"]]))
-    update_wallet_summary(wallet, rate, price_map)
+    summary = update_wallet_summary(wallet, rate, price_map)
 
 
     save(SIGNALS, {
@@ -828,6 +831,9 @@ def main():
             "history_5m_candles": KLINES_5M_LIMIT,
             "history_1h_candles": KLINES_1H_LIMIT,
             "closed_candles_only": True,
+            "risk_check_interval_minutes": 5,
+            "risk_candle_interval": "1m",
+            "stop_loss_priority_if_both_hit_same_candle": True,
             "strategies": ["EARLY_REBOUND", "MOMENTUM"],
         },
         "signals": signals,
