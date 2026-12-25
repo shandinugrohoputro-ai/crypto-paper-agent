@@ -20,6 +20,7 @@ h2{font-size:18px;margin:0}.pill{display:inline-block;border-radius:999px;paddin
 </style></head>
 <body><main class="wrap">
 <header class="top"><div><h1>Crypto Paper Agent</h1><div class="sub">Binance market scanner · Paper wallet IDR · Tidak mengirim order sungguhan</div></div><div class="stamp"><div id="updated">Memuat data…</div><div style="margin-top:6px"><span class="pill offline" id="liveStatus">BINANCE CONNECTING</span> <span id="liveUpdated">Menunggu harga live…</span></div></div></header>
+<section class="section card" id="scanMonitor"><div class="section-head"><h2>Status Scan Otomatis</h2><span class="pill" id="scanResult">MENUNGGU</span></div><div id="scanDetail" class="sub">Memeriksa hasil scan terakhir…</div><div class="sub" id="nextScan" style="margin-top:6px">Jadwal scan berikutnya: menghitung…</div></section>
 <section class="grid">
 <article class="card"><div class="metric-label">Total Equity <span style="font-weight:400">(harga live)</span></div><div class="metric" id="equity">—</div></article>
 <article class="card"><div class="metric-label">Total PnL <span style="font-weight:400">(net estimasi)</span></div><div class="metric" id="pnl">—</div><div class="metric-label" id="pnlPct"></div><div class="metric-label">Gabungan PnL terealisasi + posisi aktif, setelah estimasi biaya jual.</div></article>
@@ -35,7 +36,7 @@ h2{font-size:18px;margin:0}.pill{display:inline-block;border-radius:999px;paddin
 <div class="table-wrap"><table class="table"><thead><tr><th>Pair</th><th>Trade selesai</th><th>Win rate</th><th>Rata-rata PnL</th><th>Net PnL</th><th>Status pembelajaran</th></tr></thead><tbody id="coinLearning"></tbody></table></div></section>
 <section class="section card"><div class="section-head"><h2>Riwayat Trade Terakhir</h2></div>
 <div class="table-wrap"><table class="table"><thead><tr><th>Pair</th><th>Exit</th><th>PnL IDR</th><th>PnL %</th><th>Ditutup</th></tr></thead><tbody id="trades"></tbody></table></div></section>
-<p class="foot">V9 melakukan full scan pasar setiap 5 menit (jadwal GitHub Actions dapat terlambat). Auto-buy paper hanya untuk momentum pump terkonfirmasi: skor minimal 78, RVOL minimal 1,5x, tren 1h bullish, tekanan beli minimal 55%, dan kenaikan 15m/30m positif. Maksimal 10 posisi, dengan cadangan cash 10%. Jika sinyal momentum tidak kuat selama 12 jam, posisi ditutup otomatis pada siklus scan berikutnya. Harga Binance WebSocket hanya untuk tampilan live; transaksi paper dicatat oleh workflow. AI Learning adalah pembelajaran statistik adaptif dari trade paper yang sudah ditutup, bukan model yang menjamin profit. Skor adalah heuristik, bukan probabilitas profit. Bukan saran investasi.</p>
+<p class="foot">V10 memindai seluruh pasangan Spot USDT yang memenuhi likuiditas setiap 5 menit (jadwal GitHub Actions dapat terlambat). Auto-buy paper memakai setup momentum/rebound terkonfirmasi. TP awal 5%, SL 2,5%, alokasi 25–50% ekuitas sesuai skor setup, tanpa batas jumlah posisi tetap dan cadangan cash 10%. Evaluasi risiko tiap 5 menit; reversal singkat dapat memicu exit awal. Harga Binance WebSocket hanya untuk tampilan live; transaksi paper dicatat oleh workflow. AI Learning adalah pembelajaran statistik adaptif dari trade paper yang sudah ditutup, bukan model yang menjamin profit. Skor adalah heuristik, bukan probabilitas profit. Bukan saran investasi.</p>
 <p class="error" id="error"></p></main>
 <script>
 const money=n=>new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(Number(n||0));
@@ -117,6 +118,11 @@ async function render(){try{
  document.getElementById('winrate').textContent=number(x.win_rate_pct)+'%';
  document.getElementById('tradeCount').textContent=(x.closed_trades||0)+' trade selesai';
  document.getElementById('updated').textContent='Scan terakhir: '+wibDateTime(sd.generated_at||x.updated_at||w.updated_at)+' · USD/IDR '+number(x.usd_idr,0);
+ const scanAt=new Date(sd.generated_at||x.updated_at||w.updated_at), age=(Date.now()-scanAt.getTime())/60000, nextAt=new Date(scanAt.getTime()+5*60000);
+ const ok=Number.isFinite(age)&&age<=7&&sd.scan_status!=='FAILED';
+ const badge=document.getElementById('scanResult');badge.textContent=ok?'SUCCESS':'GAGAL / TERLAMBAT';badge.className='pill '+(ok?'strong':'offline');
+ document.getElementById('scanDetail').textContent=sd.scan_message||(ok?'Scan data berhasil diperbarui.':'Data scan belum diperbarui. Periksa GitHub Actions untuk pesan error.');
+ document.getElementById('nextScan').textContent='Perkiraan scan berikutnya: '+wibDateTime(nextAt)+' (WIB) · jadwal dapat terlambat jika GitHub Actions antre.';
  document.getElementById('positionCount').textContent=(w.positions||[]).length+' posisi';
  document.getElementById('signalTime').textContent='Scan: '+wibDateTime(sd.generated_at);
  const trades=(w.trades||[]).slice(-12).reverse();document.getElementById('trades').innerHTML=trades.length?trades.map(t=>`<tr><td><b>${t.symbol}</b></td><td>${t.exit_reason}</td><td class="${cls(t.pnl_idr)}">${money(t.pnl_idr)}</td><td class="${cls(t.pnl_pct)}">${number(t.pnl_pct)}%</td><td>${wibDateTime(t.closed_at)}</td></tr>`).join(''):empty(5,'Belum ada trade yang ditutup.');
