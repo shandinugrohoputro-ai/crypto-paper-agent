@@ -516,15 +516,22 @@ def recent_exit_trigger(position, current_price):
         first_full_minute = ((opened_ms // 60000) + 1) * 60000
         last_check = position.get("last_risk_check_at")
         since = datetime.fromisoformat(last_check.replace("Z", "+00:00")) if last_check else opened
-        start_ms = max(first_full_minute, int(since.timestamp() * 1000))
+        # Re-fetch the minute containing the prior checkpoint; it may have been
+        # incomplete during the previous run. This prevents a 1-minute gap.
+        since_ms = int(since.timestamp() * 1000)
+        checkpoint_minute = (since_ms // 60000) * 60000
+        start_ms = max(first_full_minute, checkpoint_minute)
         candles = api("/api/v3/klines", {
             "symbol": symbol, "interval": "1m", "startTime": start_ms, "limit": 1000
         })
-        relevant = [c for c in candles if int(c[0]) >= start_ms]
-        # Advance checkpoint only after the 1m API call succeeded.
-        position["last_risk_check_at"] = now()
+        # Binance includes the currently forming candle as the final row.
+        # Only evaluate completed 1m candles; the last row is deliberately excluded.
+        completed = candles[:-1] if candles else []
+        relevant = [c for c in completed if int(c[0]) >= start_ms]
         lows = [float(c[3]) for c in relevant]
         highs = [float(c[2]) for c in relevant]
+        # Advance checkpoint only after a successful response and candle parse.
+        position["last_risk_check_at"] = now()
         min_low = min(lows) if lows else current_price
         max_high = max(highs) if highs else current_price
     except Exception as exc:
