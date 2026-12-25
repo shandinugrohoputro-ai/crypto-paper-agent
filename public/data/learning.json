@@ -1,0 +1,47 @@
+{
+  "updated_at": "2026-12-25T01:05:19+00:00",
+  "agent_version": "6.0",
+  "method": "rule_based_trade_review",
+  "not_a_predictive_probability_model": true,
+  "day_utc": "2026-12-25",
+  "day_1_review": {
+    "closed_trades": 1,
+    "wins": 0,
+    "losses": 1,
+    "win_rate_pct": 0.0,
+    "realized_pnl_idr": -284364.09,
+    "assessment": "SAMPLE_TOO_SMALL",
+    "notes": [
+      "Belum cukup transaksi selesai untuk mengubah parameter secara bertanggung jawab."
+    ]
+  },
+  "strategy_performance_last_100": {
+    "UNKNOWN": {
+      "closed_trades": 1,
+      "wins": 0,
+      "losses": 1,
+      "win_rate_pct": 0.0,
+      "net_pnl_idr": -284364.09,
+      "profit_factor": 0.0,
+      "avg_pnl_pct": -7.713
+    }
+  },
+  "total_closed_trades_available": 1,
+  "open_positions": 5,
+  "learning_policy": "No automatic parameter change until at least 20 closed trades per strategy and out-of-sample validation.",
+  "daily_history": [
+    {
+      "closed_trades": 1,
+      "wins": 0,
+      "losses": 1,
+      "win_rate_pct": 0.0,
+      "realized_pnl_idr": -284364.09,
+      "assessment": "SAMPLE_TOO_SMALL",
+      "notes": [
+        "Belum cukup transaksi selesai untuk mengubah parameter secara bertanggung jawab."
+      ],
+      "day_utc": "2026-12-25",
+      "updated_at": "2026-12-25T01:05:19+00:00"
+    }
+  ]
+}
