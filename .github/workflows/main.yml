@@ -1,6 +1,12 @@
 name: Crypto Paper Agent V7
 
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - "scripts/**"
+      - ".github/workflows/main.yml"
   schedule:
     - cron: "0 * * * *"
     - cron: "15,30,45 * * * *"
@@ -57,7 +63,7 @@ jobs:
         run: python -m unittest discover -s scripts -p "test_*.py" -v
       - name: Run risk manager every 15 minutes; full scan hourly
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "${{ github.event.schedule }}" = "0 * * * *" ]; then
+          if [ "${{ github.event_name }}" != "schedule" ] || [ "${{ github.event.schedule }}" = "0 * * * *" ]; then
             python scripts/sim_bot.py
           else
             python scripts/sim_bot.py --risk-only
