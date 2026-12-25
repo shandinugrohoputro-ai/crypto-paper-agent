@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-25T08:58:12+07:00",
+  "updated_at": "2026-12-25T09:05:52+07:00",
   "agent_version": "8.0",
   "method": "rule_based_trade_review",
   "not_a_predictive_probability_model": true,
@@ -17,7 +17,7 @@
   },
   "strategy_performance_last_100": {},
   "total_closed_trades_available": 0,
-  "open_positions": 3,
+  "open_positions": 10,
   "learning_policy": "No automatic parameter change until at least 20 closed trades per strategy and out-of-sample validation.",
   "daily_history": [
     {
@@ -31,7 +31,7 @@
         "Belum cukup transaksi selesai untuk mengubah parameter secara bertanggung jawab."
       ],
       "day_wib": "2026-12-25",
-      "updated_at": "2026-12-25T08:58:12+07:00"
+      "updated_at": "2026-12-25T09:05:52+07:00"
     }
   ]
 }
