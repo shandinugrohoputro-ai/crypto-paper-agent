@@ -738,9 +738,22 @@ def update_wallet_summary(wallet, rate, price_map):
     print("[DONE]", json.dumps(summary, ensure_ascii=False))
     return summary
 
-def scan(rate):
+def scan(rate, extra_symbols=None):
     tickers = universe()
-    print(f"[INFO] Scan {len(tickers)} eligible crypto spot pairs")
+    present = {row["symbol"] for row in tickers}
+    # Always re-analyze held symbols, even if they fall outside the top-volume universe.
+    for symbol in sorted(set(extra_symbols or []) - present):
+        try:
+            row = api("/api/v3/ticker/24hr", {"symbol": symbol})
+            tickers.append({
+                "symbol": symbol,
+                "quote_volume": float(row.get("quoteVolume", 0)),
+                "change24": float(row.get("priceChangePercent", 0)),
+                "last": float(row.get("lastPrice", 0)),
+            })
+        except Exception as error:
+            print(f"[WARN] Held pair analysis {symbol}: {error}", file=sys.stderr)
+    print(f"[INFO] Scan {len(tickers)} eligible pairs including held positions")
     print(
         f"[INFO] History: {KLINES_5M_LIMIT} x 5m candles + "
         f"{KLINES_1H_LIMIT} x 1h candles (completed candles only)"
@@ -949,7 +962,7 @@ def main():
         print("[INFO] V8 paper wallet retained.")
 
     price_map, closed_symbols = manage_positions(wallet, rate)
-    signals, universe_count = scan(rate)
+    signals, universe_count = scan(rate, [p["symbol"] for p in wallet["positions"]])
     timed_out = apply_momentum_timeout(wallet, signals, rate, price_map)
     closed_symbols.update(timed_out)
     open_positions(wallet, signals, rate, price_map, closed_symbols)
