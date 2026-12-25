@@ -736,7 +736,12 @@ def save_learning(wallet):
         if int(sample.get("horizon_minutes", 15)) != 15:
             continue
         by_coin_samples.setdefault(sample.get("symbol"), []).append(sample)
-    for symbol, rows in report.get("symbol_performance", {}).items():
+    all_symbols = set(report.get("symbol_performance", {})) | set(market.get("tracked_symbols", [])) | set(by_coin_samples)
+    for symbol in all_symbols:
+        rows = report.setdefault("symbol_performance", {}).setdefault(symbol, {
+            "closed_trades": 0, "wins": 0, "losses": 0, "win_rate_pct": 0,
+            "net_pnl_idr": 0, "avg_pnl_pct": 0, "profit_factor": None, "last_closed_at": None,
+        })
         labelled = by_coin_samples.get(symbol, [])
         rows_count = len(labelled)
         rows["ai_samples_15m"] = rows_count
