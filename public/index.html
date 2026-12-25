@@ -22,12 +22,12 @@ h2{font-size:18px;margin:0}.pill{display:inline-block;border-radius:999px;paddin
 <header class="top"><div><h1>Crypto Paper Agent</h1><div class="sub">Binance market scanner · Paper wallet IDR · Tidak mengirim order sungguhan</div></div><div class="stamp"><div id="updated">Memuat data…</div><div style="margin-top:6px"><span class="pill offline" id="liveStatus">BINANCE CONNECTING</span> <span id="liveUpdated">Menunggu harga live…</span></div></div></header>
 <section class="grid">
 <article class="card"><div class="metric-label">Total Equity <span style="font-weight:400">(harga live)</span></div><div class="metric" id="equity">—</div></article>
-<article class="card"><div class="metric-label">Total PnL <span style="font-weight:400">(harga live)</span></div><div class="metric" id="pnl">—</div><div class="metric-label" id="pnlPct"></div></article>
+<article class="card"><div class="metric-label">Total PnL <span style="font-weight:400">(net estimasi)</span></div><div class="metric" id="pnl">—</div><div class="metric-label" id="pnlPct"></div><div class="metric-label">Gabungan PnL terealisasi + posisi aktif, setelah estimasi biaya jual.</div></article>
 <article class="card"><div class="metric-label">Saldo Cash</div><div class="metric" id="cash">—</div></article>
 <article class="card"><div class="metric-label">Win Rate</div><div class="metric" id="winrate">—</div><div class="metric-label" id="tradeCount"></div></article>
 </section>
 <section class="section card"><div class="section-head"><h2>Posisi Aktif</h2><span class="pill" id="positionCount">0 posisi</span></div>
-<div class="table-wrap"><table class="table"><thead><tr><th>Pair</th><th>Entry USDT</th><th>Harga Binance Live</th><th>Qty</th><th>Unrealized PnL</th><th>Momentum</th><th>SL</th><th>TP</th></tr></thead><tbody id="positions"></tbody></table></div></section>
+<div class="table-wrap"><table class="table"><thead><tr><th>Pair</th><th>Entry USDT</th><th>Harga Binance Live</th><th>Qty</th><th>Unrealized PnL (net)</th><th>Momentum</th><th>SL</th><th>TP</th></tr></thead><tbody id="positions"></tbody></table></div></section>
 <section class="section card"><div class="section-head"><h2>Sinyal Terbaru</h2><span class="pill" id="signalTime">—</span></div>
 <div class="table-wrap"><table class="table"><thead><tr><th>Pair</th><th>Status</th><th>Score</th><th>Harga Live IDR</th><th>RSI</th><th>RVOL</th><th>24 jam Live</th></tr></thead><tbody id="signals"></tbody></table></div></section>
 <section class="section card"><div class="section-head"><h2>Riwayat Trade Terakhir</h2></div>
@@ -86,8 +86,8 @@ function renderLiveValues(){
  for(const p of positions){
   const live=livePrices[p.symbol]||Number(p.last_price_usdt||p.market_entry_price_usdt||p.entry_price_usdt);
   const entry=Number(p.entry_price_usdt||0),qty=Number(p.quantity||0);
-  const pnlPct=entry?(live/entry-1)*100:0;
-  const pnlIdr=qty*(live-entry)*rate;
+  const pnlIdr=qty*live*rate*(1-cost)-Number(p.entry_total_idr||qty*entry*rate);
+  const pnlPct=Number(p.entry_total_idr||qty*entry*rate)?(pnlIdr/Number(p.entry_total_idr||qty*entry*rate))*100:0;
   marketValue+=qty*live*rate*(1-cost);
   positionHtml+=`<tr><td><b>${p.symbol}</b></td><td>${number(entry,8)}</td><td>${number(live,8)}</td><td>${number(qty,6)}</td><td class="${cls(pnlIdr)}">${money(pnlIdr)} (${pnlPct>=0?'+':''}${number(pnlPct)}%)</td><td>${p.momentum_state||'MENUNGGU DATA'}${p.momentum_weak_since?' <small>· '+wibDateTime(p.momentum_weak_since)+'</small>':''}</td><td>${number(p.active_stop_loss_usdt??p.stop_loss_usdt,8)}${p.trailing_active?' <small style="color:#0a7">TRAIL</small>':''}</td><td>${number(p.take_profit_usdt,8)}</td></tr>`;
  }
