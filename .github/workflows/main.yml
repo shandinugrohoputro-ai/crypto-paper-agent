@@ -1,4 +1,4 @@
-name: Crypto Paper Agent V9
+name: Crypto Paper Agent V10
 
 on:
   push:
@@ -26,23 +26,23 @@ jobs:
     timeout-minutes: 15
     env:
       INITIAL_CASH_USD: "1000"
-      MAX_OPEN_POSITIONS: "10"
-      MAX_UNIVERSE: "150"
+      MAX_OPEN_POSITIONS: "0"
+      MAX_UNIVERSE: "10000"
       MAX_SIGNALS: "30"
       MIN_QUOTE_VOLUME_USDT: "1000000"
-      MIN_SIGNAL_SCORE: "78"
-      STOP_LOSS_PCT: "4"
-      TAKE_PROFIT_PCT: "8"
+      MIN_SIGNAL_SCORE: "68"
+      STOP_LOSS_PCT: "2.5"
+      TAKE_PROFIT_PCT: "5"
       COST_PER_SIDE: "0.005"
       MAX_ENTRY_RET15_PCT: "3"
       MAX_ENTRY_RET30_PCT: "6"
       MAX_ENTRY_CHANGE24_PCT: "35"
-      MAX_POSITION_EQUITY_PCT: "9"
+      MAX_POSITION_EQUITY_PCT: "50"
       RESERVE_CASH_PCT: "10"
-      MIN_MOMENTUM_ENTRY_RVOL: "1.5"
-      MOMENTUM_WEAK_TIMEOUT_HOURS: "12"
+      MIN_MOMENTUM_ENTRY_RVOL: "1.25"
+      MOMENTUM_WEAK_TIMEOUT_HOURS: "0.17"
       MIN_REBOUND_ENTRY_RVOL: "1.0"
-      REENTRY_COOLDOWN_MINUTES: "60"
+      REENTRY_COOLDOWN_MINUTES: "10"
       TRAIL_ACTIVATE_PCT: "3"
       TRAIL_LOCK_PCT: "0.5"
       TRAIL_DISTANCE_PCT: "3"
@@ -59,7 +59,7 @@ jobs:
           pip install requests
       - name: Validate Python syntax
         run: python -m py_compile scripts/sim_bot.py scripts/test_v7.py
-      - name: Run V9 strategy and per-coin learning tests
+      - name: Run V10 scalp strategy and per-coin learning tests
         run: python -m unittest discover -s scripts -p "test_*.py" -v
       - name: Full market scan, adaptive coin learning and paper risk manager every 5 minutes
         run: python scripts/sim_bot.py
