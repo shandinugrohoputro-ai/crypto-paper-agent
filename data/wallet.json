@@ -32,15 +32,15 @@
       "momentum_score": 88,
       "rebound_score": 62,
       "strategy": "MOMENTUM",
-      "last_price_usdt": 817.6,
-      "momentum_state": "NEGATIVE - TIMER 15 MENIT",
+      "last_price_usdt": 817.8,
+      "momentum_state": "WEAK - TIMER 10 MENIT",
       "last_momentum_strong_at": "2026-12-25T10:41:21+07:00",
-      "momentum_weak_since": null,
+      "momentum_weak_since": "2026-12-25T10:51:23+07:00",
       "negative_since": "2026-12-25T10:46:18+07:00",
-      "last_risk_check_at": "2026-12-25T10:45:34+07:00",
-      "last_risk_low_1m": 816.4,
-      "last_risk_high_1m": 819.2,
-      "unrealized_pnl_pct": -0.339
+      "last_risk_check_at": "2026-12-25T10:50:34+07:00",
+      "last_risk_low_1m": 814.3,
+      "last_risk_high_1m": 819.0,
+      "unrealized_pnl_pct": -0.315
     },
     {
       "symbol": "ZAMAUSDT",
@@ -53,7 +53,7 @@
       "stop_loss_usdt": 0.030650489999999996,
       "active_stop_loss_usdt": 0.030650489999999996,
       "take_profit_usdt": 0.03300822,
-      "peak_price_usdt": 0.03128,
+      "peak_price_usdt": 0.031436399999999996,
       "trailing_active": false,
       "opened_at": "2026-12-25T10:46:18+07:00",
       "signal_score": 100,
@@ -67,11 +67,15 @@
       "momentum_score": 100,
       "rebound_score": 70,
       "strategy": "MOMENTUM",
-      "last_price_usdt": 0.03128,
-      "momentum_state": "STRONG",
+      "last_price_usdt": 0.03126,
+      "momentum_state": "NEGATIVE - TIMER 15 MENIT",
       "last_momentum_strong_at": "2026-12-25T10:46:18+07:00",
       "momentum_weak_since": null,
-      "negative_since": null
+      "negative_since": "2026-12-25T10:51:23+07:00",
+      "last_risk_check_at": "2026-12-25T10:50:34+07:00",
+      "last_risk_low_1m": 0.03126,
+      "last_risk_high_1m": 0.03135,
+      "unrealized_pnl_pct": -0.561
     },
     {
       "symbol": "SHIBUSDT",
@@ -84,7 +88,7 @@
       "stop_loss_usdt": 3.1747949999999993e-06,
       "active_stop_loss_usdt": 3.1747949999999993e-06,
       "take_profit_usdt": 3.4190099999999996e-06,
-      "peak_price_usdt": 3.24e-06,
+      "peak_price_usdt": 3.2561999999999994e-06,
       "trailing_active": false,
       "opened_at": "2026-12-25T10:46:18+07:00",
       "signal_score": 88,
@@ -99,10 +103,14 @@
       "rebound_score": 75,
       "strategy": "MOMENTUM",
       "last_price_usdt": 3.24e-06,
-      "momentum_state": "STRONG",
+      "momentum_state": "NEGATIVE - TIMER 15 MENIT",
       "last_momentum_strong_at": "2026-12-25T10:46:18+07:00",
       "momentum_weak_since": null,
-      "negative_since": null
+      "negative_since": "2026-12-25T10:51:23+07:00",
+      "last_risk_check_at": "2026-12-25T10:50:34+07:00",
+      "last_risk_low_1m": 3.22e-06,
+      "last_risk_high_1m": 3.24e-06,
+      "unrealized_pnl_pct": -0.498
     }
   ],
   "trades": [],
@@ -134,21 +142,28 @@
       "cash_idr": 1704653777.09,
       "total_pnl_idr": -1494661.59,
       "total_pnl_pct": -0.081
+    },
+    {
+      "timestamp": "2026-12-25T10:51:23+07:00",
+      "equity_idr": 1841597390.35,
+      "cash_idr": 1704653777.09,
+      "total_pnl_idr": -1271557.85,
+      "total_pnl_pct": -0.069
     }
   ],
   "created_at": "2026-12-25T10:33:51+07:00",
-  "updated_at": "2026-12-25T10:46:18+07:00",
+  "updated_at": "2026-12-25T10:51:23+07:00",
   "last_run": {
-    "equity_idr": 1841374286.61,
+    "equity_idr": 1841597390.35,
     "cash_idr": 1704653777.09,
-    "total_pnl_idr": -1494661.59,
-    "total_pnl_pct": -0.081,
+    "total_pnl_idr": -1271557.85,
+    "total_pnl_pct": -0.069,
     "closed_pnl_idr": 0,
     "closed_trades": 0,
     "win_rate_pct": 0,
     "open_positions": 3,
     "max_open_positions": 40,
-    "updated_at": "2026-12-25T10:46:18+07:00",
+    "updated_at": "2026-12-25T10:51:23+07:00",
     "usd_idr": 18428.69,
     "initial_cash_usd": 100000.0
   }
