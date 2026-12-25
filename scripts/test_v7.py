@@ -7,7 +7,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import sim_bot
 
 
-class V8StrongPumpTests(unittest.TestCase):
+class V9AdaptiveLearningTests(unittest.TestCase):
     def strong_signal(self):
         return {
             "symbol": "ABCUSDT",
@@ -77,13 +77,38 @@ class V8StrongPumpTests(unittest.TestCase):
         self.assertIsNone(wallet["positions"][0]["momentum_weak_since"])
         self.assertEqual(wallet["positions"][0]["momentum_state"], "STRONG")
 
+    def test_coin_learning_filters_only_after_ten_bad_closed_trades(self):
+        wallet = {"trades": [
+            {"symbol": "BADUSDT", "pnl_idr": -100, "pnl_pct": -1.0, "closed_at": "2026-12-25T10:00:00+07:00"}
+            for _ in range(10)
+        ]}
+        signal = self.strong_signal()
+        sim_bot.apply_symbol_learning([signal], wallet)
+        self.assertTrue(signal["learning_blocked"])
+        self.assertFalse(sim_bot.entry_quality_ok(signal))
+
+        early_wallet = {"trades": wallet["trades"][:9]}
+        early_signal = self.strong_signal()
+        sim_bot.apply_symbol_learning([early_signal], early_wallet)
+        self.assertFalse(early_signal["learning_blocked"])
+        self.assertTrue(sim_bot.entry_quality_ok(early_signal))
+
+    def test_coin_learning_reports_win_rate_from_closed_trades(self):
+        wallet = {"trades": [
+            {"symbol": "TESTUSDT", "pnl_idr": 100, "pnl_pct": 1.0, "closed_at": "2026-12-25T10:00:00+07:00"},
+            {"symbol": "TESTUSDT", "pnl_idr": -50, "pnl_pct": -0.5, "closed_at": "2026-12-25T11:00:00+07:00"},
+        ], "positions": []}
+        report = sim_bot.learning_report(wallet)
+        self.assertEqual(report["symbol_performance"]["TESTUSDT"]["closed_trades"], 2)
+        self.assertEqual(report["symbol_performance"]["TESTUSDT"]["win_rate_pct"], 50.0)
+
     def test_wallet_factory_starts_with_one_thousand_usd(self):
         wallet = sim_bot.default_wallet(18000)
         self.assertEqual(wallet["initial_cash_usd"], 1000)
         self.assertEqual(wallet["initial_cash_idr"], 18000000)
         self.assertEqual(wallet["positions"], [])
         self.assertEqual(wallet["trades"], [])
-        self.assertEqual(wallet["agent_version"], "8.0")
+        self.assertEqual(wallet["agent_version"], "9.0")
 
 
 if __name__ == "__main__":
