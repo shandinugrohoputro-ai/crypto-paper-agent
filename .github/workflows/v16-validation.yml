@@ -1,4 +1,4 @@
-name: V16 validation
+name: V17 validation
 
 on:
   pull_request:
@@ -20,6 +20,6 @@ jobs:
       - name: Install dependencies
         run: python -m pip install requests
       - name: Compile scanner
-        run: python -m py_compile scripts/sim_bot.py
-      - name: Run V16 regression checks
+        run: python -m py_compile scripts/sim_bot.py scripts/v17_engine.py
+      - name: Run V17 and risk-manager regression checks
         run: python -m unittest discover -s tests -v

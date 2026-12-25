@@ -1,4 +1,4 @@
-name: Crypto Paper Agent V14
+name: Crypto Paper Agent V17
 
 on:
   push:
@@ -27,7 +27,7 @@ jobs:
     env:
       INITIAL_CASH_USD: "100000"
       MAX_OPEN_POSITIONS: "40"
-      MAX_UNIVERSE: "10000"
+      MAX_UNIVERSE: "150"
       MAX_SIGNALS: "30"
       LEARNING_SYMBOL_LIMIT: "20"
       LEARNING_MIN_COIN_SAMPLES: "8"
@@ -35,21 +35,21 @@ jobs:
       LEARNING_MAX_SAMPLES: "10000"
       MIN_QUOTE_VOLUME_USDT: "1000000"
       MIN_SIGNAL_SCORE: "68"
-      STOP_LOSS_PCT: "2.5"
-      TAKE_PROFIT_PCT: "5"
+      STOP_LOSS_PCT: "3.5"
+      TAKE_PROFIT_PCT: "12"
       COST_PER_SIDE: "0.005"
       MAX_ENTRY_RET15_PCT: "3"
       MAX_ENTRY_RET30_PCT: "6"
       MAX_ENTRY_CHANGE24_PCT: "35"
       MIN_MOMENTUM_ENTRY_RVOL: "1.25"
       MOMENTUM_WEAK_TIMEOUT_HOURS: "0.17"
-      NEGATIVE_HOLD_TIMEOUT_MINUTES: "15"
+      NEGATIVE_HOLD_TIMEOUT_MINUTES: "0"
       NEGATIVE_HOLD_MIN_PNL_PCT: "-1.10"
       MIN_REBOUND_ENTRY_RVOL: "1.0"
       REENTRY_COOLDOWN_MINUTES: "10"
-      TRAIL_ACTIVATE_PCT: "3"
-      TRAIL_LOCK_PCT: "0.5"
-      TRAIL_DISTANCE_PCT: "3"
+      TRAIL_ACTIVATE_PCT: "5"
+      TRAIL_LOCK_PCT: "1"
+      TRAIL_DISTANCE_PCT: "3.5"
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -62,10 +62,10 @@ jobs:
           python -m pip install --upgrade pip
           pip install requests
       - name: Validate Python syntax
-        run: python -m py_compile scripts/sim_bot.py scripts/test_v7.py
-      - name: Run V14 adaptive AI learning tests
+        run: python -m py_compile scripts/sim_bot.py scripts/v17_engine.py scripts/test_v7.py
+      - name: Run V17 multi-timeframe and legacy AI learning tests
         run: python -m unittest discover -s scripts -p "test_*.py" -v
-      - name: Full market scan, V14 forward-labelled AI learning, adaptive entries and paper risk manager
+      - name: Full market scan, V17 multi-timeframe entry, 15m/30m/60m AI learning and extended-hold paper risk manager
         run: python scripts/sim_bot.py
       - name: Publish dashboard data
         run: |
