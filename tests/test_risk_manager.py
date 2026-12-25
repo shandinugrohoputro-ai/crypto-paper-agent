@@ -34,17 +34,37 @@ class RiskManagerTests(unittest.TestCase):
     def test_stop_loss_hit_closes_at_stop(self):
         reason, price, _ = self.trigger(103, 95)
         self.assertEqual(reason, "STOP_LOSS")
-        self.assertEqual(price, 96.0)
+        self.assertEqual(price, 98.2)
 
-    def test_take_profit_hit_closes_at_target(self):
-        reason, price, _ = self.trigger(109, 98)
-        self.assertEqual(reason, "TAKE_PROFIT")
-        self.assertEqual(price, 108.0)
+    def test_fixed_take_profit_is_disabled_by_default(self):
+        reason, _, observed = self.trigger(120, 99, current=120)
+        self.assertIsNone(reason)
+        self.assertGreaterEqual(observed["active_stop"], 98.2)
 
     def test_both_barriers_same_candle_stop_loss_has_priority(self):
         reason, price, _ = self.trigger(110, 94)
         self.assertEqual(reason, "STOP_LOSS")
-        self.assertEqual(price, 96.0)
+        self.assertEqual(price, 98.2)
+
+    def test_profit_trailing_activates_and_locks_gain(self):
+        first = candle(BASE_MS, 102.0, 100.0)
+        second = candle(BASE_MS + 60_000, 103.0, 100.5)
+        third = candle(BASE_MS + 120_000, 101.0, 100.0)
+        forming = candle(BASE_MS + 180_000, 120.0, 80.0)
+        with patch.object(bot, "api", return_value=[first, second, third, forming]), \
+             patch.object(bot, "now", return_value="2026-01-01T00:04:00+00:00"):
+            reason, price, _ = bot.recent_exit_trigger(self.position, 100.0)
+        self.assertEqual(reason, "TRAILING_STOP")
+        self.assertGreater(price, 100.0)
+
+    def test_btc_risk_off_blocks_all_new_entries(self):
+        signals = [
+            {"symbol": "BTCUSDT", "trend_1h": "BEARISH", "trend_15m": "BEARISH"},
+            {"symbol": "ALTUSDT", "trend_1h": "BULLISH", "trend_15m": "BULLISH"},
+        ]
+        self.assertTrue(bot.apply_market_regime_filter(signals))
+        self.assertTrue(signals[1]["market_risk_off"])
+        self.assertIn("BTC risk-off", " ".join(bot.entry_quality_reasons(signals[1])))
 
     def test_api_failure_does_not_advance_checkpoint_or_force_exit(self):
         with patch.object(bot, "api", side_effect=RuntimeError("offline")), \

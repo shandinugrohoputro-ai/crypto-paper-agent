@@ -90,7 +90,7 @@ class V17StrategyTests(unittest.TestCase):
     def test_wallet_factory_version(self):
         wallet=sim_bot.default_wallet(18000)
         self.assertEqual(wallet["initial_cash_usd"],100000);self.assertEqual(wallet["initial_cash_idr"],1800000000)
-        self.assertEqual(wallet["positions"],[]);self.assertEqual(wallet["trades"],[]);self.assertEqual(wallet["agent_version"],"17.0")
+        self.assertEqual(wallet["positions"],[]);self.assertEqual(wallet["trades"],[]);self.assertEqual(wallet["agent_version"],"18.0")
 
 
 if __name__=="__main__":

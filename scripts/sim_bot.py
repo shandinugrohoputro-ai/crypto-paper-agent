@@ -23,9 +23,12 @@ SIGNALS = DATA / "signals.json"
 LEARNING = DATA / "learning.json"
 
 INITIAL_CASH_USD = float(os.getenv("INITIAL_CASH_USD", "100000"))
-MAX_POS = int(os.getenv("MAX_OPEN_POSITIONS", "40"))
-SL = float(os.getenv("STOP_LOSS_PCT", "3.5")) / 100
+MAX_POS = int(os.getenv("MAX_OPEN_POSITIONS", "10"))
+SL = float(os.getenv("STOP_LOSS_PCT", "1.8")) / 100
 TP = float(os.getenv("TAKE_PROFIT_PCT", "12")) / 100
+FIXED_TP_ENABLED = os.getenv("FIXED_TP_ENABLED", "false").lower() in ("1", "true", "yes")
+SLOT_ALLOCATION_PCT = float(os.getenv("SLOT_ALLOCATION_PCT", "3.0")) / 100
+MAX_DEPLOYMENT_PCT = float(os.getenv("MAX_DEPLOYMENT_PCT", "30.0")) / 100
 FEE_PER_SIDE = float(os.getenv("FEE_PER_SIDE_PCT", "0.10")) / 100
 SLIPPAGE_PER_SIDE = float(os.getenv("SLIPPAGE_PER_SIDE_PCT", "0.05")) / 100
 COST = FEE_PER_SIDE + SLIPPAGE_PER_SIDE
@@ -40,9 +43,9 @@ MAX_ENTRY_CHANGE24_PCT = float(os.getenv("MAX_ENTRY_CHANGE24_PCT", "35.0"))
 MIN_MOMENTUM_ENTRY_RVOL = float(os.getenv("MIN_MOMENTUM_ENTRY_RVOL", "1.5"))
 MIN_REBOUND_ENTRY_RVOL = float(os.getenv("MIN_REBOUND_ENTRY_RVOL", "1.0"))
 REENTRY_COOLDOWN_MINUTES = int(os.getenv("REENTRY_COOLDOWN_MINUTES", "60"))
-TRAIL_ACTIVATE_PCT = float(os.getenv("TRAIL_ACTIVATE_PCT", "5.0")) / 100
-TRAIL_LOCK_PCT = float(os.getenv("TRAIL_LOCK_PCT", "1.0")) / 100
-TRAIL_DISTANCE_PCT = float(os.getenv("TRAIL_DISTANCE_PCT", "3.5")) / 100
+TRAIL_ACTIVATE_PCT = float(os.getenv("TRAIL_ACTIVATE_PCT", "0.8")) / 100
+TRAIL_LOCK_PCT = float(os.getenv("TRAIL_LOCK_PCT", "0.2")) / 100
+TRAIL_DISTANCE_PCT = float(os.getenv("TRAIL_DISTANCE_PCT", "1.5")) / 100
 MOMENTUM_WEAK_TIMEOUT_HOURS = float(os.getenv("MOMENTUM_WEAK_TIMEOUT_HOURS", "0.17"))
 WEAK_PROFIT_LOCK_PCT = float(os.getenv("WEAK_PROFIT_LOCK_PCT", "0.15"))
 NEGATIVE_HOLD_TIMEOUT_MINUTES = int(os.getenv("NEGATIVE_HOLD_TIMEOUT_MINUTES", "0"))
@@ -67,7 +70,7 @@ BASES = [
     "https://api.binance.com",
 ]
 S = requests.Session()
-S.headers["User-Agent"] = "CryptoPaperAgent/17.0"
+S.headers["User-Agent"] = "CryptoPaperAgent/18.0"
 
 EXCLUDED_BASES = {
     # Stablecoins / fiat-linked assets
@@ -150,7 +153,7 @@ def default_wallet(rate):
     stamp = now()
     return {
         "schema_version": 2,
-        "agent_version": "17.0",
+        "agent_version": "18.0",
         "currency": "IDR",
         "initial_cash_usd": INITIAL_CASH_USD,
         "initial_usd_idr": round(rate, 2),
@@ -533,7 +536,8 @@ def recent_exit_trigger(position, current_price):
     """Evaluate completed 1m candles in order; SL wins if both barriers hit in one candle."""
     symbol = position["symbol"]
     entry = float(position["entry_price_usdt"])
-    base_stop = float(position.get("stop_loss_usdt") or entry * (1 - SL))
+    # Tighten legacy V17 stops to the V18 hard-risk ceiling; never loosen a stop.
+    base_stop = max(float(position.get("stop_loss_usdt") or entry * (1 - SL)), entry * (1 - SL))
     target = float(position.get("take_profit_usdt") or entry * (1 + TP))
     peak = max(float(position.get("peak_price_usdt", entry)), entry)
     last_stop = max(base_stop, float(position.get("active_stop_loss_usdt", base_stop)))
@@ -563,7 +567,7 @@ def recent_exit_trigger(position, current_price):
 
             # Apply the stop known before this candle. OHLC cannot reveal intrabar order.
             peak_return = peak / entry - 1 if entry else 0.0
-            stop = base_stop
+            stop = max(base_stop, last_stop)
             trailing_active = peak_return >= TRAIL_ACTIVATE_PCT
             if trailing_active:
                 stop = max(stop, entry * (1 + TRAIL_LOCK_PCT), peak * (1 - TRAIL_DISTANCE_PCT))
@@ -573,7 +577,7 @@ def recent_exit_trigger(position, current_price):
                 position["trailing_active"] = trailing_active
                 reason = "TRAILING_STOP" if trailing_active and stop > base_stop else "STOP_LOSS"
                 return reason, stop, {"low_1m": observed_low, "high_1m": observed_high, "active_stop": stop}
-            if candle_high >= target:
+            if FIXED_TP_ENABLED and candle_high >= target:
                 position["peak_price_usdt"] = peak
                 position["active_stop_loss_usdt"] = stop
                 position["trailing_active"] = trailing_active
@@ -581,14 +585,15 @@ def recent_exit_trigger(position, current_price):
 
             # A candle's high only raises the trailing stop for subsequent candles.
             peak = max(peak, candle_high, candle_close)
+            last_stop = max(last_stop, stop)
     except Exception as exc:
         print(f"[WARN] 1m risk candles {symbol}: {exc}; fallback to ticker price", file=sys.stderr)
 
     peak_return = peak / entry - 1 if entry else 0.0
     trailing_active = peak_return >= TRAIL_ACTIVATE_PCT
-    stop = base_stop
+    stop = max(base_stop, last_stop)
     if trailing_active:
-        stop = max(base_stop, entry * (1 + TRAIL_LOCK_PCT), peak * (1 - TRAIL_DISTANCE_PCT))
+        stop = max(stop, entry * (1 + TRAIL_LOCK_PCT), peak * (1 - TRAIL_DISTANCE_PCT))
     observed_low = min(observed_low, current_price)
     observed_high = max(observed_high, current_price)
     if current_price <= stop:
@@ -597,7 +602,7 @@ def recent_exit_trigger(position, current_price):
         position["trailing_active"] = trailing_active
         reason = "TRAILING_STOP" if trailing_active and stop > base_stop else "STOP_LOSS"
         return reason, current_price if current_price < stop else stop, {"low_1m": observed_low, "high_1m": observed_high, "active_stop": stop}
-    if current_price >= target:
+    if FIXED_TP_ENABLED and current_price >= target:
         position["peak_price_usdt"] = peak
         position["active_stop_loss_usdt"] = stop
         position["trailing_active"] = trailing_active
@@ -610,6 +615,7 @@ def recent_exit_trigger(position, current_price):
         stop = max(base_stop, entry * (1 + TRAIL_LOCK_PCT), peak * (1 - TRAIL_DISTANCE_PCT))
     position["peak_price_usdt"] = peak
     position["active_stop_loss_usdt"] = stop
+    position["stop_loss_usdt"] = max(float(position.get("stop_loss_usdt") or base_stop), base_stop)
     position["trailing_active"] = trailing_active
     return None, current_price, {"low_1m": observed_low, "high_1m": observed_high, "active_stop": stop}
 
@@ -711,7 +717,7 @@ def learning_report(wallet):
 
     return {
         "updated_at": now(),
-        "agent_version": "17.0",
+        "agent_version": "18.0",
         "method": "adaptive_per_coin_trade_learning",
         "learning_description": "Win rate, average return and net PnL calculated from completed paper trades only.",
         "not_a_predictive_probability_model": True,
@@ -1124,6 +1130,8 @@ def apply_ai_predictions(signals, wallet, market_learning=None):
 def entry_quality_reasons(signal):
     """V17 entry gate: multi-timeframe structure + a confirmed 5m trigger."""
     reasons = []
+    if signal.get("market_risk_off", False):
+        reasons.append("BTC risk-off: tren 1H dan 15m sama-sama bearish")
     if signal.get("learning_blocked", False):
         reasons.append("Riwayat koin menunjukkan performa buruk")
     if not signal.get("v17_entry_ready", False):
@@ -1145,6 +1153,15 @@ def entry_quality_reasons(signal):
 
 def entry_quality_ok(signal):
     return not entry_quality_reasons(signal)
+
+
+def apply_market_regime_filter(signals):
+    """Block fresh entries when BTC confirms a broad 1h + 15m bearish regime."""
+    btc = next((item for item in signals if item.get("symbol") == "BTCUSDT"), None)
+    risk_off = bool(btc and btc.get("trend_1h") == "BEARISH" and btc.get("trend_15m") == "BEARISH")
+    for signal in signals:
+        signal["market_risk_off"] = risk_off
+    return risk_off
 
 
 def apply_momentum_timeout(wallet, signals, rate, price_map):
@@ -1192,8 +1209,10 @@ def apply_momentum_timeout(wallet, signals, rate, price_map):
 
 def open_positions(wallet, signals, rate, price_map, closed_symbols):
     opened = {position["symbol"] for position in wallet["positions"]}
-    # Fixed nominal IDR ticket per slot; no percentage sizing and no cash reserve.
-    slot_allocation_idr = float(wallet["initial_cash_idr"]) / max(MAX_POS, 1)
+    # V18 caps both per-position size and aggregate deployed capital.
+    slot_allocation_idr = float(wallet["initial_cash_idr"]) * SLOT_ALLOCATION_PCT
+    deployment_cap_idr = float(wallet["initial_cash_idr"]) * MAX_DEPLOYMENT_PCT
+    current_exposure = sum(float(p.get("quantity", 0)) * float(price_map.get(p["symbol"], p.get("last_price_usdt", p.get("entry_price_usdt", 0)))) * rate for p in wallet["positions"])
 
     candidates = sorted(signals, key=lambda item: (bool(item.get("v17_entry_ready")), float(item.get("v17_score", 0)), float(item.get("ai_rank_score") if item.get("ai_rank_score") is not None else 0.5)), reverse=True)
     for signal in candidates:
@@ -1208,8 +1227,9 @@ def open_positions(wallet, signals, rate, price_map, closed_symbols):
         ):
             continue
 
-        # Fixed IDR amount per coin; remaining cash can fund later qualified entries.
-        allocation = min(slot_allocation_idr, float(wallet["cash_idr"]))
+        # Keep cash in reserve and never exceed the aggregate exposure ceiling.
+        remaining_exposure = max(0.0, deployment_cap_idr - current_exposure)
+        allocation = min(slot_allocation_idr, float(wallet["cash_idr"]), remaining_exposure)
         if allocation < 25000:
             print(f"[SKIP BUY] {symbol}: insufficient cash; available={wallet['cash_idr']:.0f} IDR")
             break
@@ -1223,6 +1243,7 @@ def open_positions(wallet, signals, rate, price_map, closed_symbols):
             continue
 
         wallet["cash_idr"] -= debit
+        current_exposure += debit
         wallet["positions"].append({
             "symbol": symbol,
             "quantity": quantity,
@@ -1233,7 +1254,7 @@ def open_positions(wallet, signals, rate, price_map, closed_symbols):
             "allocation_idr": round(debit, 2),
             "stop_loss_usdt": fill_price * (1 - SL),
             "active_stop_loss_usdt": fill_price * (1 - SL),
-            "take_profit_usdt": fill_price * (1 + TP),
+            "take_profit_usdt": (fill_price * (1 + TP)) if FIXED_TP_ENABLED else None,
             "peak_price_usdt": market_price,
             "trailing_active": False,
             "opened_at": now(),
@@ -1281,8 +1302,8 @@ def main():
         wallet.setdefault("trades", [])
         wallet.setdefault("equity_history", [])
         wallet.setdefault("cash_idr", wallet.get("initial_cash_idr", 0))
-        wallet["agent_version"] = "17.0"
-        print("[INFO] V17 paper wallet retained; existing positions, cash and trade history preserved.")
+        wallet["agent_version"] = "18.0"
+        print("[INFO] V18 wallet retained; positions, cash, trade history and AI learning preserved.")
 
     if fresh_wallet:
         price_map, closed_symbols = {}, set()
@@ -1293,6 +1314,9 @@ def main():
     market_learning = collect_learning_observations(signals)
     apply_symbol_learning(signals, wallet)
     apply_ai_predictions(signals, wallet, market_learning)
+    risk_off = apply_market_regime_filter(signals)
+    if risk_off:
+        print("[RISK-OFF] BTC 1H + 15m bearish; blocking all fresh entries.")
     for signal in signals:
         entry_reasons = entry_quality_reasons(signal)
         signal["entry_eligible"] = not entry_reasons
@@ -1310,7 +1334,7 @@ def main():
 
     save(SIGNALS, {
         "generated_at": now(),
-        "agent_version": "17.0",
+        "agent_version": "18.0",
         "currency": "IDR",
         "usd_idr": round(rate, 2),
         "universe_pairs_considered": universe_count,
@@ -1322,10 +1346,14 @@ def main():
             "slippage_per_side_pct": SLIPPAGE_PER_SIDE * 100,
             "cost_model_version": "V17_FEE_SLIPPAGE",
             "stop_loss_pct": SL * 100,
-            "take_profit_pct": TP * 100,
+            "take_profit_pct": (TP * 100) if FIXED_TP_ENABLED else None,
+            "fixed_take_profit_enabled": FIXED_TP_ENABLED,
             "signal_score_is_probability": False,
             "max_open_positions": MAX_POS,
-            "fixed_allocation_per_slot_idr": round(float(wallet["initial_cash_idr"]) / max(MAX_POS, 1), 2),
+            "slot_allocation_pct_initial_equity": SLOT_ALLOCATION_PCT * 100,
+            "max_deployment_pct_initial_equity": MAX_DEPLOYMENT_PCT * 100,
+            "fixed_allocation_per_slot_idr": round(float(wallet["initial_cash_idr"]) * SLOT_ALLOCATION_PCT, 2),
+            "btc_market_risk_filter_enabled": True,
             "negative_hold_timeout_minutes": 0,
             "time_based_loss_exit_enabled": False,
             "multi_timeframe_structure_exit_scans": 3,
@@ -1345,7 +1373,7 @@ def main():
             "history_1h_candles": KLINES_1H_LIMIT,
             "closed_candles_only": True,
             "scan_interval_minutes": 5,
-            "strategy_version": "V17_MULTI_TIMEFRAME_ENTRY_HOLD",
+            "strategy_version": "V18_TRAILING_PROFIT_PROTECTION",
             "ai_model": "distance_weighted_nearest_patterns_15m_30m_60m",
             "ai_entry_gate_enabled": False,
             "ai_probability_role": "advisory_until_out_of_time_calibration",
@@ -1366,11 +1394,14 @@ def main():
             "stop_loss_priority_if_both_hit_same_candle": True,
             "entry_analysis_timeframes": ["5m", "15m", "1h"],
             "chart_payload_enabled": True,
-            "hold_policy": "No fixed 15m negative timer; hold while structure remains valid, exit on hard stop, target/trailing, or confirmed multi-timeframe invalidation.",
+            "hold_policy": "No fixed take-profit by default; activate trailing at +0.8%, lock +0.2%, trail 1.5% below peak; hard stop 1.8%; block fresh entries in BTC risk-off regime.",
             "trailing_stop_enabled": True,
+            "trailing_stop_activation_pct": TRAIL_ACTIVATE_PCT * 100,
+            "trailing_stop_lock_pct": TRAIL_LOCK_PCT * 100,
+            "trailing_stop_distance_pct": TRAIL_DISTANCE_PCT * 100,
             "momentum_timeout_exit_enabled": False,
             "momentum_timeout_profit_only": False,
-            "cash_reserve_enabled": False,
+            "cash_reserve_enabled": True,
             "entry_quality_gate_enabled": True,
             "entry_gate_uses_configured_momentum_thresholds": True,
             "strategies": ["V17_MULTI_TIMEFRAME_TREND_REBOUND"],
