@@ -8,7 +8,7 @@ on:
       - "scripts/**"
       - ".github/workflows/main.yml"
   schedule:
-    - cron: "0,30 * * * *"
+    - cron: "*/5 * * * *"
   workflow_dispatch:
 
 concurrency:
@@ -59,7 +59,7 @@ jobs:
         run: python -m py_compile scripts/sim_bot.py scripts/test_v7.py
       - name: Run V8 strong-pump and timeout tests
         run: python -m unittest discover -s scripts -p "test_*.py" -v
-      - name: Full market scan and paper risk manager every 30 minutes
+      - name: Full market scan and paper risk manager every 5 minutes
         run: python scripts/sim_bot.py
       - name: Publish dashboard data
         run: |
@@ -78,4 +78,3 @@ jobs:
             git commit -m "Update paper trading data"
             git push
           fi
-
