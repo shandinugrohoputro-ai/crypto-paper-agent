@@ -5,8 +5,40 @@
   "initial_cash_usd": 100000.0,
   "initial_usd_idr": 18428.69,
   "initial_cash_idr": 1842868948.2,
-  "cash_idr": 1842868948.2,
-  "positions": [],
+  "cash_idr": 1796797224.4950001,
+  "positions": [
+    {
+      "symbol": "ZECUSDT",
+      "quantity": 3.0473627208804683,
+      "entry_price_usdt": 820.3814999999998,
+      "market_entry_price_usdt": 816.3,
+      "entry_price_idr": 15118555.920277381,
+      "entry_total_idr": 46071723.7,
+      "allocation_idr": 46071723.7,
+      "stop_loss_usdt": 799.8719624999999,
+      "active_stop_loss_usdt": 799.8719624999999,
+      "take_profit_usdt": 861.4005749999999,
+      "peak_price_usdt": 816.3,
+      "trailing_active": false,
+      "opened_at": "2026-12-25T10:41:21+07:00",
+      "signal_score": 88,
+      "entry_features": {
+        "momentum_score": 88,
+        "rvol": 1.94,
+        "buy_pressure_pct": 59.6,
+        "return_15m_pct": 0.295,
+        "return_30m_pct": 1.19
+      },
+      "momentum_score": 88,
+      "rebound_score": 62,
+      "strategy": "MOMENTUM",
+      "last_price_usdt": 816.3,
+      "momentum_state": "STRONG",
+      "last_momentum_strong_at": "2026-12-25T10:41:21+07:00",
+      "momentum_weak_since": null,
+      "negative_since": null
+    }
+  ],
   "trades": [],
   "equity_history": [
     {
@@ -22,21 +54,28 @@
       "cash_idr": 1842868948.2,
       "total_pnl_idr": 0.0,
       "total_pnl_pct": 0.0
+    },
+    {
+      "timestamp": "2026-12-25T10:41:21+07:00",
+      "equity_idr": 1842600508.65,
+      "cash_idr": 1796797224.5,
+      "total_pnl_idr": -268439.55,
+      "total_pnl_pct": -0.015
     }
   ],
   "created_at": "2026-12-25T10:33:51+07:00",
-  "updated_at": "2026-12-25T10:36:08+07:00",
+  "updated_at": "2026-12-25T10:41:21+07:00",
   "last_run": {
-    "equity_idr": 1842868948.2,
-    "cash_idr": 1842868948.2,
-    "total_pnl_idr": 0.0,
-    "total_pnl_pct": 0.0,
+    "equity_idr": 1842600508.65,
+    "cash_idr": 1796797224.5,
+    "total_pnl_idr": -268439.55,
+    "total_pnl_pct": -0.015,
     "closed_pnl_idr": 0,
     "closed_trades": 0,
     "win_rate_pct": 0,
-    "open_positions": 0,
+    "open_positions": 1,
     "max_open_positions": 40,
-    "updated_at": "2026-12-25T10:36:08+07:00",
+    "updated_at": "2026-12-25T10:41:21+07:00",
     "usd_idr": 18428.69,
     "initial_cash_usd": 100000.0
   }
