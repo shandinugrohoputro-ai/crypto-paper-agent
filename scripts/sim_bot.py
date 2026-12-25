@@ -512,10 +512,15 @@ def close_position(wallet, position, price, rate, reason):
 
 
 def recent_exit_trigger(position, current_price):
-    """Evaluate completed 1m candles; use a peak-based trailing stop after profit activation."""
+    """Evaluate completed 1m candles in order; SL wins if both barriers hit in one candle."""
     symbol = position["symbol"]
-    base_stop = float(position.get("stop_loss_usdt") or position["entry_price_usdt"] * (1 - SL))
-    target = float(position.get("take_profit_usdt") or position["entry_price_usdt"] * (1 + TP))
+    entry = float(position["entry_price_usdt"])
+    base_stop = float(position.get("stop_loss_usdt") or entry * (1 - SL))
+    target = float(position.get("take_profit_usdt") or entry * (1 + TP))
+    peak = max(float(position.get("peak_price_usdt", entry)), entry)
+    last_stop = max(base_stop, float(position.get("active_stop_loss_usdt", base_stop)))
+    observed_low = current_price
+    observed_high = current_price
     try:
         opened = datetime.fromisoformat(position["opened_at"].replace("Z", "+00:00"))
         opened_ms = int(opened.timestamp() * 1000)
@@ -529,39 +534,66 @@ def recent_exit_trigger(position, current_price):
             "symbol": symbol, "interval": "1m", "startTime": start_ms, "limit": 1000
         })
         completed = candles[:-1] if candles else []
-        relevant = [c for c in completed if int(c[0]) >= start_ms]
-        lows = [float(c[3]) for c in relevant]
-        highs = [float(c[2]) for c in relevant]
+        relevant = [row for row in completed if int(row[0]) >= start_ms]
         position["last_risk_check_at"] = now()
-        min_low = min(lows) if lows else current_price
-        max_high = max(highs) if highs else current_price
+        for row in relevant:
+            candle_high = float(row[2])
+            candle_low = float(row[3])
+            candle_close = float(row[4])
+            observed_low = min(observed_low, candle_low)
+            observed_high = max(observed_high, candle_high)
+
+            # Apply the stop known before this candle. OHLC cannot reveal intrabar order.
+            peak_return = peak / entry - 1 if entry else 0.0
+            stop = base_stop
+            trailing_active = peak_return >= TRAIL_ACTIVATE_PCT
+            if trailing_active:
+                stop = max(stop, entry * (1 + TRAIL_LOCK_PCT), peak * (1 - TRAIL_DISTANCE_PCT))
+            if candle_low <= stop:
+                position["peak_price_usdt"] = peak
+                position["active_stop_loss_usdt"] = stop
+                position["trailing_active"] = trailing_active
+                reason = "TRAILING_STOP" if trailing_active and stop > base_stop else "STOP_LOSS"
+                return reason, stop, {"low_1m": observed_low, "high_1m": observed_high, "active_stop": stop}
+            if candle_high >= target:
+                position["peak_price_usdt"] = peak
+                position["active_stop_loss_usdt"] = stop
+                position["trailing_active"] = trailing_active
+                return "TAKE_PROFIT", target, {"low_1m": observed_low, "high_1m": observed_high, "active_stop": stop}
+
+            # A candle's high only raises the trailing stop for subsequent candles.
+            peak = max(peak, candle_high, candle_close)
     except Exception as exc:
         print(f"[WARN] 1m risk candles {symbol}: {exc}; fallback to ticker price", file=sys.stderr)
-        min_low = max_high = current_price
 
-    entry = float(position["entry_price_usdt"])
-    peak = max(float(position.get("peak_price_usdt", entry)), max_high, current_price)
-    position["peak_price_usdt"] = peak
     peak_return = peak / entry - 1 if entry else 0.0
+    trailing_active = peak_return >= TRAIL_ACTIVATE_PCT
     stop = base_stop
+    if trailing_active:
+        stop = max(base_stop, entry * (1 + TRAIL_LOCK_PCT), peak * (1 - TRAIL_DISTANCE_PCT))
+    observed_low = min(observed_low, current_price)
+    observed_high = max(observed_high, current_price)
+    if current_price <= stop:
+        position["peak_price_usdt"] = peak
+        position["active_stop_loss_usdt"] = stop
+        position["trailing_active"] = trailing_active
+        reason = "TRAILING_STOP" if trailing_active and stop > base_stop else "STOP_LOSS"
+        return reason, current_price if current_price < stop else stop, {"low_1m": observed_low, "high_1m": observed_high, "active_stop": stop}
+    if current_price >= target:
+        position["peak_price_usdt"] = peak
+        position["active_stop_loss_usdt"] = stop
+        position["trailing_active"] = trailing_active
+        return "TAKE_PROFIT", target, {"low_1m": observed_low, "high_1m": observed_high, "active_stop": stop}
+
+    peak = max(peak, current_price)
+    peak_return = peak / entry - 1 if entry else 0.0
     trailing_active = peak_return >= TRAIL_ACTIVATE_PCT
     if trailing_active:
-        # First protect a small net gain, then trail the highest completed/observed price.
-        locked_stop = entry * (1 + TRAIL_LOCK_PCT)
-        trailing_stop = peak * (1 - TRAIL_DISTANCE_PCT)
-        stop = max(stop, locked_stop, trailing_stop)
+        stop = max(base_stop, entry * (1 + TRAIL_LOCK_PCT), peak * (1 - TRAIL_DISTANCE_PCT))
+    position["peak_price_usdt"] = peak
     position["active_stop_loss_usdt"] = stop
     position["trailing_active"] = trailing_active
-
-    hit_sl = min_low <= stop or current_price <= stop
-    hit_tp = max_high >= target or current_price >= target
-    if hit_sl:
-        exit_price = current_price if current_price < stop else stop
-        reason = "TRAILING_STOP" if trailing_active and stop > base_stop else "STOP_LOSS"
-        return reason, exit_price, {"low_1m": min_low, "high_1m": max_high, "active_stop": stop}
-    if hit_tp:
-        return "TAKE_PROFIT", target, {"low_1m": min_low, "high_1m": max_high, "active_stop": stop}
-    return None, current_price, {"low_1m": min_low, "high_1m": max_high, "active_stop": stop}
+    return None, current_price, {"low_1m": observed_low, "high_1m": observed_high, "active_stop": stop}
 
 
 def manage_positions(wallet, rate):
