@@ -1,80 +1,40 @@
 {
-  "updated_at": "2026-12-25T10:31:23+07:00",
+  "updated_at": "2026-12-25T10:34:27+07:00",
   "agent_version": "10.0",
   "method": "adaptive_per_coin_trade_learning",
   "learning_description": "Win rate, average return and net PnL calculated from completed paper trades only.",
   "not_a_predictive_probability_model": true,
   "day_wib": "2026-12-25",
   "day_1_review": {
-    "closed_trades": 2,
+    "closed_trades": 0,
     "wins": 0,
-    "losses": 2,
-    "win_rate_pct": 0.0,
-    "realized_pnl_idr": -146181.56,
+    "losses": 0,
+    "win_rate_pct": 0,
+    "realized_pnl_idr": 0,
     "assessment": "SAMPLE_TOO_SMALL",
     "notes": [
       "Belum cukup transaksi selesai untuk mengubah parameter secara bertanggung jawab."
     ]
   },
-  "strategy_performance_last_100": {
-    "EARLY_REBOUND": {
-      "closed_trades": 1,
-      "wins": 0,
-      "losses": 1,
-      "win_rate_pct": 0.0,
-      "net_pnl_idr": -84607.71,
-      "profit_factor": 0.0,
-      "avg_pnl_pct": -0.918
-    },
-    "MOMENTUM": {
-      "closed_trades": 1,
-      "wins": 0,
-      "losses": 1,
-      "win_rate_pct": 0.0,
-      "net_pnl_idr": -61573.85,
-      "profit_factor": 0.0,
-      "avg_pnl_pct": -1.345
-    }
-  },
-  "symbol_performance": {
-    "HYPEUSDT": {
-      "closed_trades": 1,
-      "wins": 0,
-      "losses": 1,
-      "win_rate_pct": 0.0,
-      "net_pnl_idr": -61573.85,
-      "avg_pnl_pct": -1.345,
-      "profit_factor": 0.0,
-      "last_closed_at": "2026-12-25T10:31:22+07:00"
-    },
-    "CKBUSDT": {
-      "closed_trades": 1,
-      "wins": 0,
-      "losses": 1,
-      "win_rate_pct": 0.0,
-      "net_pnl_idr": -84607.71,
-      "avg_pnl_pct": -0.918,
-      "profit_factor": 0.0,
-      "last_closed_at": "2026-12-25T10:26:15+07:00"
-    }
-  },
+  "strategy_performance_last_100": {},
+  "symbol_performance": {},
   "minimum_closed_trades_for_symbol_filter": 10,
-  "total_closed_trades_available": 2,
-  "open_positions": 1,
+  "total_closed_trades_available": 0,
+  "open_positions": 0,
   "learning_policy": "Per-coin entry filter activates only after 10 completed trades: block a coin only when win rate is below 40% AND average PnL is negative. No predictive probability is claimed.",
   "daily_history": [
     {
-      "closed_trades": 2,
+      "closed_trades": 0,
       "wins": 0,
-      "losses": 2,
-      "win_rate_pct": 0.0,
-      "realized_pnl_idr": -146181.56,
+      "losses": 0,
+      "win_rate_pct": 0,
+      "realized_pnl_idr": 0,
       "assessment": "SAMPLE_TOO_SMALL",
       "notes": [
         "Belum cukup transaksi selesai untuk mengubah parameter secara bertanggung jawab."
       ],
       "day_wib": "2026-12-25",
-      "updated_at": "2026-12-25T10:31:23+07:00"
+      "updated_at": "2026-12-25T10:34:27+07:00"
     }
   ]
 }
