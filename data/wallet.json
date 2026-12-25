@@ -5,8 +5,32 @@
   "initial_cash_usd": 1000.0,
   "initial_usd_idr": 18428.69,
   "initial_cash_idr": 18428689.48,
-  "cash_idr": 18428689.48,
-  "positions": [],
+  "cash_idr": 9214344.739999998,
+  "positions": [
+    {
+      "symbol": "CKBUSDT",
+      "quantity": 385967.75621175487,
+      "entry_price_usdt": 0.0012954449999999999,
+      "market_entry_price_usdt": 0.001289,
+      "entry_price_idr": 23.87335364600949,
+      "entry_total_idr": 9214344.74,
+      "allocation_idr": 9214344.74,
+      "stop_loss_usdt": 0.0012630588749999998,
+      "active_stop_loss_usdt": 0.0012630588749999998,
+      "take_profit_usdt": 0.00136021725,
+      "peak_price_usdt": 0.001289,
+      "trailing_active": false,
+      "opened_at": "2026-12-25T10:01:35+07:00",
+      "signal_score": 91,
+      "momentum_score": 26,
+      "rebound_score": 91,
+      "strategy": "EARLY_REBOUND",
+      "last_price_usdt": 0.001289,
+      "momentum_state": "STRONG",
+      "last_momentum_strong_at": "2026-12-25T10:01:35+07:00",
+      "momentum_weak_since": null
+    }
+  ],
   "trades": [],
   "equity_history": [
     {
@@ -15,21 +39,28 @@
       "cash_idr": 18428689.48,
       "total_pnl_idr": 0.0,
       "total_pnl_pct": 0.0
+    },
+    {
+      "timestamp": "2026-12-25T10:01:35+07:00",
+      "equity_idr": 18329927.14,
+      "cash_idr": 9214344.74,
+      "total_pnl_idr": -98762.34,
+      "total_pnl_pct": -0.536
     }
   ],
   "created_at": "2026-12-25T09:59:27+07:00",
-  "updated_at": "2026-12-25T10:00:24+07:00",
+  "updated_at": "2026-12-25T10:01:35+07:00",
   "last_run": {
-    "equity_idr": 18428689.48,
-    "cash_idr": 18428689.48,
-    "total_pnl_idr": 0.0,
-    "total_pnl_pct": 0.0,
+    "equity_idr": 18329927.14,
+    "cash_idr": 9214344.74,
+    "total_pnl_idr": -98762.34,
+    "total_pnl_pct": -0.536,
     "closed_pnl_idr": 0,
     "closed_trades": 0,
     "win_rate_pct": 0,
-    "open_positions": 0,
+    "open_positions": 1,
     "max_open_positions": 0,
-    "updated_at": "2026-12-25T10:00:24+07:00",
+    "updated_at": "2026-12-25T10:01:35+07:00",
     "usd_idr": 18428.69,
     "initial_cash_usd": 1000.0
   }

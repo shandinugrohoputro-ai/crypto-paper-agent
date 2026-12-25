@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-25T10:00:24+07:00",
+  "updated_at": "2026-12-25T10:01:35+07:00",
   "agent_version": "10.0",
   "method": "adaptive_per_coin_trade_learning",
   "learning_description": "Win rate, average return and net PnL calculated from completed paper trades only.",
@@ -20,7 +20,7 @@
   "symbol_performance": {},
   "minimum_closed_trades_for_symbol_filter": 10,
   "total_closed_trades_available": 0,
-  "open_positions": 0,
+  "open_positions": 1,
   "learning_policy": "Per-coin entry filter activates only after 10 completed trades: block a coin only when win rate is below 40% AND average PnL is negative. No predictive probability is claimed.",
   "daily_history": [
     {
@@ -34,7 +34,7 @@
         "Belum cukup transaksi selesai untuk mengubah parameter secara bertanggung jawab."
       ],
       "day_wib": "2026-12-25",
-      "updated_at": "2026-12-25T10:00:24+07:00"
+      "updated_at": "2026-12-25T10:01:35+07:00"
     }
   ]
 }
