@@ -8,6 +8,7 @@ import time
 import json
 from pathlib import Path
 from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 
 import requests
 
@@ -18,7 +19,7 @@ SIGNALS = DATA / "signals.json"
 LEARNING = DATA / "learning.json"
 
 INITIAL_CASH_USD = float(os.getenv("INITIAL_CASH_USD", "1000"))
-MAX_POS = int(os.getenv("MAX_OPEN_POSITIONS", "5"))
+MAX_POS = int(os.getenv("MAX_OPEN_POSITIONS", "10"))
 SL = float(os.getenv("STOP_LOSS_PCT", "4")) / 100
 TP = float(os.getenv("TAKE_PROFIT_PCT", "8")) / 100
 COST = float(os.getenv("COST_PER_SIDE", "0.005"))
@@ -32,12 +33,13 @@ MAX_ENTRY_RET30_PCT = float(os.getenv("MAX_ENTRY_RET30_PCT", "6.0"))
 MAX_ENTRY_CHANGE24_PCT = float(os.getenv("MAX_ENTRY_CHANGE24_PCT", "35.0"))
 MAX_POSITION_EQUITY_PCT = float(os.getenv("MAX_POSITION_EQUITY_PCT", "16")) / 100
 RESERVE_CASH_PCT = float(os.getenv("RESERVE_CASH_PCT", "20")) / 100
-MIN_MOMENTUM_ENTRY_RVOL = float(os.getenv("MIN_MOMENTUM_ENTRY_RVOL", "1.25"))
+MIN_MOMENTUM_ENTRY_RVOL = float(os.getenv("MIN_MOMENTUM_ENTRY_RVOL", "1.5"))
 MIN_REBOUND_ENTRY_RVOL = float(os.getenv("MIN_REBOUND_ENTRY_RVOL", "1.0"))
 REENTRY_COOLDOWN_MINUTES = int(os.getenv("REENTRY_COOLDOWN_MINUTES", "60"))
 TRAIL_ACTIVATE_PCT = float(os.getenv("TRAIL_ACTIVATE_PCT", "3.0")) / 100
 TRAIL_LOCK_PCT = float(os.getenv("TRAIL_LOCK_PCT", "0.5")) / 100
 TRAIL_DISTANCE_PCT = float(os.getenv("TRAIL_DISTANCE_PCT", "3.0")) / 100
+MOMENTUM_WEAK_TIMEOUT_HOURS = float(os.getenv("MOMENTUM_WEAK_TIMEOUT_HOURS", "12"))
 
 # Rebound-specific thresholds. These can be changed in GitHub Actions env.
 MIN_REBOUND_SCORE = int(os.getenv("MIN_REBOUND_SCORE", "70"))
@@ -58,7 +60,7 @@ BASES = [
     "https://api.binance.com",
 ]
 S = requests.Session()
-S.headers["User-Agent"] = "CryptoPaperAgent/7.0"
+S.headers["User-Agent"] = "CryptoPaperAgent/8.0"
 
 EXCLUDED_BASES = {
     # Stablecoins / fiat-linked assets
@@ -81,7 +83,7 @@ EXCLUDED_SYMBOLS = {
 
 
 def now():
-    return datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds")
+    return datetime.now(ZoneInfo("Asia/Jakarta")).isoformat(timespec="seconds")
 
 
 def api(path, params=None):
@@ -139,6 +141,7 @@ def default_wallet(rate):
     stamp = now()
     return {
         "schema_version": 2,
+        "agent_version": "8.0",
         "currency": "IDR",
         "initial_cash_usd": INITIAL_CASH_USD,
         "initial_usd_idr": round(rate, 2),
@@ -629,7 +632,7 @@ def manage_positions(wallet, rate):
 def learning_report(wallet):
     """Evidence-based trade review; does not silently change live strategy parameters."""
     trades = wallet.get("trades", [])
-    today = datetime.now(timezone.utc).date().isoformat()
+    today = datetime.now(ZoneInfo("Asia/Jakarta")).date().isoformat()
     by_strategy = {}
     for trade in trades[-100:]:
         strategy = trade.get("strategy", "UNKNOWN")
@@ -667,10 +670,10 @@ def learning_report(wallet):
 
     return {
         "updated_at": now(),
-        "agent_version": "7.0",
+        "agent_version": "8.0",
         "method": "rule_based_trade_review",
         "not_a_predictive_probability_model": True,
-        "day_utc": today,
+        "day_wib": today,
         "day_1_review": {
             "closed_trades": sample,
             "wins": day_wins,
@@ -691,9 +694,9 @@ def save_learning(wallet):
     previous = load(LEARNING, {})
     report = learning_report(wallet)
     history = previous.get("daily_history", []) if isinstance(previous, dict) else []
-    day = report["day_utc"]
-    history = [item for item in history if item.get("day_utc") != day]
-    history.append(report["day_1_review"] | {"day_utc": day, "updated_at": report["updated_at"]})
+    day = report["day_wib"]
+    history = [item for item in history if item.get("day_wib") != day]
+    history.append(report["day_1_review"] | {"day_wib": day, "updated_at": report["updated_at"]})
     report["daily_history"] = history[-90:]
     save(LEARNING, report)
     return report
@@ -735,9 +738,22 @@ def update_wallet_summary(wallet, rate, price_map):
     print("[DONE]", json.dumps(summary, ensure_ascii=False))
     return summary
 
-def scan(rate):
+def scan(rate, extra_symbols=None):
     tickers = universe()
-    print(f"[INFO] Scan {len(tickers)} eligible crypto spot pairs")
+    present = {row["symbol"] for row in tickers}
+    # Always re-analyze held symbols, even if they fall outside the top-volume universe.
+    for symbol in sorted(set(extra_symbols or []) - present):
+        try:
+            row = api("/api/v3/ticker/24hr", {"symbol": symbol})
+            tickers.append({
+                "symbol": symbol,
+                "quote_volume": float(row.get("quoteVolume", 0)),
+                "change24": float(row.get("priceChangePercent", 0)),
+                "last": float(row.get("lastPrice", 0)),
+            })
+        except Exception as error:
+            print(f"[WARN] Held pair analysis {symbol}: {error}", file=sys.stderr)
+    print(f"[INFO] Scan {len(tickers)} eligible pairs including held positions")
     print(
         f"[INFO] History: {KLINES_5M_LIMIT} x 5m candles + "
         f"{KLINES_1H_LIMIT} x 1h candles (completed candles only)"
@@ -766,7 +782,7 @@ def scan(rate):
         ),
         reverse=True,
     )
-    return results[:MAX_SIGNALS], len(tickers)
+    return results, len(tickers)
 
 
 def recent_stop_cooldown(wallet, symbol):
@@ -785,24 +801,75 @@ def recent_stop_cooldown(wallet, symbol):
     return False
 
 
+def momentum_is_strong(signal):
+    """Continuation strength; deliberately independent of the no-chase entry label."""
+    return (
+        float(signal.get("momentum_score", 0)) >= MIN_SCORE
+        and float(signal.get("rvol", 0)) >= MIN_MOMENTUM_ENTRY_RVOL
+        and signal.get("trend_1h") == "BULLISH"
+        and float(signal.get("buy_pressure_pct", 0)) >= 55.0
+        and float(signal.get("return_15m_pct", 0)) >= 0.3
+        and float(signal.get("return_30m_pct", 0)) >= 0.6
+    )
+
+
 def entry_quality_ok(signal):
-    """Separate a high displayed score from an executable, volume-confirmed entry."""
-    status = signal.get("status")
-    rvol = float(signal.get("rvol", 0))
-    if status == "SETUP KUAT":
-        return (
-            float(signal.get("momentum_score", 0)) >= MIN_SCORE
-            and rvol >= MIN_MOMENTUM_ENTRY_RVOL
-            and signal.get("trend_1h") != "BEARISH"
-        )
-    if status == "SETUP REBOUND":
-        return (
-            float(signal.get("rebound_score", 0)) >= MIN_STRONG_REBOUND_SCORE
-            and bool(signal.get("rebound_confirmed"))
-            and bool(signal.get("rsi_rising"))
-            and rvol >= MIN_REBOUND_ENTRY_RVOL
-        )
-    return False
+    """Only buy a confirmed, already-active pump; rebound/accumulation is watch-only."""
+    return signal.get("status") == "SETUP KUAT" and momentum_is_strong(signal)
+
+
+def apply_momentum_timeout(wallet, signals, rate, price_map):
+    """Close a position only after its strong-momentum signal has stayed absent for 12h."""
+    by_symbol = {item.get("symbol"): item for item in signals}
+    keep = []
+    closed_symbols = set()
+    now_utc = datetime.now(timezone.utc)
+
+    for position in wallet.get("positions", []):
+        signal = by_symbol.get(position.get("symbol"))
+        if signal is None:
+            # Missing/failed analysis is not evidence that momentum has weakened.
+            keep.append(position)
+            continue
+
+        if momentum_is_strong(signal):
+            position["last_momentum_strong_at"] = now()
+            position["momentum_weak_since"] = None
+            position["momentum_state"] = "STRONG"
+            keep.append(position)
+            continue
+
+        weak_since = position.get("momentum_weak_since")
+        if not weak_since:
+            position["momentum_weak_since"] = now()
+            position["momentum_state"] = "WEAK - TIMER 12 JAM"
+            keep.append(position)
+            continue
+
+        try:
+            weak_at = datetime.fromisoformat(weak_since.replace("Z", "+00:00"))
+            if weak_at.tzinfo is None:
+                weak_at = weak_at.replace(tzinfo=timezone.utc)
+            weak_hours = (now_utc - weak_at.astimezone(timezone.utc)).total_seconds() / 3600
+        except (TypeError, ValueError):
+            position["momentum_weak_since"] = now()
+            keep.append(position)
+            continue
+
+        if weak_hours >= MOMENTUM_WEAK_TIMEOUT_HOURS:
+            price = price_map.get(
+                position["symbol"],
+                position.get("last_price_usdt", position["entry_price_usdt"]),
+            )
+            close_position(wallet, position, float(price), rate, "MOMENTUM_WEAK_12H")
+            closed_symbols.add(position["symbol"])
+            print(f"[AUTO SELL PAPER] {position['symbol']}: momentum weak for {weak_hours:.1f}h")
+        else:
+            position["momentum_state"] = f"WEAK {weak_hours:.1f}/{MOMENTUM_WEAK_TIMEOUT_HOURS:g} JAM"
+            keep.append(position)
+
+    wallet["positions"] = keep
+    return closed_symbols
 
 
 def open_positions(wallet, signals, rate, price_map, closed_symbols):
@@ -857,6 +924,9 @@ def open_positions(wallet, signals, rate, price_map, closed_symbols):
             "rebound_score": signal["rebound_score"],
             "strategy": signal["strategy"],
             "last_price_usdt": market_price,
+            "momentum_state": "STRONG",
+            "last_momentum_strong_at": now(),
+            "momentum_weak_since": None,
         })
         opened.add(symbol)
         price_map[symbol] = market_price
@@ -874,12 +944,14 @@ def main():
     print(f"[INFO] USD/IDR {rate:.2f}")
 
     existing = load(WALLET, None)
-    # Preserve schema v2 wallet and all existing paper positions.
-    if not isinstance(existing, dict) or existing.get("schema_version", 0) < 2:
+    # One-time V8 reset: discard all V7 paper positions, trades and equity history.
+    if not isinstance(existing, dict) or existing.get("agent_version") != "8.0":
         wallet = default_wallet(rate)
+        save(LEARNING, {})
         print(
-            f"[RESET] Initialized new paper wallet: "
-            f"${INITIAL_CASH_USD:.2f} = Rp{wallet['initial_cash_idr']:,.0f}"
+            f"[RESET V8] Fresh paper wallet: "
+            f"${INITIAL_CASH_USD:.2f} = Rp{wallet['initial_cash_idr']:,.0f}; "
+            "all previous positions/trades/history discarded."
         )
     else:
         wallet = existing
@@ -887,16 +959,12 @@ def main():
         wallet.setdefault("trades", [])
         wallet.setdefault("equity_history", [])
         wallet.setdefault("cash_idr", wallet.get("initial_cash_idr", 0))
-        print("[INFO] Existing schema v2 wallet retained; no reset.")
+        print("[INFO] V8 paper wallet retained.")
 
     price_map, closed_symbols = manage_positions(wallet, rate)
-    if "--risk-only" in sys.argv:
-        price_map.update(prices([p["symbol"] for p in wallet["positions"]]))
-        update_wallet_summary(wallet, rate, price_map)
-        print("[INFO] Risk-only cycle complete; full scanner skipped.")
-        return
-
-    signals, universe_count = scan(rate)
+    signals, universe_count = scan(rate, [p["symbol"] for p in wallet["positions"]])
+    timed_out = apply_momentum_timeout(wallet, signals, rate, price_map)
+    closed_symbols.update(timed_out)
     open_positions(wallet, signals, rate, price_map, closed_symbols)
 
     price_map.update(prices([position["symbol"] for position in wallet["positions"]]))
@@ -905,7 +973,7 @@ def main():
 
     save(SIGNALS, {
         "generated_at": now(),
-        "agent_version": "7.0",
+        "agent_version": "8.0",
         "currency": "IDR",
         "usd_idr": round(rate, 2),
         "universe_pairs_considered": universe_count,
@@ -933,10 +1001,14 @@ def main():
             "history_5m_candles": KLINES_5M_LIMIT,
             "history_1h_candles": KLINES_1H_LIMIT,
             "closed_candles_only": True,
-            "risk_check_interval_minutes": 15,
+            "scan_interval_minutes": 30,
+            "risk_check_interval_minutes": 30,
+            "max_momentum_weak_hours": MOMENTUM_WEAK_TIMEOUT_HOURS,
+            "strong_pump_only_entry": True,
             "risk_candle_interval": "1m",
             "stop_loss_priority_if_both_hit_same_candle": True,
             "trailing_stop_enabled": True,
+            "momentum_timeout_exit_enabled": True,
             "cash_reserve_enabled": True,
             "entry_quality_gate_enabled": True,
             "strategies": ["EARLY_REBOUND", "MOMENTUM"],

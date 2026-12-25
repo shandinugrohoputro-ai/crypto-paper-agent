@@ -27,12 +27,12 @@ h2{font-size:18px;margin:0}.pill{display:inline-block;border-radius:999px;paddin
 <article class="card"><div class="metric-label">Win Rate</div><div class="metric" id="winrate">—</div><div class="metric-label" id="tradeCount"></div></article>
 </section>
 <section class="section card"><div class="section-head"><h2>Posisi Aktif</h2><span class="pill" id="positionCount">0 posisi</span></div>
-<div class="table-wrap"><table class="table"><thead><tr><th>Pair</th><th>Entry USDT</th><th>Harga Binance Live</th><th>Qty</th><th>Unrealized PnL</th><th>SL</th><th>TP</th></tr></thead><tbody id="positions"></tbody></table></div></section>
+<div class="table-wrap"><table class="table"><thead><tr><th>Pair</th><th>Entry USDT</th><th>Harga Binance Live</th><th>Qty</th><th>Unrealized PnL</th><th>Momentum</th><th>SL</th><th>TP</th></tr></thead><tbody id="positions"></tbody></table></div></section>
 <section class="section card"><div class="section-head"><h2>Sinyal Terbaru</h2><span class="pill" id="signalTime">—</span></div>
 <div class="table-wrap"><table class="table"><thead><tr><th>Pair</th><th>Status</th><th>Score</th><th>Harga Live IDR</th><th>RSI</th><th>RVOL</th><th>24 jam Live</th></tr></thead><tbody id="signals"></tbody></table></div></section>
 <section class="section card"><div class="section-head"><h2>Riwayat Trade Terakhir</h2></div>
 <div class="table-wrap"><table class="table"><thead><tr><th>Pair</th><th>Exit</th><th>PnL IDR</th><th>PnL %</th><th>Ditutup</th></tr></thead><tbody id="trades"></tbody></table></div></section>
-<p class="foot">Scanner dan sinyal diperbarui oleh GitHub Actions sesuai jadwal. Harga posisi dan sinyal yang ditampilkan diperbarui langsung dari Binance Spot WebSocket selama halaman terbuka dan koneksi tersedia. Equity/PnL di kartu dihitung ulang dari harga live (estimasi, termasuk biaya keluar). Catatan: tampilan live ini TIDAK mengeksekusi atau menyimpan SELL ke wallet.json. SL/TP dan transaksi paper yang tercatat tetap diproses oleh Python saat workflow berjalan. Skor sinyal adalah skor heuristik, bukan probabilitas profit. Bukan saran investasi.</p>
+<p class="foot">V8 melakukan full scan pasar setiap 30 menit (jadwal GitHub Actions dapat terlambat). Auto-buy paper hanya untuk momentum pump terkonfirmasi: skor minimal 78, RVOL minimal 1,5x, tren 1h bullish, tekanan beli minimal 55%, dan kenaikan 15m/30m positif. Maksimal 10 posisi, dengan cadangan cash 10%. Jika sinyal momentum tidak kuat selama 12 jam, posisi ditutup otomatis pada siklus scan berikutnya. Harga Binance WebSocket hanya untuk tampilan live; transaksi paper dicatat oleh workflow. Skor adalah heuristik, bukan probabilitas profit. Bukan saran investasi.</p>
 <p class="error" id="error"></p></main>
 <script>
 const money=n=>new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(Number(n||0));
@@ -89,9 +89,9 @@ function renderLiveValues(){
   const pnlPct=entry?(live/entry-1)*100:0;
   const pnlIdr=qty*(live-entry)*rate;
   marketValue+=qty*live*rate*(1-cost);
-  positionHtml+=`<tr><td><b>${p.symbol}</b></td><td>${number(entry,8)}</td><td>${number(live,8)}</td><td>${number(qty,6)}</td><td class="${cls(pnlIdr)}">${money(pnlIdr)} (${pnlPct>=0?'+':''}${number(pnlPct)}%)</td><td>${number(p.active_stop_loss_usdt??p.stop_loss_usdt,8)}${p.trailing_active?' <small style="color:#0a7">TRAIL</small>':''}</td><td>${number(p.take_profit_usdt,8)}</td></tr>`;
+  positionHtml+=`<tr><td><b>${p.symbol}</b></td><td>${number(entry,8)}</td><td>${number(live,8)}</td><td>${number(qty,6)}</td><td class="${cls(pnlIdr)}">${money(pnlIdr)} (${pnlPct>=0?'+':''}${number(pnlPct)}%)</td><td>${p.momentum_state||'MENUNGGU DATA'}${p.momentum_weak_since?' <small>· '+wibDateTime(p.momentum_weak_since)+'</small>':''}</td><td>${number(p.active_stop_loss_usdt??p.stop_loss_usdt,8)}${p.trailing_active?' <small style="color:#0a7">TRAIL</small>':''}</td><td>${number(p.take_profit_usdt,8)}</td></tr>`;
  }
- document.getElementById('positions').innerHTML=positions.length?positionHtml:empty(7,'Belum ada posisi aktif.');
+ document.getElementById('positions').innerHTML=positions.length?positionHtml:empty(8,'Belum ada posisi aktif.');
  const cash=Number(w.cash_idr??x.cash_idr??0),equity=cash+marketValue;
  const initial=Number(w.initial_cash_idr||x.initial_cash_idr||x.equity_idr-(x.total_pnl_idr||0)||0);
  const pnl=equity-initial,pct=initial?100*pnl/initial:0;

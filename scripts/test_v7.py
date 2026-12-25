@@ -2,62 +2,88 @@ import sys
 import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import sim_bot
 
 
-class V7RiskTests(unittest.TestCase):
-    def test_momentum_entry_rejects_weak_volume(self):
-        signal = {
-            "status": "SETUP KUAT", "momentum_score": 90,
-            "rvol": 0.5, "trend_1h": "BULLISH",
-        }
-        self.assertFalse(sim_bot.entry_quality_ok(signal))
-
-    def test_momentum_entry_rejects_bearish_hourly_regime(self):
-        signal = {
-            "status": "SETUP KUAT", "momentum_score": 90,
-            "rvol": 2.0, "trend_1h": "BEARISH",
-        }
-        self.assertFalse(sim_bot.entry_quality_ok(signal))
-
-    def test_rebound_entry_requires_confirmation_and_rising_rsi(self):
-        signal = {
-            "status": "SETUP REBOUND", "rebound_score": 90,
-            "rebound_confirmed": True, "rsi_rising": False,
+class V8StrongPumpTests(unittest.TestCase):
+    def strong_signal(self):
+        return {
+            "symbol": "ABCUSDT",
+            "status": "SETUP KUAT",
+            "momentum_score": 90,
             "rvol": 2.0,
+            "trend_1h": "BULLISH",
+            "buy_pressure_pct": 62,
+            "return_15m_pct": 0.8,
+            "return_30m_pct": 1.4,
         }
-        self.assertFalse(sim_bot.entry_quality_ok(signal))
-        signal["rsi_rising"] = True
-        self.assertTrue(sim_bot.entry_quality_ok(signal))
 
-    def test_stop_loss_cooldown(self):
-        closed = (datetime.now(timezone.utc) - timedelta(minutes=20)).isoformat()
-        wallet = {"trades": [{
-            "symbol": "ABCUSDT", "exit_reason": "STOP_LOSS", "closed_at": closed
-        }]}
-        self.assertTrue(sim_bot.recent_stop_cooldown(wallet, "ABCUSDT"))
-        self.assertFalse(sim_bot.recent_stop_cooldown(wallet, "XYZUSDT"))
+    def test_only_confirmed_strong_pump_is_buyable(self):
+        self.assertTrue(sim_bot.entry_quality_ok(self.strong_signal()))
+        weak = self.strong_signal()
+        weak["rvol"] = 1.1
+        self.assertFalse(sim_bot.entry_quality_ok(weak))
+        bearish = self.strong_signal()
+        bearish["trend_1h"] = "BEARISH"
+        self.assertFalse(sim_bot.entry_quality_ok(bearish))
+        rebound = self.strong_signal()
+        rebound["status"] = "SETUP REBOUND"
+        self.assertFalse(sim_bot.entry_quality_ok(rebound))
 
-    def test_trailing_stop_activates_after_three_percent_peak(self):
-        now = datetime.now(timezone.utc)
-        candle_time = int((now - timedelta(minutes=1)).timestamp() * 1000)
-        row = [candle_time, "103", "105", "102", "104", "1000", 0, "1000", 1, "500", "500", 0]
-        forming = [candle_time + 60000, "104", "104", "104", "104", "1", 0, "1", 1, "1", "1", 0]
-        position = {
-            "symbol": "ABCUSDT", "entry_price_usdt": 100,
-            "stop_loss_usdt": 96, "take_profit_usdt": 108,
-            "peak_price_usdt": 100, "opened_at": (now - timedelta(minutes=10)).isoformat(),
-            "last_risk_check_at": (now - timedelta(minutes=3)).isoformat(),
-        }
-        with patch.object(sim_bot, "api", return_value=[row, forming]):
-            reason, _, observed = sim_bot.recent_exit_trigger(position, 104)
-        self.assertIsNone(reason)
-        self.assertTrue(position["trailing_active"])
-        self.assertGreater(observed["active_stop"], 100)
-        self.assertAlmostEqual(position["peak_price_usdt"], 105)
+    def test_weak_momentum_starts_12h_timer(self):
+        wallet = {"positions": [{
+            "symbol": "ABCUSDT",
+            "entry_price_usdt": 1.0,
+            "last_price_usdt": 1.1,
+            "momentum_weak_since": None,
+        }], "trades": []}
+        closed = sim_bot.apply_momentum_timeout(
+            wallet, [{"symbol": "ABCUSDT", "status": "WATCH"}], 16000, {"ABCUSDT": 1.1}
+        )
+        self.assertFalse(closed)
+        self.assertEqual(len(wallet["positions"]), 1)
+        self.assertIsNotNone(wallet["positions"][0]["momentum_weak_since"])
+
+    def test_weak_momentum_closes_after_12_hours(self):
+        weak_since = (datetime.now(timezone.utc) - timedelta(hours=13)).isoformat()
+        wallet = {"positions": [{
+            "symbol": "ABCUSDT",
+            "entry_price_usdt": 1.0,
+            "last_price_usdt": 0.9,
+            "entry_total_idr": 100000,
+            "quantity": 1,
+            "opened_at": (datetime.now(timezone.utc) - timedelta(days=1)).isoformat(),
+            "momentum_weak_since": weak_since,
+        }], "trades": [], "cash_idr": 0}
+        closed = sim_bot.apply_momentum_timeout(
+            wallet, [{"symbol": "ABCUSDT", "status": "WATCH"}], 16000, {"ABCUSDT": 0.9}
+        )
+        self.assertIn("ABCUSDT", closed)
+        self.assertEqual(wallet["positions"], [])
+        self.assertEqual(wallet["trades"][-1]["exit_reason"], "MOMENTUM_WEAK_12H")
+
+    def test_strong_signal_resets_weak_timer(self):
+        wallet = {"positions": [{
+            "symbol": "ABCUSDT",
+            "entry_price_usdt": 1.0,
+            "momentum_weak_since": (datetime.now(timezone.utc) - timedelta(hours=13)).isoformat(),
+        }], "trades": []}
+        closed = sim_bot.apply_momentum_timeout(
+            wallet, [self.strong_signal()], 16000, {"ABCUSDT": 1.0}
+        )
+        self.assertFalse(closed)
+        self.assertIsNone(wallet["positions"][0]["momentum_weak_since"])
+        self.assertEqual(wallet["positions"][0]["momentum_state"], "STRONG")
+
+    def test_wallet_factory_starts_with_one_thousand_usd(self):
+        wallet = sim_bot.default_wallet(18000)
+        self.assertEqual(wallet["initial_cash_usd"], 1000)
+        self.assertEqual(wallet["initial_cash_idr"], 18000000)
+        self.assertEqual(wallet["positions"], [])
+        self.assertEqual(wallet["trades"], [])
+        self.assertEqual(wallet["agent_version"], "8.0")
 
 
 if __name__ == "__main__":

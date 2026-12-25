@@ -1,4 +1,4 @@
-name: V7 Validation
+name: V8 Validation
 
 on:
   push:
@@ -32,5 +32,5 @@ jobs:
         run: python -m pip install requests
       - name: Compile bot and tests
         run: python -m py_compile scripts/sim_bot.py scripts/test_v7.py
-      - name: Run V7 unit tests
+      - name: Run V8 unit tests
         run: python -m unittest discover -s scripts -p "test_*.py" -v
