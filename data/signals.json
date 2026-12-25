@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-25T09:31:25+07:00",
+  "generated_at": "2026-12-25T09:34:19+07:00",
   "agent_version": "8.0",
   "currency": "IDR",
   "usd_idr": 18428.69,
@@ -53,7 +53,7 @@
       "status": "SETUP REBOUND",
       "price_usdt": 0.03643,
       "price_idr": 671.35715782926,
-      "change_24h_pct": -4.559,
+      "change_24h_pct": -5.039,
       "change_7d_pct": -4.207,
       "change_30d_pct": -12.365,
       "trend_1h": "BEARISH",
@@ -85,7 +85,7 @@
         "Harga mulai pulih terhadap EMA9",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:31:19+07:00"
+      "analyzed_at": "2026-12-25T09:34:12+07:00"
     },
     {
       "symbol": "SNXXBUSDT",
@@ -96,7 +96,7 @@
       "status": "KANDIDAT REBOUND",
       "price_usdt": 15.01,
       "price_idr": 276614.62912482,
-      "change_24h_pct": 3.594,
+      "change_24h_pct": 3.665,
       "change_7d_pct": -6.468,
       "change_30d_pct": 717.391,
       "trend_1h": "BULLISH",
@@ -128,7 +128,7 @@
         "Struktur higher low mulai terbentuk",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:31:06+07:00"
+      "analyzed_at": "2026-12-25T09:33:57+07:00"
     },
     {
       "symbol": "GRAMUSDT",
@@ -139,7 +139,7 @@
       "status": "KANDIDAT REBOUND",
       "price_usdt": 0.735,
       "price_idr": 13545.086769270001,
-      "change_24h_pct": 2.364,
+      "change_24h_pct": 2.222,
       "change_7d_pct": -2.891,
       "change_30d_pct": -20.623,
       "trend_1h": "BULLISH",
@@ -167,7 +167,7 @@
         "Potensi bullish divergence RSI",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:31:03+07:00"
+      "analyzed_at": "2026-12-25T09:33:53+07:00"
     },
     {
       "symbol": "USUALUSDT",
@@ -178,7 +178,7 @@
       "status": "KANDIDAT REBOUND",
       "price_usdt": 0.01041,
       "price_idr": 191.84265750762003,
-      "change_24h_pct": -7.48,
+      "change_24h_pct": -7.219,
       "change_7d_pct": -3.828,
       "change_30d_pct": -13.808,
       "trend_1h": "BEARISH",
@@ -211,7 +211,7 @@
         "Struktur higher low mulai terbentuk",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:31:17+07:00"
+      "analyzed_at": "2026-12-25T09:34:10+07:00"
     },
     {
       "symbol": "AVAXUSDT",
@@ -222,7 +222,7 @@
       "status": "KANDIDAT REBOUND",
       "price_usdt": 5.947,
       "price_idr": 109595.41634945401,
-      "change_24h_pct": 1.398,
+      "change_24h_pct": 1.361,
       "change_7d_pct": -0.335,
       "change_30d_pct": -8.775,
       "trend_1h": "BULLISH",
@@ -252,7 +252,7 @@
         "Potensi bullish divergence RSI",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:30:57+07:00"
+      "analyzed_at": "2026-12-25T09:33:46+07:00"
     },
     {
       "symbol": "WLFIUSDT",
@@ -263,7 +263,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 0.007,
       "price_idr": 129.000826374,
-      "change_24h_pct": 7.692,
+      "change_24h_pct": 9.231,
       "change_7d_pct": 7.812,
       "change_30d_pct": -82.793,
       "trend_1h": "BULLISH",
@@ -296,7 +296,7 @@
         "Struktur higher low mulai terbentuk",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:31:11+07:00"
+      "analyzed_at": "2026-12-25T09:34:03+07:00"
     },
     {
       "symbol": "CRCLBUSDT",
@@ -307,7 +307,7 @@
       "status": "KANDIDAT REBOUND",
       "price_usdt": 48.07,
       "price_idr": 885867.1033997401,
-      "change_24h_pct": 2.473,
+      "change_24h_pct": 2.426,
       "change_7d_pct": 10.372,
       "change_30d_pct": 1.455,
       "trend_1h": "BULLISH",
@@ -340,7 +340,7 @@
         "Harga mulai pulih terhadap EMA9",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:30:59+07:00"
+      "analyzed_at": "2026-12-25T09:33:48+07:00"
     },
     {
       "symbol": "SNDKBUSDT",
@@ -351,7 +351,7 @@
       "status": "KANDIDAT REBOUND",
       "price_usdt": 87.89,
       "price_idr": 1619697.51857298,
-      "change_24h_pct": 1.831,
+      "change_24h_pct": 1.843,
       "change_7d_pct": -3.105,
       "change_30d_pct": 16.451,
       "trend_1h": "BULLISH",
@@ -382,7 +382,7 @@
         "Harga konsolidasi dalam range sempit",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:30:55+07:00"
+      "analyzed_at": "2026-12-25T09:33:44+07:00"
     },
     {
       "symbol": "牛来USDT",
@@ -393,7 +393,7 @@
       "status": "KANDIDAT REBOUND",
       "price_usdt": 0.03589,
       "price_idr": 661.4056655089801,
-      "change_24h_pct": 0.867,
+      "change_24h_pct": 0.67,
       "change_7d_pct": 9.013,
       "change_30d_pct": -6.649,
       "trend_1h": "BEARISH",
@@ -421,7 +421,7 @@
         "Harga mulai pulih terhadap EMA9",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:31:06+07:00"
+      "analyzed_at": "2026-12-25T09:33:57+07:00"
     },
     {
       "symbol": "HBARUSDT",
@@ -432,7 +432,7 @@
       "status": "KANDIDAT REBOUND",
       "price_usdt": 0.04808,
       "price_idr": 886.0513902945601,
-      "change_24h_pct": 5.304,
+      "change_24h_pct": 5.365,
       "change_7d_pct": 1.456,
       "change_30d_pct": -4.128,
       "trend_1h": "BULLISH",
@@ -462,7 +462,7 @@
         "Harga mulai pulih terhadap EMA9",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:30:59+07:00"
+      "analyzed_at": "2026-12-25T09:33:49+07:00"
     },
     {
       "symbol": "FRAXUSDT",
@@ -473,7 +473,7 @@
       "status": "KANDIDAT REBOUND",
       "price_usdt": 0.3615,
       "price_idr": 6661.971247743,
-      "change_24h_pct": 17.388,
+      "change_24h_pct": 17.236,
       "change_7d_pct": 6.061,
       "change_30d_pct": 89.544,
       "trend_1h": "BULLISH",
@@ -506,7 +506,7 @@
         "Harga mulai pulih terhadap EMA9",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:31:07+07:00"
+      "analyzed_at": "2026-12-25T09:33:58+07:00"
     },
     {
       "symbol": "BTCUSDT",
@@ -517,7 +517,7 @@
       "status": "KANDIDAT REBOUND",
       "price_usdt": 49497.69,
       "price_idr": 912177559.0862967,
-      "change_24h_pct": 4.957,
+      "change_24h_pct": 4.889,
       "change_7d_pct": 9.522,
       "change_30d_pct": -16.605,
       "trend_1h": "BULLISH",
@@ -548,7 +548,7 @@
         "Harga mulai pulih terhadap EMA9",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:30:47+07:00"
+      "analyzed_at": "2026-12-25T09:33:35+07:00"
     },
     {
       "symbol": "TRUMPUSDT",
@@ -559,7 +559,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 0.768,
       "price_idr": 14153.233522176002,
-      "change_24h_pct": 1.453,
+      "change_24h_pct": 1.717,
       "change_7d_pct": -1.548,
       "change_30d_pct": -9.058,
       "trend_1h": "BULLISH",
@@ -592,7 +592,7 @@
         "Harga mulai pulih terhadap EMA9",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:31:03+07:00"
+      "analyzed_at": "2026-12-25T09:33:53+07:00"
     },
     {
       "symbol": "DOTUSDT",
@@ -603,7 +603,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 0.56,
       "price_idr": 10320.066109920002,
-      "change_24h_pct": 0.54,
+      "change_24h_pct": 0.359,
       "change_7d_pct": -4.11,
       "change_30d_pct": -14.11,
       "trend_1h": "BULLISH",
@@ -635,7 +635,7 @@
         "Harga mulai pulih terhadap EMA9",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:31:10+07:00"
+      "analyzed_at": "2026-12-25T09:34:01+07:00"
     },
     {
       "symbol": "ENAUSDT",
@@ -646,7 +646,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 0.1325,
       "price_idr": 2441.801356365,
-      "change_24h_pct": 5.751,
+      "change_24h_pct": 5.737,
       "change_7d_pct": 10.756,
       "change_30d_pct": 35.597,
       "trend_1h": "BULLISH",
@@ -678,7 +678,7 @@
         "Harga mulai pulih terhadap EMA9",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:30:50+07:00"
+      "analyzed_at": "2026-12-25T09:33:38+07:00"
     },
     {
       "symbol": "STXUSDT",
@@ -689,7 +689,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 0.187,
       "price_idr": 3446.1649331340004,
-      "change_24h_pct": 4.236,
+      "change_24h_pct": 4.566,
       "change_7d_pct": 1.63,
       "change_30d_pct": -27.983,
       "trend_1h": "BULLISH",
@@ -720,7 +720,7 @@
         "Struktur higher low mulai terbentuk",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:31:22+07:00"
+      "analyzed_at": "2026-12-25T09:34:15+07:00"
     },
     {
       "symbol": "ARPAUSDT",
@@ -731,7 +731,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 0.00712,
       "price_idr": 131.21226911184002,
-      "change_24h_pct": 3.639,
+      "change_24h_pct": 3.348,
       "change_7d_pct": 4.579,
       "change_30d_pct": -5.976,
       "trend_1h": "BEARISH",
@@ -763,7 +763,7 @@
         "Struktur higher low mulai terbentuk",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:31:01+07:00"
+      "analyzed_at": "2026-12-25T09:33:50+07:00"
     },
     {
       "symbol": "BNCBUSDT",
@@ -805,7 +805,7 @@
         "Ada rejection dari harga bawah",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:31:16+07:00"
+      "analyzed_at": "2026-12-25T09:34:09+07:00"
     },
     {
       "symbol": "RAYUSDT",
@@ -816,7 +816,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 1.3247,
       "price_idr": 24412.4849568054,
-      "change_24h_pct": 7.298,
+      "change_24h_pct": 7.306,
       "change_7d_pct": 7.801,
       "change_30d_pct": 6.636,
       "trend_1h": "BULLISH",
@@ -849,7 +849,7 @@
         "Struktur higher low mulai terbentuk",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:31:23+07:00"
+      "analyzed_at": "2026-12-25T09:34:16+07:00"
     },
     {
       "symbol": "ZILUSDT",
@@ -860,7 +860,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 0.001073,
       "price_idr": 19.773983814186,
-      "change_24h_pct": -0.466,
+      "change_24h_pct": 0.744,
       "change_7d_pct": 27.869,
       "change_30d_pct": 35.316,
       "trend_1h": "BEARISH",
@@ -889,7 +889,7 @@
         "Harga konsolidasi dalam range sempit",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:30:55+07:00"
+      "analyzed_at": "2026-12-25T09:33:44+07:00"
     },
     {
       "symbol": "PUMPUSDT",
@@ -900,7 +900,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 0.003208,
       "price_idr": 59.119235858256005,
-      "change_24h_pct": 16.407,
+      "change_24h_pct": 16.353,
       "change_7d_pct": 24.737,
       "change_30d_pct": 31.596,
       "trend_1h": "BULLISH",
@@ -930,7 +930,7 @@
         "Harga mulai pulih terhadap EMA9",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:30:51+07:00"
+      "analyzed_at": "2026-12-25T09:33:39+07:00"
     },
     {
       "symbol": "BEAMXUSDT",
@@ -941,7 +941,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 0.003396,
       "price_idr": 62.583829480872005,
-      "change_24h_pct": 0.921,
+      "change_24h_pct": 0.951,
       "change_7d_pct": -2.548,
       "change_30d_pct": 3.875,
       "trend_1h": "BEARISH",
@@ -967,7 +967,7 @@
         "Ada rejection dari harga bawah",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:31:17+07:00"
+      "analyzed_at": "2026-12-25T09:34:09+07:00"
     },
     {
       "symbol": "BMTUSDT",
@@ -978,7 +978,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 0.01713,
       "price_idr": 315.68345082666,
-      "change_24h_pct": 13.449,
+      "change_24h_pct": 12.908,
       "change_7d_pct": 22.969,
       "change_30d_pct": -7.139,
       "trend_1h": "BULLISH",
@@ -1009,7 +1009,7 @@
         "Struktur higher low mulai terbentuk",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:30:55+07:00"
+      "analyzed_at": "2026-12-25T09:33:44+07:00"
     },
     {
       "symbol": "PLUMEUSDT",
@@ -1020,7 +1020,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 0.0089,
       "price_idr": 164.0153363898,
-      "change_24h_pct": 7.358,
+      "change_24h_pct": 7.1,
       "change_7d_pct": 10.26,
       "change_30d_pct": -13.65,
       "trend_1h": "BULLISH",
@@ -1050,7 +1050,7 @@
         "Harga konsolidasi dalam range sempit",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:31:05+07:00"
+      "analyzed_at": "2026-12-25T09:33:55+07:00"
     },
     {
       "symbol": "LISTAUSDT",
@@ -1061,7 +1061,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 0.0869,
       "price_idr": 1601.4531159858002,
-      "change_24h_pct": -13.875,
+      "change_24h_pct": -14.172,
       "change_7d_pct": -7.234,
       "change_30d_pct": -13.406,
       "trend_1h": "BEARISH",
@@ -1085,7 +1085,7 @@
         "Ada rejection dari harga bawah",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:31:11+07:00"
+      "analyzed_at": "2026-12-25T09:34:03+07:00"
     },
     {
       "symbol": "XPLUSDT",
@@ -1096,7 +1096,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 0.02602,
       "price_idr": 479.51450032164007,
-      "change_24h_pct": 3.744,
+      "change_24h_pct": 3.698,
       "change_7d_pct": 5.84,
       "change_30d_pct": -40.819,
       "trend_1h": "BULLISH",
@@ -1124,7 +1124,7 @@
         "Harga konsolidasi dalam range sempit",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:31:01+07:00"
+      "analyzed_at": "2026-12-25T09:33:51+07:00"
     },
     {
       "symbol": "POLUSDT",
@@ -1135,7 +1135,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 0.05732,
       "price_idr": 1056.3324811082402,
-      "change_24h_pct": 1.29,
+      "change_24h_pct": 1.377,
       "change_7d_pct": -4.495,
       "change_30d_pct": -23.715,
       "trend_1h": "BULLISH",
@@ -1164,7 +1164,7 @@
         "Harga konsolidasi dalam range sempit",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:31:11+07:00"
+      "analyzed_at": "2026-12-25T09:34:02+07:00"
     },
     {
       "symbol": "MONUSDT",
@@ -1175,7 +1175,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 0.008844,
       "price_idr": 162.983329778808,
-      "change_24h_pct": 5.585,
+      "change_24h_pct": 5.599,
       "change_7d_pct": 10.46,
       "change_30d_pct": -5.872,
       "trend_1h": "BULLISH",
@@ -1204,7 +1204,7 @@
         "Harga konsolidasi dalam range sempit",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:31:04+07:00"
+      "analyzed_at": "2026-12-25T09:33:54+07:00"
     },
     {
       "symbol": "ICPUSDT",
@@ -1215,7 +1215,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 1.462,
       "price_idr": 26942.744022684,
-      "change_24h_pct": 1.954,
+      "change_24h_pct": 1.675,
       "change_7d_pct": -0.611,
       "change_30d_pct": -26.148,
       "trend_1h": "BULLISH",
@@ -1246,7 +1246,7 @@
         "Harga mulai pulih terhadap EMA9",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:31:11+07:00"
+      "analyzed_at": "2026-12-25T09:34:01+07:00"
     },
     {
       "symbol": "INITUSDT",
@@ -1257,7 +1257,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 0.26338,
       "price_idr": 4853.748235769161,
-      "change_24h_pct": 4.64,
+      "change_24h_pct": 4.548,
       "change_7d_pct": 10.317,
       "change_30d_pct": 187.246,
       "trend_1h": "BEARISH",
@@ -1285,7 +1285,7 @@
         "Ada rejection dari harga bawah",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:31:04+07:00"
+      "analyzed_at": "2026-12-25T09:33:55+07:00"
     },
     {
       "symbol": "QNTUSDT",
@@ -1296,7 +1296,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 119.93,
       "price_idr": 2210152.7295762603,
-      "change_24h_pct": 1.532,
+      "change_24h_pct": 1.752,
       "change_7d_pct": 2.149,
       "change_30d_pct": -17.114,
       "trend_1h": "BULLISH",
@@ -1327,7 +1327,7 @@
         "Harga mulai pulih terhadap EMA9",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:31:03+07:00"
+      "analyzed_at": "2026-12-25T09:33:53+07:00"
     },
     {
       "symbol": "CELOUSDT",
@@ -1338,7 +1338,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 0.05253,
       "price_idr": 968.0590584894601,
-      "change_24h_pct": 9.307,
+      "change_24h_pct": 9.163,
       "change_7d_pct": 8.345,
       "change_30d_pct": -2.104,
       "trend_1h": "BULLISH",
@@ -1366,7 +1366,7 @@
         "Potensi bullish divergence RSI",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:31:20+07:00"
+      "analyzed_at": "2026-12-25T09:34:14+07:00"
     },
     {
       "symbol": "OPUSDT",
@@ -1377,7 +1377,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 0.0655,
       "price_idr": 1207.079161071,
-      "change_24h_pct": 2.987,
+      "change_24h_pct": 2.821,
       "change_7d_pct": -0.457,
       "change_30d_pct": -3.824,
       "trend_1h": "BULLISH",
@@ -1405,7 +1405,7 @@
         "Harga mulai pulih terhadap EMA9",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:31:12+07:00"
+      "analyzed_at": "2026-12-25T09:34:04+07:00"
     },
     {
       "symbol": "SHIBUSDT",
@@ -1416,7 +1416,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 3.23e-06,
       "price_idr": 0.059524667026860004,
-      "change_24h_pct": 1.572,
+      "change_24h_pct": 1.887,
       "change_7d_pct": 0.0,
       "change_30d_pct": -8.239,
       "trend_1h": "BULLISH",
@@ -1447,7 +1447,7 @@
         "Harga mulai pulih terhadap EMA9",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:31:13+07:00"
+      "analyzed_at": "2026-12-25T09:34:05+07:00"
     },
     {
       "symbol": "SKYUSDT",
@@ -1458,7 +1458,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 0.04378,
       "price_idr": 806.8080255219601,
-      "change_24h_pct": -2.102,
+      "change_24h_pct": -1.86,
       "change_7d_pct": -6.576,
       "change_30d_pct": 5.319,
       "trend_1h": "BEARISH",
@@ -1489,7 +1489,7 @@
         "Struktur higher low mulai terbentuk",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:31:02+07:00"
+      "analyzed_at": "2026-12-25T09:33:52+07:00"
     },
     {
       "symbol": "ETCUSDT",
@@ -1500,7 +1500,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 4.99,
       "price_idr": 91959.16051518002,
-      "change_24h_pct": 0.808,
+      "change_24h_pct": 1.212,
       "change_7d_pct": 5.497,
       "change_30d_pct": -13.066,
       "trend_1h": "BULLISH",
@@ -1529,7 +1529,7 @@
         "Harga mulai pulih terhadap EMA9",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:31:21+07:00"
+      "analyzed_at": "2026-12-25T09:34:14+07:00"
     },
     {
       "symbol": "XUSDUSDT",
@@ -1569,7 +1569,7 @@
         "Harga mulai pulih terhadap EMA9",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:30:52+07:00"
+      "analyzed_at": "2026-12-25T09:33:41+07:00"
     },
     {
       "symbol": "HOMEUSDT",
@@ -1580,7 +1580,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 0.00799,
       "price_idr": 147.24522896118003,
-      "change_24h_pct": 2.302,
+      "change_24h_pct": 1.79,
       "change_7d_pct": 157.878,
       "change_30d_pct": 90.952,
       "trend_1h": "BEARISH",
@@ -1606,7 +1606,7 @@
         "Struktur higher low mulai terbentuk",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:30:56+07:00"
+      "analyzed_at": "2026-12-25T09:33:45+07:00"
     },
     {
       "symbol": "MMTUSDT",
@@ -1617,7 +1617,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 0.1537,
       "price_idr": 2832.4895733834005,
-      "change_24h_pct": -0.389,
+      "change_24h_pct": 0.85,
       "change_7d_pct": 11.808,
       "change_30d_pct": -31.91,
       "trend_1h": "BEARISH",
@@ -1645,7 +1645,7 @@
         "Struktur higher low mulai terbentuk",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:31:00+07:00"
+      "analyzed_at": "2026-12-25T09:33:50+07:00"
     },
     {
       "symbol": "BABYUSDT",
@@ -1686,7 +1686,7 @@
         "Harga mulai pulih terhadap EMA9",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:30:58+07:00"
+      "analyzed_at": "2026-12-25T09:33:47+07:00"
     },
     {
       "symbol": "JSTUSDT",
@@ -1697,7 +1697,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 0.16888,
       "price_idr": 3112.23707972016,
-      "change_24h_pct": -1.236,
+      "change_24h_pct": -1.141,
       "change_7d_pct": 4.64,
       "change_30d_pct": 14.726,
       "trend_1h": "BEARISH",
@@ -1724,7 +1724,7 @@
         "Harga konsolidasi dalam range sempit",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:31:24+07:00"
+      "analyzed_at": "2026-12-25T09:34:18+07:00"
     },
     {
       "symbol": "APTUSDT",
@@ -1735,7 +1735,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 0.3554,
       "price_idr": 6549.5562419028,
-      "change_24h_pct": 3.462,
+      "change_24h_pct": 3.636,
       "change_7d_pct": 1.368,
       "change_30d_pct": -1.822,
       "trend_1h": "BULLISH",
@@ -1765,7 +1765,7 @@
         "Harga mulai pulih terhadap EMA9",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:31:14+07:00"
+      "analyzed_at": "2026-12-25T09:34:06+07:00"
     },
     {
       "symbol": "TRXUSDT",
@@ -1776,7 +1776,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 0.2859,
       "price_idr": 5268.7623229038,
-      "change_24h_pct": 0.351,
+      "change_24h_pct": 0.421,
       "change_7d_pct": 2.252,
       "change_30d_pct": -7.383,
       "trend_1h": "BULLISH",
@@ -1803,7 +1803,7 @@
         "Ada rejection dari harga bawah",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:30:53+07:00"
+      "analyzed_at": "2026-12-25T09:33:41+07:00"
     },
     {
       "symbol": "SPCXBUSDT",
@@ -1814,7 +1814,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 155.03,
       "price_idr": 2856999.7303944603,
-      "change_24h_pct": -0.558,
+      "change_24h_pct": -0.597,
       "change_7d_pct": 2.53,
       "change_30d_pct": 24.761,
       "trend_1h": "BEARISH",
@@ -1842,7 +1842,7 @@
         "Ada rejection dari harga bawah",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:31:02+07:00"
+      "analyzed_at": "2026-12-25T09:33:52+07:00"
     },
     {
       "symbol": "BLURUSDT",
@@ -1853,7 +1853,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 0.00293,
       "price_idr": 53.99606018226,
-      "change_24h_pct": 2.091,
+      "change_24h_pct": 1.736,
       "change_7d_pct": -0.673,
       "change_30d_pct": -67.403,
       "trend_1h": "BEARISH",
@@ -1877,7 +1877,7 @@
         "Harga konsolidasi dalam range sempit",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:31:08+07:00"
+      "analyzed_at": "2026-12-25T09:33:59+07:00"
     },
     {
       "symbol": "SOXLBUSDT",
@@ -1888,7 +1888,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 38.71,
       "price_idr": 713374.5698482201,
-      "change_24h_pct": -1.275,
+      "change_24h_pct": -1.048,
       "change_7d_pct": -7.571,
       "change_30d_pct": 24.663,
       "trend_1h": "BEARISH",
@@ -1914,7 +1914,7 @@
         "Harga konsolidasi dalam range sempit",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:30:51+07:00"
+      "analyzed_at": "2026-12-25T09:33:39+07:00"
     },
     {
       "symbol": "ADAUSDT",
@@ -1925,7 +1925,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 0.1312,
       "price_idr": 2417.8440600384006,
-      "change_24h_pct": 2.821,
+      "change_24h_pct": 2.895,
       "change_7d_pct": 0.846,
       "change_30d_pct": -8.386,
       "trend_1h": "BULLISH",
@@ -1955,7 +1955,7 @@
         "Harga mulai pulih terhadap EMA9",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:30:52+07:00"
+      "analyzed_at": "2026-12-25T09:33:40+07:00"
     },
     {
       "symbol": "币安人生USDT",
@@ -1966,7 +1966,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 0.5412,
       "price_idr": 9973.606747658401,
-      "change_24h_pct": 1.596,
+      "change_24h_pct": 1.481,
       "change_7d_pct": 13.26,
       "change_30d_pct": 21.315,
       "trend_1h": "BULLISH",
@@ -1992,7 +1992,7 @@
         "Harga konsolidasi dalam range sempit",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:31:09+07:00"
+      "analyzed_at": "2026-12-25T09:34:00+07:00"
     },
     {
       "symbol": "RVNUSDT",
@@ -2003,7 +2003,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 0.000572,
       "price_idr": 10.541210383704001,
-      "change_24h_pct": -4.674,
+      "change_24h_pct": -4.992,
       "change_7d_pct": -2.037,
       "change_30d_pct": -31.146,
       "trend_1h": "BEARISH",
@@ -2027,7 +2027,7 @@
         "Harga konsolidasi dalam range sempit",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:31:07+07:00"
+      "analyzed_at": "2026-12-25T09:33:58+07:00"
     },
     {
       "symbol": "BCHUSDT",
@@ -2038,7 +2038,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 184.5,
       "price_idr": 3400093.2094290005,
-      "change_24h_pct": 0.6,
+      "change_24h_pct": 0.654,
       "change_7d_pct": 2.266,
       "change_30d_pct": -5.804,
       "trend_1h": "BULLISH",
@@ -2067,7 +2067,7 @@
         "Harga konsolidasi dalam range sempit",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:30:59+07:00"
+      "analyzed_at": "2026-12-25T09:33:49+07:00"
     },
     {
       "symbol": "DOGEUSDT",
@@ -2078,7 +2078,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 0.05015,
       "price_idr": 924.1987775223001,
-      "change_24h_pct": 0.804,
+      "change_24h_pct": 0.702,
       "change_7d_pct": 8.598,
       "change_30d_pct": -7.964,
       "trend_1h": "BULLISH",
@@ -2107,7 +2107,7 @@
         "Harga konsolidasi dalam range sempit",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:30:50+07:00"
+      "analyzed_at": "2026-12-25T09:33:38+07:00"
     },
     {
       "symbol": "TAOUSDT",
@@ -2145,7 +2145,7 @@
         "Harga konsolidasi dalam range sempit",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:30:57+07:00"
+      "analyzed_at": "2026-12-25T09:33:46+07:00"
     },
     {
       "symbol": "OPGUSDT",
@@ -2156,7 +2156,7 @@
       "status": "WATCH",
       "price_usdt": 0.1522,
       "price_idr": 2804.8465391604004,
-      "change_24h_pct": 4.39,
+      "change_24h_pct": 4.514,
       "change_7d_pct": 2.227,
       "change_30d_pct": -13.675,
       "trend_1h": "BULLISH",
@@ -2185,7 +2185,7 @@
         "Struktur higher low mulai terbentuk",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:31:05+07:00"
+      "analyzed_at": "2026-12-25T09:33:56+07:00"
     },
     {
       "symbol": "INJUSDT",
@@ -2196,7 +2196,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 5.152,
       "price_idr": 94944.60821126401,
-      "change_24h_pct": 3.473,
+      "change_24h_pct": 3.677,
       "change_7d_pct": 7.408,
       "change_30d_pct": -11.203,
       "trend_1h": "BULLISH",
@@ -2222,7 +2222,7 @@
         "Harga konsolidasi dalam range sempit",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:30:56+07:00"
+      "analyzed_at": "2026-12-25T09:33:45+07:00"
     },
     {
       "symbol": "PENGUUSDT",
@@ -2233,7 +2233,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 0.003394,
       "price_idr": 62.546972101908004,
-      "change_24h_pct": 4.14,
+      "change_24h_pct": 3.881,
       "change_7d_pct": 2.785,
       "change_30d_pct": -19.22,
       "trend_1h": "BULLISH",
@@ -2262,7 +2262,7 @@
         "Harga mulai pulih terhadap EMA9",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:31:13+07:00"
+      "analyzed_at": "2026-12-25T09:34:05+07:00"
     },
     {
       "symbol": "ALGOUSDT",
@@ -2273,7 +2273,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 0.1104,
       "price_idr": 2034.5273188128,
-      "change_24h_pct": 3.277,
+      "change_24h_pct": 3.084,
       "change_7d_pct": 9.046,
       "change_30d_pct": 41.997,
       "trend_1h": "BULLISH",
@@ -2299,7 +2299,7 @@
         "Potensi bullish divergence RSI",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:31:02+07:00"
+      "analyzed_at": "2026-12-25T09:33:52+07:00"
     },
     {
       "symbol": "MORPHOUSDT",
@@ -2310,7 +2310,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 1.557,
       "price_idr": 28693.469523474003,
-      "change_24h_pct": -0.765,
+      "change_24h_pct": -1.02,
       "change_7d_pct": 6.529,
       "change_30d_pct": 0.194,
       "trend_1h": "BULLISH",
@@ -2340,7 +2340,7 @@
         "Struktur higher low mulai terbentuk",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:31:15+07:00"
+      "analyzed_at": "2026-12-25T09:34:07+07:00"
     },
     {
       "symbol": "PROMUSDT",
@@ -2351,7 +2351,7 @@
       "status": "WATCH",
       "price_usdt": 4.258,
       "price_idr": 78469.35981435601,
-      "change_24h_pct": 11.308,
+      "change_24h_pct": 11.627,
       "change_7d_pct": 13.374,
       "change_30d_pct": -7.425,
       "trend_1h": "BULLISH",
@@ -2378,7 +2378,7 @@
         "Harga mulai pulih terhadap EMA9",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:31:06+07:00"
+      "analyzed_at": "2026-12-25T09:33:56+07:00"
     },
     {
       "symbol": "UNIUSDT",
@@ -2389,7 +2389,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 4.493,
       "price_idr": 82800.10184262601,
-      "change_24h_pct": 1.653,
+      "change_24h_pct": 2.225,
       "change_7d_pct": 10.749,
       "change_30d_pct": -2.777,
       "trend_1h": "BULLISH",
@@ -2419,7 +2419,7 @@
         "Struktur higher low mulai terbentuk",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:30:52+07:00"
+      "analyzed_at": "2026-12-25T09:33:40+07:00"
     },
     {
       "symbol": "AEROUSDT",
@@ -2430,7 +2430,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 0.4094,
       "price_idr": 7544.7054739308005,
-      "change_24h_pct": 8.05,
+      "change_24h_pct": 8.281,
       "change_7d_pct": 15.268,
       "change_30d_pct": 5.058,
       "trend_1h": "BULLISH",
@@ -2459,7 +2459,7 @@
         "Harga mulai pulih terhadap EMA9",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:31:03+07:00"
+      "analyzed_at": "2026-12-25T09:33:54+07:00"
     },
     {
       "symbol": "TIAUSDT",
@@ -2470,7 +2470,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 0.243,
       "price_idr": 4478.171544126,
-      "change_24h_pct": 2.445,
+      "change_24h_pct": 2.528,
       "change_7d_pct": -2.8,
       "change_30d_pct": -24.44,
       "trend_1h": "BULLISH",
@@ -2498,7 +2498,7 @@
         "Potensi bullish divergence RSI",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:31:13+07:00"
+      "analyzed_at": "2026-12-25T09:34:05+07:00"
     },
     {
       "symbol": "CHIPUSDT",
@@ -2509,7 +2509,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 0.01862,
       "price_idr": 343.14219815484006,
-      "change_24h_pct": 6.95,
+      "change_24h_pct": 7.016,
       "change_7d_pct": 6.617,
       "change_30d_pct": -30.88,
       "trend_1h": "BULLISH",
@@ -2536,7 +2536,7 @@
         "Potensi bullish divergence RSI",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:31:09+07:00"
+      "analyzed_at": "2026-12-25T09:34:00+07:00"
     },
     {
       "symbol": "DASHUSDT",
@@ -2547,7 +2547,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 30.2,
       "price_idr": 556546.4223564,
-      "change_24h_pct": 4.719,
+      "change_24h_pct": 4.712,
       "change_7d_pct": 7.313,
       "change_30d_pct": -11.66,
       "trend_1h": "BULLISH",
@@ -2576,7 +2576,7 @@
         "Harga mulai pulih terhadap EMA9",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:31:04+07:00"
+      "analyzed_at": "2026-12-25T09:33:54+07:00"
     },
     {
       "symbol": "SENTUSDT",
@@ -2587,7 +2587,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 0.02841,
       "price_idr": 523.5590681836201,
-      "change_24h_pct": 6.617,
+      "change_24h_pct": 6.729,
       "change_7d_pct": 2.526,
       "change_30d_pct": 47.355,
       "trend_1h": "BULLISH",
@@ -2615,7 +2615,7 @@
         "Harga mulai pulih terhadap EMA9",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:31:21+07:00"
+      "analyzed_at": "2026-12-25T09:34:15+07:00"
     },
     {
       "symbol": "ETHUSDT",
@@ -2626,7 +2626,7 @@
       "status": "WATCH",
       "price_usdt": 1567.93,
       "price_idr": 28894895.099512264,
-      "change_24h_pct": 2.312,
+      "change_24h_pct": 2.19,
       "change_7d_pct": 8.224,
       "change_30d_pct": -5.698,
       "trend_1h": "BULLISH",
@@ -2655,7 +2655,7 @@
         "Harga mulai pulih terhadap EMA9",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:30:48+07:00"
+      "analyzed_at": "2026-12-25T09:33:35+07:00"
     },
     {
       "symbol": "BNBUSDT",
@@ -2666,7 +2666,7 @@
       "status": "WATCH",
       "price_usdt": 464.1,
       "price_idr": 8552754.788596202,
-      "change_24h_pct": 2.269,
+      "change_24h_pct": 2.267,
       "change_7d_pct": 5.877,
       "change_30d_pct": -14.488,
       "trend_1h": "BULLISH",
@@ -2694,7 +2694,7 @@
         "Harga konsolidasi dalam range sempit",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:30:49+07:00"
+      "analyzed_at": "2026-12-25T09:33:37+07:00"
     },
     {
       "symbol": "SEIUSDT",
@@ -2705,7 +2705,7 @@
       "status": "WATCH",
       "price_usdt": 0.0308,
       "price_idr": 567.6036360456001,
-      "change_24h_pct": 0.654,
+      "change_24h_pct": 0.718,
       "change_7d_pct": 1.948,
       "change_30d_pct": -4.071,
       "trend_1h": "BULLISH",
@@ -2733,7 +2733,7 @@
         "Harga konsolidasi dalam range sempit",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:31:19+07:00"
+      "analyzed_at": "2026-12-25T09:34:12+07:00"
     },
     {
       "symbol": "SOLUSDT",
@@ -2744,7 +2744,7 @@
       "status": "WATCH",
       "price_usdt": 61.47,
       "price_idr": 1132811.54245854,
-      "change_24h_pct": 3.973,
+      "change_24h_pct": 3.949,
       "change_7d_pct": 9.376,
       "change_30d_pct": -11.335,
       "trend_1h": "BULLISH",
@@ -2773,7 +2773,7 @@
         "Harga mulai pulih terhadap EMA9",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:30:48+07:00"
+      "analyzed_at": "2026-12-25T09:33:36+07:00"
     },
     {
       "symbol": "XLMUSDT",
@@ -2784,7 +2784,7 @@
       "status": "WATCH",
       "price_usdt": 0.1199,
       "price_idr": 2209.5998688918003,
-      "change_24h_pct": 4.803,
+      "change_24h_pct": 4.891,
       "change_7d_pct": 0.751,
       "change_30d_pct": -1.948,
       "trend_1h": "BULLISH",
@@ -2812,7 +2812,7 @@
         "Harga konsolidasi dalam range sempit",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:30:57+07:00"
+      "analyzed_at": "2026-12-25T09:33:46+07:00"
     },
     {
       "symbol": "HYPEUSDT",
@@ -2823,7 +2823,7 @@
       "status": "WATCH",
       "price_usdt": 70.24,
       "price_idr": 1294431.14921568,
-      "change_24h_pct": 2.72,
+      "change_24h_pct": 2.983,
       "change_7d_pct": 11.494,
       "change_30d_pct": 18.792,
       "trend_1h": "BULLISH",
@@ -2852,7 +2852,7 @@
         "Harga mulai pulih terhadap EMA9",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:30:51+07:00"
+      "analyzed_at": "2026-12-25T09:33:39+07:00"
     },
     {
       "symbol": "KORUBUSDT",
@@ -2863,7 +2863,7 @@
       "status": "WATCH",
       "price_usdt": 6.7,
       "price_idr": 123472.21952940001,
-      "change_24h_pct": 0.45,
+      "change_24h_pct": 0.752,
       "change_7d_pct": 5.503,
       "change_30d_pct": 27.81,
       "trend_1h": "BULLISH",
@@ -2892,7 +2892,7 @@
         "Harga konsolidasi dalam range sempit",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:30:58+07:00"
+      "analyzed_at": "2026-12-25T09:33:47+07:00"
     },
     {
       "symbol": "PEPEUSDT",
@@ -2903,7 +2903,7 @@
       "status": "WATCH",
       "price_usdt": 3.87e-06,
       "price_idr": 0.07131902829534001,
-      "change_24h_pct": -0.513,
+      "change_24h_pct": -0.512,
       "change_7d_pct": 2.1,
       "change_30d_pct": 12.104,
       "trend_1h": "BEARISH",
@@ -2927,7 +2927,7 @@
         "Harga konsolidasi dalam range sempit",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:30:53+07:00"
+      "analyzed_at": "2026-12-25T09:33:41+07:00"
     },
     {
       "symbol": "MEMEUSDT",
@@ -2938,7 +2938,7 @@
       "status": "WATCH",
       "price_usdt": 0.000374,
       "price_idr": 6.892329866268001,
-      "change_24h_pct": -0.267,
+      "change_24h_pct": -0.798,
       "change_7d_pct": 6.534,
       "change_30d_pct": 32.979,
       "trend_1h": "BULLISH",
@@ -2964,7 +2964,7 @@
         "Harga konsolidasi dalam range sempit",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:31:18+07:00"
+      "analyzed_at": "2026-12-25T09:34:12+07:00"
     },
     {
       "symbol": "ZECUSDT",
@@ -2975,7 +2975,7 @@
       "status": "WATCH",
       "price_usdt": 810.5,
       "price_idr": 14936452.825161,
-      "change_24h_pct": 14.867,
+      "change_24h_pct": 14.996,
       "change_7d_pct": 22.428,
       "change_30d_pct": 10.309,
       "trend_1h": "BULLISH",
@@ -3003,7 +3003,7 @@
         "Harga mulai pulih terhadap EMA9",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:30:48+07:00"
+      "analyzed_at": "2026-12-25T09:33:36+07:00"
     },
     {
       "symbol": "BFUSDUSDT",
@@ -3042,7 +3042,7 @@
         "Harga mulai pulih terhadap EMA9",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:31:18+07:00"
+      "analyzed_at": "2026-12-25T09:34:10+07:00"
     },
     {
       "symbol": "DODOUSDT",
@@ -3053,7 +3053,7 @@
       "status": "WATCH",
       "price_usdt": 0.03643,
       "price_idr": 671.35715782926,
-      "change_24h_pct": -0.274,
+      "change_24h_pct": -0.219,
       "change_7d_pct": -13.947,
       "change_30d_pct": -16.425,
       "trend_1h": "BEARISH",
@@ -3081,7 +3081,7 @@
         "Harga mulai pulih terhadap EMA9",
         "Struktur higher low mulai terbentuk"
       ],
-      "analyzed_at": "2026-12-25T09:31:23+07:00"
+      "analyzed_at": "2026-12-25T09:34:17+07:00"
     },
     {
       "symbol": "ZROUSDT",
@@ -3092,7 +3092,7 @@
       "status": "WATCH",
       "price_usdt": 0.656,
       "price_idr": 12089.220300192,
-      "change_24h_pct": 7.908,
+      "change_24h_pct": 8.237,
       "change_7d_pct": -2.115,
       "change_30d_pct": -36.842,
       "trend_1h": "BULLISH",
@@ -3121,7 +3121,7 @@
         "Harga mulai pulih terhadap EMA9",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:31:05+07:00"
+      "analyzed_at": "2026-12-25T09:33:56+07:00"
     },
     {
       "symbol": "MARSCOINUSDT",
@@ -3132,7 +3132,7 @@
       "status": "WATCH",
       "price_usdt": 0.0428,
       "price_idr": 788.7479098296001,
-      "change_24h_pct": 5.955,
+      "change_24h_pct": 6.203,
       "change_7d_pct": 17.906,
       "change_30d_pct": 57.934,
       "trend_1h": "BULLISH",
@@ -3161,7 +3161,7 @@
         "Harga mulai pulih terhadap EMA9",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:31:08+07:00"
+      "analyzed_at": "2026-12-25T09:34:00+07:00"
     },
     {
       "symbol": "ARBUSDT",
@@ -3172,7 +3172,7 @@
       "status": "WATCH",
       "price_usdt": 0.1079,
       "price_idr": 1988.4555951078,
-      "change_24h_pct": 1.125,
+      "change_24h_pct": 1.217,
       "change_7d_pct": 1.598,
       "change_30d_pct": -1.638,
       "trend_1h": "BEARISH",
@@ -3200,7 +3200,7 @@
         "Harga konsolidasi dalam range sempit",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:30:54+07:00"
+      "analyzed_at": "2026-12-25T09:33:43+07:00"
     },
     {
       "symbol": "LDOUSDT",
@@ -3211,7 +3211,7 @@
       "status": "WATCH",
       "price_usdt": 0.2192,
       "price_idr": 4039.5687344544003,
-      "change_24h_pct": 3.104,
+      "change_24h_pct": 3.153,
       "change_7d_pct": 5.851,
       "change_30d_pct": -4.117,
       "trend_1h": "BULLISH",
@@ -3239,7 +3239,7 @@
         "Harga mulai pulih terhadap EMA9",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:31:18+07:00"
+      "analyzed_at": "2026-12-25T09:34:11+07:00"
     },
     {
       "symbol": "BONKUSDT",
@@ -3278,7 +3278,7 @@
         "Harga mulai pulih terhadap EMA9",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:31:22+07:00"
+      "analyzed_at": "2026-12-25T09:34:15+07:00"
     },
     {
       "symbol": "ANTBUSDT",
@@ -3289,7 +3289,7 @@
       "status": "WATCH",
       "price_usdt": 156.46,
       "price_idr": 2883352.7563537206,
-      "change_24h_pct": 1.744,
+      "change_24h_pct": 2.012,
       "change_7d_pct": 13.867,
       "change_30d_pct": 94.857,
       "trend_1h": "BULLISH",
@@ -3314,7 +3314,7 @@
         "Harga konsolidasi dalam range sempit",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:30:54+07:00"
+      "analyzed_at": "2026-12-25T09:33:43+07:00"
     },
     {
       "symbol": "BBUSDT",
@@ -3325,7 +3325,7 @@
       "status": "WATCH",
       "price_usdt": 0.00358,
       "price_idr": 65.97470834556,
-      "change_24h_pct": -8.651,
+      "change_24h_pct": -8.142,
       "change_7d_pct": -7.712,
       "change_30d_pct": -25.208,
       "trend_1h": "BEARISH",
@@ -3350,7 +3350,7 @@
         "Harga konsolidasi dalam range sempit",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:31:20+07:00"
+      "analyzed_at": "2026-12-25T09:34:13+07:00"
     },
     {
       "symbol": "WBTCUSDT",
@@ -3361,7 +3361,7 @@
       "status": "WATCH",
       "price_usdt": 49499.94,
       "price_idr": 912219023.6376312,
-      "change_24h_pct": 4.77,
+      "change_24h_pct": 4.939,
       "change_7d_pct": 9.472,
       "change_30d_pct": -16.69,
       "trend_1h": "BULLISH",
@@ -3389,7 +3389,7 @@
         "Harga mulai pulih terhadap EMA9",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:31:10+07:00"
+      "analyzed_at": "2026-12-25T09:34:02+07:00"
     },
     {
       "symbol": "DIAUSDT",
@@ -3400,7 +3400,7 @@
       "status": "WATCH",
       "price_usdt": 0.1644,
       "price_idr": 3029.6765508408002,
-      "change_24h_pct": -25.545,
+      "change_24h_pct": -24.026,
       "change_7d_pct": 59.316,
       "change_30d_pct": 46.376,
       "trend_1h": "BEARISH",
@@ -3422,7 +3422,7 @@
         "Potensi bullish divergence RSI",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:31:00+07:00"
+      "analyzed_at": "2026-12-25T09:33:49+07:00"
     },
     {
       "symbol": "POWRUSDT",
@@ -3433,7 +3433,7 @@
       "status": "WATCH",
       "price_usdt": 0.0472,
       "price_idr": 869.8341435504001,
-      "change_24h_pct": 18.204,
+      "change_24h_pct": 17.706,
       "change_7d_pct": 14.563,
       "change_30d_pct": 25.867,
       "trend_1h": "BULLISH",
@@ -3459,7 +3459,7 @@
         "Harga mulai pulih terhadap EMA9",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:31:20+07:00"
+      "analyzed_at": "2026-12-25T09:34:13+07:00"
     },
     {
       "symbol": "CKBUSDT",
@@ -3470,7 +3470,7 @@
       "status": "WATCH",
       "price_usdt": 0.001293,
       "price_idr": 23.828295500226005,
-      "change_24h_pct": 5.037,
+      "change_24h_pct": 4.882,
       "change_7d_pct": -5.478,
       "change_30d_pct": 72.764,
       "trend_1h": "BULLISH",
@@ -3494,7 +3494,7 @@
         "Potensi bullish divergence RSI",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:31:19+07:00"
+      "analyzed_at": "2026-12-25T09:34:11+07:00"
     },
     {
       "symbol": "NBISBUSDT",
@@ -3505,7 +3505,7 @@
       "status": "WATCH",
       "price_usdt": 95.09,
       "price_idr": 1752384.0828433803,
-      "change_24h_pct": 0.253,
+      "change_24h_pct": 0.412,
       "change_7d_pct": -3.687,
       "change_30d_pct": 11.386,
       "trend_1h": "BEARISH",
@@ -3531,7 +3531,7 @@
         "Harga mulai pulih terhadap EMA9",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:31:25+07:00"
+      "analyzed_at": "2026-12-25T09:34:18+07:00"
     },
     {
       "symbol": "ETHFIUSDT",
@@ -3542,7 +3542,7 @@
       "status": "WATCH",
       "price_usdt": 0.3717,
       "price_idr": 6849.9438804594,
-      "change_24h_pct": 4.647,
+      "change_24h_pct": 4.526,
       "change_7d_pct": 0.566,
       "change_30d_pct": -19.251,
       "trend_1h": "BULLISH",
@@ -3568,7 +3568,7 @@
         "Harga konsolidasi dalam range sempit",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:31:07+07:00"
+      "analyzed_at": "2026-12-25T09:33:58+07:00"
     },
     {
       "symbol": "NOTUSDT",
@@ -3579,7 +3579,7 @@
       "status": "WATCH",
       "price_usdt": 0.000283,
       "price_idr": 5.215319123406,
-      "change_24h_pct": -2.076,
+      "change_24h_pct": -2.414,
       "change_7d_pct": -10.41,
       "change_30d_pct": 1.429,
       "trend_1h": "BULLISH",
@@ -3604,7 +3604,7 @@
         "Harga konsolidasi dalam range sempit",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:31:15+07:00"
+      "analyzed_at": "2026-12-25T09:34:08+07:00"
     },
     {
       "symbol": "ZAMAUSDT",
@@ -3615,7 +3615,7 @@
       "status": "WATCH",
       "price_usdt": 0.03111,
       "price_idr": 573.3165297850201,
-      "change_24h_pct": 3.05,
+      "change_24h_pct": 2.916,
       "change_7d_pct": -5.178,
       "change_30d_pct": -44.371,
       "trend_1h": "BULLISH",
@@ -3642,7 +3642,7 @@
         "Harga konsolidasi dalam range sempit",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:31:23+07:00"
+      "analyzed_at": "2026-12-25T09:34:16+07:00"
     },
     {
       "symbol": "LTCUSDT",
@@ -3653,7 +3653,7 @@
       "status": "WATCH",
       "price_usdt": 42.42,
       "price_idr": 781745.0078264402,
-      "change_24h_pct": 0.355,
+      "change_24h_pct": 0.284,
       "change_7d_pct": 3.223,
       "change_30d_pct": 4.876,
       "trend_1h": "BULLISH",
@@ -3678,7 +3678,7 @@
         "Harga konsolidasi dalam range sempit",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:30:54+07:00"
+      "analyzed_at": "2026-12-25T09:33:42+07:00"
     },
     {
       "symbol": "ASTERUSDT",
@@ -3689,7 +3689,7 @@
       "status": "WATCH",
       "price_usdt": 0.4023,
       "price_idr": 7413.861778608601,
-      "change_24h_pct": 0.903,
+      "change_24h_pct": 0.852,
       "change_7d_pct": 1.334,
       "change_30d_pct": -16.282,
       "trend_1h": "BEARISH",
@@ -3714,7 +3714,7 @@
         "Harga konsolidasi dalam range sempit",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:31:08+07:00"
+      "analyzed_at": "2026-12-25T09:33:59+07:00"
     },
     {
       "symbol": "AAVEUSDT",
@@ -3725,7 +3725,7 @@
       "status": "WATCH",
       "price_usdt": 94.19,
       "price_idr": 1735798.26230958,
-      "change_24h_pct": 1.871,
+      "change_24h_pct": 2.023,
       "change_7d_pct": 2.426,
       "change_30d_pct": 1.328,
       "trend_1h": "BULLISH",
@@ -3750,7 +3750,7 @@
         "Harga konsolidasi dalam range sempit",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:30:58+07:00"
+      "analyzed_at": "2026-12-25T09:33:47+07:00"
     },
     {
       "symbol": "FFUSDT",
@@ -3761,7 +3761,7 @@
       "status": "WATCH",
       "price_usdt": 0.04211,
       "price_idr": 776.0321140870201,
-      "change_24h_pct": -1.011,
+      "change_24h_pct": -0.519,
       "change_7d_pct": -8.422,
       "change_30d_pct": -58.156,
       "trend_1h": "BULLISH",
@@ -3786,7 +3786,7 @@
         "Harga konsolidasi dalam range sempit",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:31:15+07:00"
+      "analyzed_at": "2026-12-25T09:34:07+07:00"
     },
     {
       "symbol": "CRVUSDT",
@@ -3797,7 +3797,7 @@
       "status": "WATCH",
       "price_usdt": 0.1353,
       "price_idr": 2493.4016869146003,
-      "change_24h_pct": 3.125,
+      "change_24h_pct": 3.351,
       "change_7d_pct": 2.421,
       "change_30d_pct": -23.286,
       "trend_1h": "BULLISH",
@@ -3824,7 +3824,7 @@
         "Harga mulai pulih terhadap EMA9",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:31:19+07:00"
+      "analyzed_at": "2026-12-25T09:34:11+07:00"
     },
     {
       "symbol": "FETUSDT",
@@ -3835,7 +3835,7 @@
       "status": "WATCH",
       "price_usdt": 0.0806,
       "price_idr": 1485.3523722492002,
-      "change_24h_pct": 0.374,
+      "change_24h_pct": 0.623,
       "change_7d_pct": -12.649,
       "change_30d_pct": -23.557,
       "trend_1h": "BULLISH",
@@ -3861,7 +3861,7 @@
         "Harga konsolidasi dalam range sempit",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:31:01+07:00"
+      "analyzed_at": "2026-12-25T09:33:51+07:00"
     },
     {
       "symbol": "LINKUSDT",
@@ -3872,7 +3872,7 @@
       "status": "WATCH",
       "price_usdt": 7.95,
       "price_idr": 146508.0813819,
-      "change_24h_pct": 2.068,
+      "change_24h_pct": 1.961,
       "change_7d_pct": 4.967,
       "change_30d_pct": -9.569,
       "trend_1h": "BULLISH",
@@ -3898,7 +3898,7 @@
         "Harga konsolidasi dalam range sempit",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:30:55+07:00"
+      "analyzed_at": "2026-12-25T09:33:43+07:00"
     },
     {
       "symbol": "CHZUSDT",
@@ -3909,7 +3909,7 @@
       "status": "WATCH",
       "price_usdt": 0.00678,
       "price_idr": 124.94651468796,
-      "change_24h_pct": 5.443,
+      "change_24h_pct": 5.124,
       "change_7d_pct": 1.039,
       "change_30d_pct": -21.181,
       "trend_1h": "BULLISH",
@@ -3935,7 +3935,7 @@
         "Harga konsolidasi dalam range sempit",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:31:23+07:00"
+      "analyzed_at": "2026-12-25T09:34:17+07:00"
     },
     {
       "symbol": "SUIUSDT",
@@ -3946,7 +3946,7 @@
       "status": "WATCH",
       "price_usdt": 0.5841,
       "price_idr": 10764.1975264362,
-      "change_24h_pct": 2.365,
+      "change_24h_pct": 2.326,
       "change_7d_pct": 2.702,
       "change_30d_pct": -9.115,
       "trend_1h": "BULLISH",
@@ -3972,7 +3972,7 @@
         "Harga konsolidasi dalam range sempit",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:30:53+07:00"
+      "analyzed_at": "2026-12-25T09:33:42+07:00"
     },
     {
       "symbol": "NEARUSDT",
@@ -3983,7 +3983,7 @@
       "status": "WATCH",
       "price_usdt": 2.26,
       "price_idr": 41648.83822932,
-      "change_24h_pct": 2.634,
+      "change_24h_pct": 2.861,
       "change_7d_pct": 0.133,
       "change_30d_pct": -20.832,
       "trend_1h": "BULLISH",
@@ -4009,7 +4009,7 @@
         "Harga konsolidasi dalam range sempit",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:30:50+07:00"
+      "analyzed_at": "2026-12-25T09:33:38+07:00"
     },
     {
       "symbol": "XRPUSDT",
@@ -4020,7 +4020,7 @@
       "status": "WATCH",
       "price_usdt": 0.8153,
       "price_idr": 15024.910534674602,
-      "change_24h_pct": 5.267,
+      "change_24h_pct": 5.275,
       "change_7d_pct": 5.792,
       "change_30d_pct": -11.346,
       "trend_1h": "BULLISH",
@@ -4047,7 +4047,7 @@
         "Harga mulai pulih terhadap EMA9",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:30:49+07:00"
+      "analyzed_at": "2026-12-25T09:33:36+07:00"
     },
     {
       "symbol": "FILUSDT",
@@ -4058,7 +4058,7 @@
       "status": "WATCH",
       "price_usdt": 0.4439,
       "price_idr": 8180.495261059801,
-      "change_24h_pct": 0.113,
+      "change_24h_pct": 0.248,
       "change_7d_pct": 0.748,
       "change_30d_pct": -16.654,
       "trend_1h": "BULLISH",
@@ -4083,7 +4083,7 @@
         "Harga konsolidasi dalam range sempit",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:31:07+07:00"
+      "analyzed_at": "2026-12-25T09:33:59+07:00"
     },
     {
       "symbol": "WLDUSDT",
@@ -4094,7 +4094,7 @@
       "status": "WATCH",
       "price_usdt": 0.2633,
       "price_idr": 4852.2739406106,
-      "change_24h_pct": 3.292,
+      "change_24h_pct": 3.055,
       "change_7d_pct": 14.897,
       "change_30d_pct": 12.779,
       "trend_1h": "BULLISH",
@@ -4119,7 +4119,7 @@
         "Harga konsolidasi dalam range sempit",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:30:51+07:00"
+      "analyzed_at": "2026-12-25T09:33:40+07:00"
     },
     {
       "symbol": "ONDOUSDT",
@@ -4130,7 +4130,7 @@
       "status": "WATCH",
       "price_usdt": 0.1635,
       "price_idr": 3013.0907303070003,
-      "change_24h_pct": 0.864,
+      "change_24h_pct": 0.8,
       "change_7d_pct": -21.793,
       "change_30d_pct": -40.255,
       "trend_1h": "BULLISH",
@@ -4156,7 +4156,7 @@
         "Harga konsolidasi dalam range sempit",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:30:56+07:00"
+      "analyzed_at": "2026-12-25T09:33:45+07:00"
     },
     {
       "symbol": "GALAUSDT",
@@ -4167,7 +4167,7 @@
       "status": "WATCH",
       "price_usdt": 0.00093,
       "price_idr": 17.138681218260004,
-      "change_24h_pct": 13.081,
+      "change_24h_pct": 13.431,
       "change_7d_pct": -16.963,
       "change_30d_pct": -27.067,
       "trend_1h": "BULLISH",
@@ -4191,7 +4191,7 @@
         "Taker buy mulai dominan",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:30:59+07:00"
+      "analyzed_at": "2026-12-25T09:33:48+07:00"
     },
     {
       "symbol": "MAGICUSDT",
@@ -4202,7 +4202,7 @@
       "status": "WATCH",
       "price_usdt": 0.0741,
       "price_idr": 1365.5658906162,
-      "change_24h_pct": 0.407,
+      "change_24h_pct": 0.949,
       "change_7d_pct": 2.329,
       "change_30d_pct": 16.355,
       "trend_1h": "BULLISH",
@@ -4228,7 +4228,7 @@
         "Harga mulai pulih terhadap EMA9",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:31:25+07:00"
+      "analyzed_at": "2026-12-25T09:34:19+07:00"
     },
     {
       "symbol": "EIGENUSDT",
@@ -4239,7 +4239,7 @@
       "status": "WATCH",
       "price_usdt": 0.0715,
       "price_idr": 1317.651297963,
-      "change_24h_pct": -3.252,
+      "change_24h_pct": -3.117,
       "change_7d_pct": -3.495,
       "change_30d_pct": -33.519,
       "trend_1h": "BULLISH",
@@ -4264,7 +4264,7 @@
         "Harga konsolidasi dalam range sempit",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:31:14+07:00"
+      "analyzed_at": "2026-12-25T09:34:06+07:00"
     },
     {
       "symbol": "NIGHTUSDT",
@@ -4275,7 +4275,7 @@
       "status": "WATCH",
       "price_usdt": 0.03724,
       "price_idr": 686.2843963096801,
-      "change_24h_pct": 1.777,
+      "change_24h_pct": 1.993,
       "change_7d_pct": 5.256,
       "change_30d_pct": -20.887,
       "trend_1h": "BULLISH",
@@ -4301,7 +4301,7 @@
         "Harga konsolidasi dalam range sempit",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:31:17+07:00"
+      "analyzed_at": "2026-12-25T09:34:10+07:00"
     },
     {
       "symbol": "BATUSDT",
@@ -4312,7 +4312,7 @@
       "status": "WATCH",
       "price_usdt": 0.0663,
       "price_idr": 1221.8221126566,
-      "change_24h_pct": 4.423,
+      "change_24h_pct": 4.897,
       "change_7d_pct": 5.696,
       "change_30d_pct": -12.336,
       "trend_1h": "BULLISH",
@@ -4336,7 +4336,7 @@
         "RSI mulai naik",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:31:21+07:00"
+      "analyzed_at": "2026-12-25T09:34:14+07:00"
     },
     {
       "symbol": "INTCBUSDT",
@@ -4373,7 +4373,7 @@
         "Harga mulai pulih terhadap EMA9",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:31:16+07:00"
+      "analyzed_at": "2026-12-25T09:34:09+07:00"
     },
     {
       "symbol": "SAGAUSDT",
@@ -4384,7 +4384,7 @@
       "status": "WATCH",
       "price_usdt": 0.01091,
       "price_idr": 201.05700224862002,
-      "change_24h_pct": -10.435,
+      "change_24h_pct": -10.263,
       "change_7d_pct": -13.528,
       "change_30d_pct": -16.692,
       "trend_1h": "BEARISH",
@@ -4405,7 +4405,7 @@
         "RSI mulai naik",
         "Harga konsolidasi dalam range sempit"
       ],
-      "analyzed_at": "2026-12-25T09:31:15+07:00"
+      "analyzed_at": "2026-12-25T09:34:07+07:00"
     },
     {
       "symbol": "CATIUSDT",
@@ -4416,7 +4416,7 @@
       "status": "WATCH",
       "price_usdt": 0.04317,
       "price_idr": 795.56652493794,
-      "change_24h_pct": 15.29,
+      "change_24h_pct": 15.645,
       "change_7d_pct": 25.014,
       "change_30d_pct": 38.282,
       "trend_1h": "BULLISH",
@@ -4441,7 +4441,7 @@
         "Harga konsolidasi dalam range sempit",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:31:24+07:00"
+      "analyzed_at": "2026-12-25T09:34:17+07:00"
     },
     {
       "symbol": "ORDIUSDT",
@@ -4452,7 +4452,7 @@
       "status": "WATCH",
       "price_usdt": 2.299,
       "price_idr": 42367.557119118,
-      "change_24h_pct": 3.607,
+      "change_24h_pct": 4.013,
       "change_7d_pct": 2.036,
       "change_30d_pct": -9.749,
       "trend_1h": "BULLISH",
@@ -4477,7 +4477,7 @@
         "Harga konsolidasi dalam range sempit",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:31:10+07:00"
+      "analyzed_at": "2026-12-25T09:34:02+07:00"
     },
     {
       "symbol": "CYBERUSDT",
@@ -4488,7 +4488,7 @@
       "status": "WATCH",
       "price_usdt": 0.161,
       "price_idr": 2967.0190066020004,
-      "change_24h_pct": 1.258,
+      "change_24h_pct": 0.625,
       "change_7d_pct": -1.829,
       "change_30d_pct": -25.463,
       "trend_1h": "BEARISH",
@@ -4510,7 +4510,7 @@
         "Harga konsolidasi dalam range sempit",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:31:14+07:00"
+      "analyzed_at": "2026-12-25T09:34:06+07:00"
     },
     {
       "symbol": "EDENUSDT",
@@ -4521,7 +4521,7 @@
       "status": "WATCH",
       "price_usdt": 0.05504,
       "price_idr": 1014.3150690892801,
-      "change_24h_pct": -5.656,
+      "change_24h_pct": -5.649,
       "change_7d_pct": -10.93,
       "change_30d_pct": 36.584,
       "trend_1h": "BEARISH",
@@ -4543,7 +4543,7 @@
         "Harga konsolidasi dalam range sempit",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:31:12+07:00"
+      "analyzed_at": "2026-12-25T09:34:04+07:00"
     },
     {
       "symbol": "VIRTUALUSDT",
@@ -4554,7 +4554,7 @@
       "status": "WATCH",
       "price_usdt": 0.328,
       "price_idr": 6044.610150096,
-      "change_24h_pct": 5.661,
+      "change_24h_pct": 6.003,
       "change_7d_pct": 19.898,
       "change_30d_pct": -6.128,
       "trend_1h": "BULLISH",
@@ -4579,7 +4579,7 @@
         "Harga konsolidasi dalam range sempit",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:31:09+07:00"
+      "analyzed_at": "2026-12-25T09:34:01+07:00"
     },
     {
       "symbol": "BMNRBUSDT",
@@ -4590,7 +4590,7 @@
       "status": "WATCH",
       "price_usdt": 13.58,
       "price_idr": 250261.60316556002,
-      "change_24h_pct": 2.182,
+      "change_24h_pct": 2.259,
       "change_7d_pct": 12.479,
       "change_30d_pct": 3.498,
       "trend_1h": "BULLISH",
@@ -4615,7 +4615,7 @@
         "Harga konsolidasi dalam range sempit",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:31:24+07:00"
+      "analyzed_at": "2026-12-25T09:34:18+07:00"
     },
     {
       "symbol": "RENDERUSDT",
@@ -4626,7 +4626,7 @@
       "status": "WATCH",
       "price_usdt": 1.05,
       "price_idr": 19350.123956100004,
-      "change_24h_pct": 1.94,
+      "change_24h_pct": 2.231,
       "change_7d_pct": -0.19,
       "change_30d_pct": -17.863,
       "trend_1h": "BULLISH",
@@ -4650,7 +4650,7 @@
         "Harga konsolidasi dalam range sempit",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:31:12+07:00"
+      "analyzed_at": "2026-12-25T09:34:04+07:00"
     },
     {
       "symbol": "SOMIUSDT",
@@ -4661,7 +4661,7 @@
       "status": "WATCH",
       "price_usdt": 0.168,
       "price_idr": 3096.0198329760005,
-      "change_24h_pct": -0.533,
+      "change_24h_pct": -0.826,
       "change_7d_pct": 7.229,
       "change_30d_pct": 55.423,
       "trend_1h": "BULLISH",
@@ -4684,7 +4684,7 @@
         "Harga konsolidasi dalam range sempit",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:31:16+07:00"
+      "analyzed_at": "2026-12-25T09:34:08+07:00"
     },
     {
       "symbol": "STRKUSDT",
@@ -4695,7 +4695,7 @@
       "status": "WATCH",
       "price_usdt": 0.06532,
       "price_idr": 1203.76199696424,
-      "change_24h_pct": 20.117,
+      "change_24h_pct": 20.216,
       "change_7d_pct": 57.235,
       "change_30d_pct": 122.173,
       "trend_1h": "BULLISH",
@@ -4719,7 +4719,7 @@
         "Ada rejection dari harga bawah",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:30:49+07:00"
+      "analyzed_at": "2026-12-25T09:33:37+07:00"
     },
     {
       "symbol": "ALLOUSDT",
@@ -4730,7 +4730,7 @@
       "status": "WATCH",
       "price_usdt": 0.1721,
       "price_idr": 3171.5774598522003,
-      "change_24h_pct": -6.362,
+      "change_24h_pct": -6.301,
       "change_7d_pct": 13.893,
       "change_30d_pct": 44.352,
       "trend_1h": "BEARISH",
@@ -4752,7 +4752,7 @@
         "Potensi bullish divergence RSI",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T09:31:00+07:00"
+      "analyzed_at": "2026-12-25T09:33:50+07:00"
     },
     {
       "symbol": "JOEUSDT",
@@ -4763,7 +4763,7 @@
       "status": "WATCH",
       "price_usdt": 0.0178,
       "price_idr": 328.0306727796,
-      "change_24h_pct": -16.432,
+      "change_24h_pct": -16.901,
       "change_7d_pct": -23.83,
       "change_30d_pct": -3.763,
       "trend_1h": "BEARISH",
@@ -4783,7 +4783,7 @@
         "Volume transaksi mulai meningkat",
         "Harga konsolidasi dalam range sempit"
       ],
-      "analyzed_at": "2026-12-25T09:31:22+07:00"
+      "analyzed_at": "2026-12-25T09:34:16+07:00"
     }
   ]
 }
