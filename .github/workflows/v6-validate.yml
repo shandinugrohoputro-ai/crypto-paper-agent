@@ -15,6 +15,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Install bot dependencies
+        run: python -m pip install requests
+
       - name: Compile Python bot
         run: python -m py_compile scripts/sim_bot.py
       - name: Check required V6 modules
