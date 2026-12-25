@@ -61,7 +61,7 @@ class V12AIMomentumTests(unittest.TestCase):
             "symbol": "ABCUSDT",
             "entry_price_usdt": 1.0,
             "last_price_usdt": 1.1,
-            "entry_total_idr": 100000,
+            "entry_total_idr": 10000,
             "quantity": 1,
             "opened_at": (datetime.now(timezone.utc) - timedelta(days=1)).isoformat(),
             "momentum_weak_since": weak_since,
@@ -91,7 +91,7 @@ class V12AIMomentumTests(unittest.TestCase):
     def test_positive_net_pnl_resets_negative_timer(self):
         wallet = {"positions": [{
             "symbol": "ABCUSDT", "entry_price_usdt": 1.0, "last_price_usdt": 1.1,
-            "entry_total_idr": 100000, "quantity": 1,
+            "entry_total_idr": 10000, "quantity": 1,
             "opened_at": datetime.now(timezone.utc).isoformat(),
             "negative_since": (datetime.now(timezone.utc) - timedelta(minutes=20)).isoformat(),
             "momentum_weak_since": None,
