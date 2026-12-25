@@ -788,17 +788,21 @@ def recent_stop_cooldown(wallet, symbol):
     return False
 
 
-def entry_quality_ok(signal):
-    """Only buy a confirmed, already-active pump; rebound/accumulation is watch-only."""
+def momentum_is_strong(signal):
+    """Continuation strength; deliberately independent of the no-chase entry label."""
     return (
-        signal.get("status") == "SETUP KUAT"
-        and float(signal.get("momentum_score", 0)) >= MIN_SCORE
+        float(signal.get("momentum_score", 0)) >= MIN_SCORE
         and float(signal.get("rvol", 0)) >= MIN_MOMENTUM_ENTRY_RVOL
         and signal.get("trend_1h") == "BULLISH"
         and float(signal.get("buy_pressure_pct", 0)) >= 55.0
         and float(signal.get("return_15m_pct", 0)) >= 0.3
         and float(signal.get("return_30m_pct", 0)) >= 0.6
     )
+
+
+def entry_quality_ok(signal):
+    """Only buy a confirmed, already-active pump; rebound/accumulation is watch-only."""
+    return signal.get("status") == "SETUP KUAT" and momentum_is_strong(signal)
 
 
 def apply_momentum_timeout(wallet, signals, rate, price_map):
@@ -815,7 +819,7 @@ def apply_momentum_timeout(wallet, signals, rate, price_map):
             keep.append(position)
             continue
 
-        if entry_quality_ok(signal):
+        if momentum_is_strong(signal):
             position["last_momentum_strong_at"] = now()
             position["momentum_weak_since"] = None
             position["momentum_state"] = "STRONG"
