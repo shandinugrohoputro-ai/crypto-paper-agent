@@ -33,7 +33,7 @@ class V13AIMomentumTests(unittest.TestCase):
         self.assertTrue(sim_bot.entry_quality_ok(live_cyber))
         sim_bot.MIN_SCORE = original_min_score
         weak = self.strong_signal()
-        weak["rvol"] = 1.1
+        weak["rvol"] = 0.57
         self.assertFalse(sim_bot.entry_quality_ok(weak))
         bearish = self.strong_signal()
         bearish["trend_1h"] = "BEARISH"
@@ -42,9 +42,9 @@ class V13AIMomentumTests(unittest.TestCase):
         rebound["status"] = "SETUP REBOUND"
         rebound["rebound_confirmed"] = True
         rebound["rebound_score"] = 95
-        self.assertFalse(sim_bot.entry_quality_ok(rebound))
+        self.assertTrue(sim_bot.entry_quality_ok(rebound))
         low_buy_pressure = self.strong_signal()
-        low_buy_pressure["buy_pressure_pct"] = 51
+        low_buy_pressure["buy_pressure_pct"] = 49
         self.assertFalse(sim_bot.entry_quality_ok(low_buy_pressure))
         overextended = self.strong_signal()
         overextended["return_15m_pct"] = 3.2
@@ -189,13 +189,40 @@ class V13AIMomentumTests(unittest.TestCase):
         self.assertEqual(model["status"], "TRAINED")
         self.assertEqual(model["samples"], 24)
 
+    def test_pattern_ai_learns_per_coin_from_forward_market_labels(self):
+        signal = self.strong_signal()
+        features = sim_bot.learning_features(signal)
+        samples = [
+            {"symbol": "ABCUSDT", "horizon_minutes": 15, "features": features, "label_bullish": i % 2}
+            for i in range(12)
+        ]
+        prediction = sim_bot.predict_pattern_probability(samples, signal, 15)
+        self.assertEqual(prediction["status"], "READY")
+        self.assertEqual(prediction["source"], "PER_COIN")
+        self.assertIsNotNone(prediction["probability"])
+        self.assertGreaterEqual(prediction["probability"], 0)
+        self.assertLessEqual(prediction["probability"], 1)
+
+    def test_learning_features_capture_multiple_market_dimensions(self):
+        features = sim_bot.learning_features(self.strong_signal() | {
+            "rebound_score": 80, "buy_pressure_change_pct": 4.5,
+            "change_7d_pct": 3.2, "change_30d_pct": 8.1,
+            "distance_from_24h_low_pct": 2.0, "range_12_candles_pct": 1.1,
+            "quote_volume_build_ratio": 1.4, "rebound_confirmed": True,
+            "reasons": ["Breakout high 20 candle"],
+        })
+        self.assertIn("buy_pressure_change_pct", features)
+        self.assertEqual(features["rebound_confirmed"], 1)
+        self.assertEqual(features["is_breakout"], 1)
+        self.assertGreaterEqual(len(features), 15)
+
     def test_wallet_factory_starts_with_one_hundred_thousand_usd(self):
         wallet = sim_bot.default_wallet(18000)
         self.assertEqual(wallet["initial_cash_usd"], 100000)
         self.assertEqual(wallet["initial_cash_idr"], 1800000000)
         self.assertEqual(wallet["positions"], [])
         self.assertEqual(wallet["trades"], [])
-        self.assertEqual(wallet["agent_version"], "13.0")
+        self.assertEqual(wallet["agent_version"], "14.0")
 
 
 if __name__ == "__main__":
