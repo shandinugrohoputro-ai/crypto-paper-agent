@@ -17,6 +17,8 @@ concurrency:
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
 
 jobs:
   simulate:
@@ -78,3 +80,15 @@ jobs:
             git commit -m "Update paper trading data"
             git push
           fi
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+      - name: Upload updated dashboard
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+          name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Deploy updated dashboard
+        id: deployment
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
