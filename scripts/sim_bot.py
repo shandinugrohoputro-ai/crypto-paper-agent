@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Crypto Paper Agent V13: adaptive ML-assisted momentum scalping; paper trading only.
+# Crypto Paper Agent V16: calibrated market learning + disciplined paper scalping; no real orders.
 # Binance public Spot data only. Paper trading; no real orders.
 
 import os
@@ -22,7 +22,9 @@ INITIAL_CASH_USD = float(os.getenv("INITIAL_CASH_USD", "100000"))
 MAX_POS = int(os.getenv("MAX_OPEN_POSITIONS", "40"))
 SL = float(os.getenv("STOP_LOSS_PCT", "4")) / 100
 TP = float(os.getenv("TAKE_PROFIT_PCT", "8")) / 100
-COST = float(os.getenv("COST_PER_SIDE", "0.005"))
+FEE_PER_SIDE = float(os.getenv("FEE_PER_SIDE_PCT", "0.10")) / 100
+SLIPPAGE_PER_SIDE = float(os.getenv("SLIPPAGE_PER_SIDE_PCT", "0.05")) / 100
+COST = FEE_PER_SIDE + SLIPPAGE_PER_SIDE
 MIN_VOL = float(os.getenv("MIN_QUOTE_VOLUME_USDT", "1000000"))
 MAX_UNIVERSE = int(os.getenv("MAX_UNIVERSE", "10000"))
 MIN_SCORE = int(os.getenv("MIN_SIGNAL_SCORE", "72"))
@@ -38,6 +40,7 @@ TRAIL_ACTIVATE_PCT = float(os.getenv("TRAIL_ACTIVATE_PCT", "3.0")) / 100
 TRAIL_LOCK_PCT = float(os.getenv("TRAIL_LOCK_PCT", "0.5")) / 100
 TRAIL_DISTANCE_PCT = float(os.getenv("TRAIL_DISTANCE_PCT", "3.0")) / 100
 MOMENTUM_WEAK_TIMEOUT_HOURS = float(os.getenv("MOMENTUM_WEAK_TIMEOUT_HOURS", "0.17"))
+WEAK_PROFIT_LOCK_PCT = float(os.getenv("WEAK_PROFIT_LOCK_PCT", "0.15"))
 NEGATIVE_HOLD_TIMEOUT_MINUTES = int(os.getenv("NEGATIVE_HOLD_TIMEOUT_MINUTES", "15"))
 NEGATIVE_HOLD_MIN_PNL_PCT = float(os.getenv("NEGATIVE_HOLD_MIN_PNL_PCT", "-1.10"))
 
@@ -60,7 +63,7 @@ BASES = [
     "https://api.binance.com",
 ]
 S = requests.Session()
-S.headers["User-Agent"] = "CryptoPaperAgent/14.0"
+S.headers["User-Agent"] = "CryptoPaperAgent/16.0"
 
 EXCLUDED_BASES = {
     # Stablecoins / fiat-linked assets
@@ -73,12 +76,14 @@ EXCLUDED_BASES = {
     # Known tokenized equities / indices
     "GOOGLB", "MSTRB", "COINB", "TSLAB", "AAPL", "AMZNB", "NVDA",
     "MSFT", "META", "QQQ", "SP500", "SOXSB", "MUB",
+    # Additional tokenized equities / leveraged equity products observed in the feed
+    "INTC", "BMNR", "SPCX", "SOXL", "XUSD",
 }
 LEVERAGED_SUFFIXES = ("UP", "DOWN", "BULL", "BEAR")
 EXCLUDED_SYMBOLS = {
     "EURUSDT", "PAXGUSDT", "XAUTUSDT", "GOOGLBUSDT", "MSTRBUSDT",
     "COINBUSDT", "TSLABUSDT", "SOXSBUSDT", "RWUSDUSDT", "USD1USDT",
-    "MUBUSDT", "RLUSDUSDT",
+    "MUBUSDT", "RLUSDUSDT", "INTCBUSDT", "BMNRBUSDT", "SPCXBUSDT", "SOXLBUSDT", "XUSDUSDT",
 }
 
 
@@ -141,7 +146,7 @@ def default_wallet(rate):
     stamp = now()
     return {
         "schema_version": 2,
-        "agent_version": "14.0",
+        "agent_version": "16.0",
         "currency": "IDR",
         "initial_cash_usd": INITIAL_CASH_USD,
         "initial_usd_idr": round(rate, 2),
@@ -955,30 +960,42 @@ def collect_learning_observations(signals):
                 "asset_class": "CRYPTO", "horizon_minutes": horizon,
                 "observed_at": item["observed_at"], "labelled_at": now(),
                 "features": item["features"], "forward_return_gross_pct": round(gross, 4),
-                "forward_return_net_pct": round(net, 4), "label_bullish": int(net > 0.20),
+                "forward_return_net_pct": round(net, 4), "label_bullish": int(net > 0.0),
             })
             added += 1
         elif elapsed <= horizon + 25:
             kept.append(item)
+    # Re-label retained raw observations with the current fee+slippage model.
+    # This preserves samples while making historical labels consistent with V16.
+    for sample in samples:
+        if "forward_return_gross_pct" in sample:
+            net = float(sample["forward_return_gross_pct"]) - 2 * COST * 100
+            sample["forward_return_net_pct"] = round(net, 4)
+            sample["label_bullish"] = int(net > 0.0)
+            sample["cost_model"] = "V16_FEE_SLIPPAGE"
     selected = sorted(signals, key=lambda x: (float(x.get("score", 0)), float(x.get("rvol", 0))), reverse=True)[:LEARNING_SYMBOL_LIMIT]
     bucket = int(stamp.timestamp() // 300)
     for signal in selected:
         symbol, price = signal.get("symbol"), float(signal.get("price_usdt") or 0)
         if not symbol or price <= 0 or any(x.get("symbol") == symbol and x.get("bucket") == bucket for x in kept):
             continue
-        for horizon in (15, 30):
+        # Avoid overlapping labels: 15m samples every 15m, 30m every 30m.
+        for horizon, cadence in ((15, 3), (30, 6)):
+            if bucket % cadence != 0:
+                continue
             kept.append({
                 "sample_id": f"{symbol}:{bucket}:{horizon}", "symbol": symbol, "bucket": bucket,
                 "observed_at": stamp.isoformat(timespec="seconds"), "entry_price": price,
                 "horizon_minutes": horizon, "features": learning_features(signal),
             })
     market = {
-        "schema_version": 2, "method": "forward_return_pattern_learning",
+        "schema_version": 3, "method": "non_overlapping_forward_return_pattern_learning",
         "tracked_symbols_limit": LEARNING_SYMBOL_LIMIT,
         "tracked_symbols": [x.get("symbol") for x in selected],
         "pending": kept[-2000:], "samples": samples[-LEARNING_MAX_SAMPLES:],
         "newly_labelled_this_scan": added, "last_collection_at": now(),
-        "label_rule": "15m/30m forward net return after estimated round-trip costs; separate from wallet PnL",
+        "label_rule": "15m/30m forward net return after V16 fee+slippage; bullish means net return > 0%; non-overlapping observation cadence",
+        "cost_model": {"fee_per_side_pct": FEE_PER_SIDE * 100, "slippage_per_side_pct": SLIPPAGE_PER_SIDE * 100, "round_trip_pct": 2 * COST * 100},
     }
     previous["market_learning"] = market
     save(LEARNING, previous)
@@ -1016,8 +1033,13 @@ def predict_pattern_probability(samples, signal, horizon=15):
     neighbours.sort(key=lambda x: x[0])
     nearest = neighbours[:min(25, len(neighbours))]
     weight_sum = sum(x[1] for x in nearest)
-    probability = sum(x[1] * x[2] for x in nearest) / weight_sum if weight_sum else 0.5
-    confidence = "HIGH" if len(nearest) >= 25 and len(training) >= 100 else ("MEDIUM" if len(nearest) >= 15 else "LOW")
+    weighted_positive = sum(x[1] * x[2] for x in nearest)
+    base_rate = sum(int(x.get("label_bullish", 0)) for x in training) / max(len(training), 1)
+    # Light prior smoothing prevents brittle 0%/100% outputs on small local neighbourhoods.
+    probability = (weighted_positive + 2.0 * base_rate) / (weight_sum + 2.0) if weight_sum else base_rate
+    positive = sum(int(x.get("label_bullish", 0)) for x in training)
+    negative = len(training) - positive
+    confidence = "HIGH" if len(training) >= 200 and positive >= 20 and negative >= 20 else ("MEDIUM" if len(training) >= 60 and positive >= 8 and negative >= 8 else "LOW")
     return {"status": "READY", "samples": len(training), "probability": round(probability, 4), "confidence": confidence, "source": source, "neighbours": len(nearest)}
 
 
@@ -1072,8 +1094,8 @@ def entry_quality_reasons(signal):
     reasons = []
     if signal.get("learning_blocked", False):
         reasons.append("Riwayat koin menunjukkan performa buruk")
-    if signal.get("ai_confidence") == "HIGH" and signal.get("ai_win_probability") is not None and float(signal["ai_win_probability"]) < 0.35:
-        reasons.append("AI menemukan pola historis dengan peluang bullish rendah")
+    # V16: pattern probability is advisory until it passes out-of-time calibration.
+    # It must not independently block an otherwise valid momentum/rebound setup.
     momentum_setup = (
         signal.get("status") == "SETUP KUAT" and signal.get("trend_1h") == "BULLISH"
         and float(signal.get("momentum_score", 0)) >= max(60, MIN_SCORE - 8)
@@ -1100,11 +1122,11 @@ def entry_quality_reasons(signal):
     return reasons
 
 def entry_quality_ok(signal):
-    """V13: configurable momentum continuation gate; rebound-only signals stay excluded."""
+    """V16: technical entry gate; AI probability is advisory until calibrated."""
     return not entry_quality_reasons(signal)
 
 def apply_momentum_timeout(wallet, signals, rate, price_map):
-    """Exit weak momentum after the configured short holding window; reversal exits sooner."""
+    """Lock a small profit on prolonged weakness; red positions follow the 15m loss timer or SL."""
     by_symbol = {item.get("symbol"): item for item in signals}
     keep = []
     closed_symbols = set()
@@ -1194,13 +1216,18 @@ def apply_momentum_timeout(wallet, signals, rate, price_map):
             continue
 
         if weak_hours >= MOMENTUM_WEAK_TIMEOUT_HOURS:
-            price = price_map.get(
-                position["symbol"],
-                position.get("last_price_usdt", position["entry_price_usdt"]),
-            )
-            close_position(wallet, position, float(price), rate, "MOMENTUM_WEAK_TIMEOUT")
-            closed_symbols.add(position["symbol"])
-            print(f"[AUTO SELL PAPER] {position['symbol']}: momentum weak for {weak_hours:.1f}h")
+            # Weak momentum may lock a modest net gain, but cannot force-close a losing trade.
+            if net_pnl_pct >= WEAK_PROFIT_LOCK_PCT:
+                price = price_map.get(
+                    position["symbol"],
+                    position.get("last_price_usdt", position["entry_price_usdt"]),
+                )
+                close_position(wallet, position, float(price), rate, "MOMENTUM_WEAK_PROFIT_LOCK")
+                closed_symbols.add(position["symbol"])
+                print(f"[AUTO SELL PAPER] {position['symbol']}: weak momentum, net profit {net_pnl_pct:.2f}%")
+            else:
+                position["momentum_state"] = "WEAK - LOSS TIMER / STOP LOSS ACTIVE"
+                keep.append(position)
         else:
             position["momentum_state"] = f"WEAK {weak_hours:.1f}/{MOMENTUM_WEAK_TIMEOUT_HOURS:g} JAM"
             keep.append(position)
@@ -1286,7 +1313,7 @@ def main():
         wallet = default_wallet(rate)
         save(LEARNING, {})
         print(
-            f"[RESET V13] Fresh paper wallet: "
+            f"[RESET V16] Fresh paper wallet: "
             f"${INITIAL_CASH_USD:.2f} = Rp{wallet['initial_cash_idr']:,.0f}; "
             "old positions, trades and learning history cleared."
         )
@@ -1296,8 +1323,8 @@ def main():
         wallet.setdefault("trades", [])
         wallet.setdefault("equity_history", [])
         wallet.setdefault("cash_idr", wallet.get("initial_cash_idr", 0))
-        wallet["agent_version"] = "14.0"
-        print("[INFO] V13 paper wallet retained; existing positions and cash preserved.")
+        wallet["agent_version"] = "16.0"
+        print("[INFO] V16 paper wallet retained; existing positions and cash preserved.")
 
     if fresh_wallet:
         price_map, closed_symbols = {}, set()
@@ -1325,7 +1352,7 @@ def main():
 
     save(SIGNALS, {
         "generated_at": now(),
-        "agent_version": "14.0",
+        "agent_version": "16.0",
         "currency": "IDR",
         "usd_idr": round(rate, 2),
         "universe_pairs_considered": universe_count,
@@ -1333,6 +1360,9 @@ def main():
             "initial_cash_usd": INITIAL_CASH_USD,
             "usdt_approx_usd": True,
             "cost_per_side_pct": COST * 100,
+            "fee_per_side_pct": FEE_PER_SIDE * 100,
+            "slippage_per_side_pct": SLIPPAGE_PER_SIDE * 100,
+            "cost_model_version": "V16_FEE_SLIPPAGE",
             "stop_loss_pct": SL * 100,
             "take_profit_pct": TP * 100,
             "signal_score_is_probability": False,
@@ -1355,8 +1385,12 @@ def main():
             "history_1h_candles": KLINES_1H_LIMIT,
             "closed_candles_only": True,
             "scan_interval_minutes": 5,
-            "strategy_version": "V14_AI_PATTERN_LEARNING",
-            "ai_model": "distance_weighted_nearest_patterns_from_15m_30m_forward_market_labels",
+            "strategy_version": "V16_CALIBRATED_PATTERN_LEARNING",
+            "ai_model": "smoothed_distance_weighted_nearest_patterns_non_overlapping_labels",
+            "ai_entry_gate_enabled": False,
+            "ai_probability_role": "advisory_until_out_of_time_calibration",
+            "ai_label_bullish_net_threshold_pct": 0.0,
+            "ai_observation_cadence_minutes": {"15m": 15, "30m": 30},
             "ai_min_training_trades": 0,
             "ai_learning_symbols": LEARNING_SYMBOL_LIMIT,
             "ai_min_per_coin_samples": LEARNING_MIN_COIN_SAMPLES,
@@ -1365,11 +1399,14 @@ def main():
             "ai_cold_start_policy": "configurable_confirmed_momentum_rules",
             "risk_check_interval_minutes": 5,
             "max_momentum_weak_hours": MOMENTUM_WEAK_TIMEOUT_HOURS,
+            "weak_profit_lock_net_pct": WEAK_PROFIT_LOCK_PCT,
+            "weak_timeout_closes_losing_positions": False,
             "strong_pump_only_entry": False,
             "risk_candle_interval": "1m",
             "stop_loss_priority_if_both_hit_same_candle": True,
             "trailing_stop_enabled": True,
             "momentum_timeout_exit_enabled": True,
+            "momentum_timeout_profit_only": True,
             "cash_reserve_enabled": False,
             "entry_quality_gate_enabled": True,
             "entry_gate_uses_configured_momentum_thresholds": True,
