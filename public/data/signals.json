@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-25T11:56:06+07:00",
-  "agent_version": "12.0",
+  "generated_at": "2026-12-25T11:57:27+07:00",
+  "agent_version": "14.0",
   "currency": "IDR",
   "usd_idr": 18428.69,
   "universe_pairs_considered": 119,
@@ -30,9 +30,16 @@
     "history_1h_candles": 720,
     "closed_candles_only": true,
     "scan_interval_minutes": 5,
-    "strategy_version": "V13_AI_SCALPING",
-    "ai_model": "online_logistic_regression_from_closed_paper_trades",
-    "ai_min_training_trades": 20,
+    "strategy_version": "V14_AI_PATTERN_LEARNING",
+    "ai_model": "distance_weighted_nearest_patterns_from_15m_30m_forward_market_labels",
+    "ai_min_training_trades": 0,
+    "ai_learning_symbols": 20,
+    "ai_min_per_coin_samples": 8,
+    "ai_min_global_samples": 60,
+    "ai_observation_horizons_minutes": [
+      15,
+      30
+    ],
     "ai_cold_start_policy": "configurable_confirmed_momentum_rules",
     "risk_check_interval_minutes": 5,
     "max_momentum_weak_hours": 0.17,
@@ -96,7 +103,7 @@
         "Struktur higher low mulai terbentuk",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:55+07:00",
+      "analyzed_at": "2026-12-25T11:57:11+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -104,9 +111,13 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": true,
       "entry_filter_reasons": []
     },
@@ -119,7 +130,7 @@
       "status": "SETUP KUAT",
       "price_usdt": 0.1346,
       "price_idr": 2480.5016042772004,
-      "change_24h_pct": 7.772,
+      "change_24h_pct": 7.779,
       "change_7d_pct": 14.017,
       "change_30d_pct": 38.525,
       "trend_1h": "BULLISH",
@@ -154,7 +165,7 @@
         "Struktur higher low mulai terbentuk",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:34+07:00",
+      "analyzed_at": "2026-12-25T11:56:42+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -162,12 +173,16 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "RVOL di bawah 1.25x"
+        "Volume terlalu sepi"
       ]
     },
     {
@@ -179,7 +194,7 @@
       "status": "SETUP KUAT",
       "price_usdt": 1.3277,
       "price_idr": 24467.771025251404,
-      "change_24h_pct": 7.436,
+      "change_24h_pct": 7.659,
       "change_7d_pct": 9.221,
       "change_30d_pct": 7.682,
       "trend_1h": "BULLISH",
@@ -214,7 +229,7 @@
         "Harga mulai pulih terhadap EMA9",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:56:02+07:00",
+      "analyzed_at": "2026-12-25T11:57:21+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -222,13 +237,15 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
-      "entry_eligible": false,
-      "entry_filter_reasons": [
-        "Momentum 15 menit belum cukup positif"
-      ]
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
+      "entry_eligible": true,
+      "entry_filter_reasons": []
     },
     {
       "symbol": "SENTUSDT",
@@ -239,7 +256,7 @@
       "status": "SETUP KUAT",
       "price_usdt": 0.02847,
       "price_idr": 524.66478955254,
-      "change_24h_pct": 6.238,
+      "change_24h_pct": 6.089,
       "change_7d_pct": 3.659,
       "change_30d_pct": 47.706,
       "trend_1h": "BULLISH",
@@ -273,7 +290,7 @@
         "Struktur higher low mulai terbentuk",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:56:03+07:00",
+      "analyzed_at": "2026-12-25T11:57:22+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -281,9 +298,13 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": true,
       "entry_filter_reasons": []
     },
@@ -296,7 +317,7 @@
       "status": "KANDIDAT REBOUND",
       "price_usdt": 0.02593,
       "price_idr": 477.8559182682601,
-      "change_24h_pct": 4.43,
+      "change_24h_pct": 4.512,
       "change_7d_pct": 5.346,
       "change_30d_pct": -41.472,
       "trend_1h": "BULLISH",
@@ -330,7 +351,7 @@
         "Struktur higher low mulai terbentuk",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:45+07:00",
+      "analyzed_at": "2026-12-25T11:56:57+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -338,16 +359,18 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "RVOL di bawah 1.25x",
-        "Momentum 30 menit belum cukup positif",
-        "RSI di luar rentang momentum sehat"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Volume terlalu sepi",
+        "Momentum 15m/30m belum positif"
       ]
     },
     {
@@ -392,7 +415,7 @@
         "Struktur higher low mulai terbentuk",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:50+07:00",
+      "analyzed_at": "2026-12-25T11:57:04+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -400,16 +423,17 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "RVOL di bawah 1.25x",
-        "Momentum 30 menit belum cukup positif",
-        "RSI di luar rentang momentum sehat"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Volume terlalu sepi"
       ]
     },
     {
@@ -421,7 +445,7 @@
       "status": "KANDIDAT REBOUND",
       "price_usdt": 0.00672,
       "price_idr": 123.84079331904002,
-      "change_24h_pct": 5.66,
+      "change_24h_pct": 5.827,
       "change_7d_pct": 0.449,
       "change_30d_pct": -22.962,
       "trend_1h": "BULLISH",
@@ -453,7 +477,7 @@
         "Harga mulai pulih terhadap EMA9",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:56:06+07:00",
+      "analyzed_at": "2026-12-25T11:57:26+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -461,16 +485,18 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "RVOL di bawah 1.25x",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Volume terlalu sepi",
+        "Momentum 15m/30m belum positif"
       ]
     },
     {
@@ -482,7 +508,7 @@
       "status": "KANDIDAT REBOUND",
       "price_usdt": 0.000283,
       "price_idr": 5.215319123406,
-      "change_24h_pct": -1.049,
+      "change_24h_pct": -0.702,
       "change_7d_pct": -2.069,
       "change_30d_pct": 1.068,
       "trend_1h": "BULLISH",
@@ -515,7 +541,7 @@
         "Harga mulai pulih terhadap EMA9",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:56:04+07:00",
+      "analyzed_at": "2026-12-25T11:57:24+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -523,15 +549,16 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "RVOL di bawah 1.25x",
-        "Momentum 30 menit belum cukup positif"
+        "Belum ada momentum naik atau rebound terkonfirmasi"
       ]
     },
     {
@@ -576,7 +603,7 @@
         "Harga mulai pulih terhadap EMA9",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:53+07:00",
+      "analyzed_at": "2026-12-25T11:57:07+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -584,15 +611,17 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Momentum 15m/30m belum positif"
       ]
     },
     {
@@ -604,7 +633,7 @@
       "status": "KANDIDAT REBOUND",
       "price_usdt": 0.001082,
       "price_idr": 19.939842019524004,
-      "change_24h_pct": 2.846,
+      "change_24h_pct": 1.881,
       "change_7d_pct": 27.844,
       "change_30d_pct": 29.844,
       "trend_1h": "BEARISH",
@@ -637,7 +666,7 @@
         "Struktur higher low mulai terbentuk",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:39+07:00",
+      "analyzed_at": "2026-12-25T11:56:48+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -645,16 +674,17 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "Tren 1 jam belum bullish",
-        "RVOL di bawah 1.25x",
-        "Momentum 30 menit belum cukup positif"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Volume terlalu sepi"
       ]
     },
     {
@@ -695,7 +725,7 @@
         "Potensi bullish divergence RSI",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:56:04+07:00",
+      "analyzed_at": "2026-12-25T11:57:23+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -703,17 +733,19 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "RVOL di bawah 1.25x",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif",
-        "RSI di luar rentang momentum sehat"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Volume terlalu sepi",
+        "Momentum 15m/30m belum positif",
+        "RSI di luar rentang yang dipantau"
       ]
     },
     {
@@ -753,7 +785,7 @@
         "Struktur higher low mulai terbentuk",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:48+07:00",
+      "analyzed_at": "2026-12-25T11:57:01+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -761,18 +793,19 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "RVOL di bawah 1.25x",
-        "Tekanan beli di bawah 55%",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif",
-        "RSI di luar rentang momentum sehat"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Volume terlalu sepi",
+        "Tekanan beli belum dominan",
+        "Momentum 15m/30m belum positif"
       ]
     },
     {
@@ -784,7 +817,7 @@
       "status": "KANDIDAT REBOUND",
       "price_usdt": 3.89e-06,
       "price_idr": 0.07168760208498001,
-      "change_24h_pct": -0.512,
+      "change_24h_pct": -0.767,
       "change_7d_pct": 4.011,
       "change_30d_pct": 11.461,
       "trend_1h": "BEARISH",
@@ -816,7 +849,7 @@
         "Harga mulai pulih terhadap EMA9",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:37+07:00",
+      "analyzed_at": "2026-12-25T11:56:45+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -824,17 +857,18 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "Tren 1 jam belum bullish",
-        "RVOL di bawah 1.25x",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Volume terlalu sepi",
+        "Momentum 15m/30m belum positif"
       ]
     },
     {
@@ -874,7 +908,7 @@
         "Struktur higher low mulai terbentuk",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:54+07:00",
+      "analyzed_at": "2026-12-25T11:57:09+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -882,18 +916,18 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "RVOL di bawah 1.25x",
-        "Tekanan beli di bawah 55%",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif",
-        "RSI di luar rentang momentum sehat"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Volume terlalu sepi",
+        "Momentum 15m/30m belum positif"
       ]
     },
     {
@@ -905,7 +939,7 @@
       "status": "KANDIDAT REBOUND",
       "price_usdt": 0.008804,
       "price_idr": 162.246182199528,
-      "change_24h_pct": 4.97,
+      "change_24h_pct": 4.983,
       "change_7d_pct": 9.169,
       "change_30d_pct": -7.603,
       "trend_1h": "BULLISH",
@@ -936,7 +970,7 @@
         "Harga mulai pulih terhadap EMA9",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:48+07:00",
+      "analyzed_at": "2026-12-25T11:57:01+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -944,16 +978,17 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "RVOL di bawah 1.25x",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Volume terlalu sepi"
       ]
     },
     {
@@ -996,7 +1031,7 @@
         "Struktur higher low mulai terbentuk",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:51+07:00",
+      "analyzed_at": "2026-12-25T11:57:05+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -1004,16 +1039,16 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "RVOL di bawah 1.25x",
-        "Momentum 30 menit belum cukup positif",
-        "RSI di luar rentang momentum sehat"
+        "Momentum 15m/30m belum positif"
       ]
     },
     {
@@ -1025,7 +1060,7 @@
       "status": "KANDIDAT REBOUND",
       "price_usdt": 0.01876,
       "price_idr": 345.72221468232,
-      "change_24h_pct": 8.817,
+      "change_24h_pct": 8.638,
       "change_7d_pct": 8.29,
       "change_30d_pct": -30.968,
       "trend_1h": "BULLISH",
@@ -1058,7 +1093,7 @@
         "Struktur higher low mulai terbentuk",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:51+07:00",
+      "analyzed_at": "2026-12-25T11:57:05+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -1066,16 +1101,18 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "RVOL di bawah 1.25x",
-        "Tekanan beli di bawah 55%",
-        "Momentum 30 menit belum cukup positif"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Tekanan beli belum dominan",
+        "Momentum 15m/30m belum positif"
       ]
     },
     {
@@ -1087,7 +1124,7 @@
       "status": "KANDIDAT REBOUND",
       "price_usdt": 0.00714,
       "price_idr": 131.58084290148,
-      "change_24h_pct": 4.539,
+      "change_24h_pct": 4.692,
       "change_7d_pct": 6.278,
       "change_30d_pct": -6.324,
       "trend_1h": "BEARISH",
@@ -1120,7 +1157,7 @@
         "Struktur higher low mulai terbentuk",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:44+07:00",
+      "analyzed_at": "2026-12-25T11:56:56+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -1128,15 +1165,17 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "Tren 1 jam belum bullish",
-        "RVOL di bawah 1.25x"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Volume terlalu sepi"
       ]
     },
     {
@@ -1148,7 +1187,7 @@
       "status": "KANDIDAT REBOUND",
       "price_usdt": 0.1118,
       "price_idr": 2060.3274840876,
-      "change_24h_pct": 3.911,
+      "change_24h_pct": 4.097,
       "change_7d_pct": 9.037,
       "change_30d_pct": 42.674,
       "trend_1h": "BULLISH",
@@ -1182,7 +1221,7 @@
         "Struktur higher low mulai terbentuk",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:45+07:00",
+      "analyzed_at": "2026-12-25T11:56:57+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -1190,15 +1229,17 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "RVOL di bawah 1.25x",
-        "Momentum 30 menit belum cukup positif"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Volume terlalu sepi"
       ]
     },
     {
@@ -1210,7 +1251,7 @@
       "status": "KANDIDAT REBOUND",
       "price_usdt": 0.2417,
       "price_idr": 4454.2142477994,
-      "change_24h_pct": 2.414,
+      "change_24h_pct": 2.457,
       "change_7d_pct": -1.705,
       "change_30d_pct": -24.829,
       "trend_1h": "BULLISH",
@@ -1239,7 +1280,7 @@
         "Struktur higher low mulai terbentuk",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:56+07:00",
+      "analyzed_at": "2026-12-25T11:57:12+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -1247,17 +1288,18 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "RVOL di bawah 1.25x",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif",
-        "RSI di luar rentang momentum sehat"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Volume terlalu sepi",
+        "Momentum 15m/30m belum positif"
       ]
     },
     {
@@ -1269,7 +1311,7 @@
       "status": "KANDIDAT REBOUND",
       "price_usdt": 0.0657,
       "price_idr": 1210.7648989674,
-      "change_24h_pct": 2.656,
+      "change_24h_pct": 2.496,
       "change_7d_pct": 2.022,
       "change_30d_pct": -3.953,
       "trend_1h": "BULLISH",
@@ -1303,7 +1345,7 @@
         "Harga mulai pulih terhadap EMA9",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:55+07:00",
+      "analyzed_at": "2026-12-25T11:57:10+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -1311,15 +1353,18 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "RVOL di bawah 1.25x",
-        "Momentum 30 menit belum cukup positif"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Volume terlalu sepi",
+        "Momentum 15m/30m belum positif"
       ]
     },
     {
@@ -1331,7 +1376,7 @@
       "status": "KANDIDAT REBOUND",
       "price_usdt": 56.82,
       "price_idr": 1047118.1363672401,
-      "change_24h_pct": -1.251,
+      "change_24h_pct": -1.303,
       "change_7d_pct": -0.211,
       "change_30d_pct": 6.062,
       "trend_1h": "BEARISH",
@@ -1359,7 +1404,7 @@
         "Harga konsolidasi dalam range sempit",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:58+07:00",
+      "analyzed_at": "2026-12-25T11:57:16+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -1367,17 +1412,18 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "Tren 1 jam belum bullish",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif",
-        "RSI di luar rentang momentum sehat"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Momentum 15m/30m belum positif",
+        "RSI di luar rentang yang dipantau"
       ]
     },
     {
@@ -1389,7 +1435,7 @@
       "status": "KANDIDAT REBOUND",
       "price_usdt": 0.5299,
       "price_idr": 9765.362556511802,
-      "change_24h_pct": -1.394,
+      "change_24h_pct": -1.376,
       "change_7d_pct": 11.613,
       "change_30d_pct": 21.034,
       "trend_1h": "BEARISH",
@@ -1417,7 +1463,7 @@
         "Harga konsolidasi dalam range sempit",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:56:00+07:00",
+      "analyzed_at": "2026-12-25T11:57:18+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -1425,17 +1471,18 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "Tren 1 jam belum bullish",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif",
-        "RSI di luar rentang momentum sehat"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Momentum 15m/30m belum positif",
+        "RSI di luar rentang yang dipantau"
       ]
     },
     {
@@ -1447,7 +1494,7 @@
       "status": "KANDIDAT REBOUND",
       "price_usdt": 0.01047,
       "price_idr": 192.94837887654003,
-      "change_24h_pct": -7.105,
+      "change_24h_pct": -7.022,
       "change_7d_pct": 1.63,
       "change_30d_pct": -13.399,
       "trend_1h": "BEARISH",
@@ -1474,7 +1521,7 @@
         "Ada rejection dari harga bawah",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:59+07:00",
+      "analyzed_at": "2026-12-25T11:57:17+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -1482,18 +1529,18 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "Tren 1 jam belum bullish",
-        "RVOL di bawah 1.25x",
-        "Tekanan beli di bawah 55%",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Tekanan beli belum dominan",
+        "Momentum 15m/30m belum positif"
       ]
     },
     {
@@ -1505,7 +1552,7 @@
       "status": "KANDIDAT REBOUND",
       "price_usdt": 49337.29,
       "price_idr": 909221597.2933838,
-      "change_24h_pct": 4.352,
+      "change_24h_pct": 4.527,
       "change_7d_pct": 10.347,
       "change_30d_pct": -16.54,
       "trend_1h": "BULLISH",
@@ -1535,7 +1582,7 @@
         "Harga mulai pulih terhadap EMA9",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:32+07:00",
+      "analyzed_at": "2026-12-25T11:56:38+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -1543,17 +1590,17 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "RVOL di bawah 1.25x",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif",
-        "RSI di luar rentang momentum sehat"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Volume terlalu sepi"
       ]
     },
     {
@@ -1565,7 +1612,7 @@
       "status": "KANDIDAT REBOUND",
       "price_usdt": 2.98,
       "price_idr": 54917.49465636,
-      "change_24h_pct": -2.932,
+      "change_24h_pct": -2.614,
       "change_7d_pct": 17.323,
       "change_30d_pct": 1.706,
       "trend_1h": "BEARISH",
@@ -1597,7 +1644,7 @@
         "Harga mulai pulih terhadap EMA9",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:57+07:00",
+      "analyzed_at": "2026-12-25T11:57:14+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -1605,16 +1652,18 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "Tren 1 jam belum bullish",
-        "RVOL di bawah 1.25x",
-        "Momentum 30 menit belum cukup positif"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Volume terlalu sepi",
+        "Momentum 15m/30m belum positif"
       ]
     },
     {
@@ -1626,7 +1675,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 0.0275,
       "price_idr": 506.78896075500006,
-      "change_24h_pct": -1.576,
+      "change_24h_pct": -1.723,
       "change_7d_pct": 13.739,
       "change_30d_pct": 11.738,
       "trend_1h": "BEARISH",
@@ -1657,7 +1706,7 @@
         "Struktur higher low mulai terbentuk",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:58+07:00",
+      "analyzed_at": "2026-12-25T11:57:15+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -1665,16 +1714,18 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "Tren 1 jam belum bullish",
-        "RVOL di bawah 1.25x",
-        "Tekanan beli di bawah 55%"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Volume terlalu sepi",
+        "Tekanan beli belum dominan"
       ]
     },
     {
@@ -1686,7 +1737,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 156.92,
       "price_idr": 2891829.95351544,
-      "change_24h_pct": 1.982,
+      "change_24h_pct": 1.923,
       "change_7d_pct": 13.622,
       "change_30d_pct": 96.849,
       "trend_1h": "BULLISH",
@@ -1717,7 +1768,7 @@
         "Struktur higher low mulai terbentuk",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:38+07:00",
+      "analyzed_at": "2026-12-25T11:56:47+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -1725,16 +1776,18 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "RVOL di bawah 1.25x",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Volume terlalu sepi",
+        "Momentum 15m/30m belum positif"
       ]
     },
     {
@@ -1778,7 +1831,7 @@
         "Harga mulai pulih terhadap EMA9",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:47+07:00",
+      "analyzed_at": "2026-12-25T11:56:59+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -1786,15 +1839,16 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "RVOL di bawah 1.25x",
-        "Momentum 15 menit belum cukup positif"
+        "Belum ada momentum naik atau rebound terkonfirmasi"
       ]
     },
     {
@@ -1806,7 +1860,7 @@
       "status": "WATCH - JANGAN KEJAR",
       "price_usdt": 0.01835,
       "price_idr": 338.1664519947001,
-      "change_24h_pct": 20.792,
+      "change_24h_pct": 22.017,
       "change_7d_pct": 22.951,
       "change_30d_pct": -7.355,
       "trend_1h": "BULLISH",
@@ -1838,7 +1892,7 @@
         "Konteks 1h tidak terlalu lemah",
         "Kenaikan 15m 4.02% melewati batas entry"
       ],
-      "analyzed_at": "2026-12-25T11:55:39+07:00",
+      "analyzed_at": "2026-12-25T11:56:48+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -1846,16 +1900,19 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "Tekanan beli di bawah 55%",
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Tekanan beli belum dominan",
         "Harga terlalu naik dalam 15 menit",
-        "RSI di luar rentang momentum sehat"
+        "RSI di luar rentang yang dipantau"
       ]
     },
     {
@@ -1867,7 +1924,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 0.04181,
       "price_idr": 770.50350724242,
-      "change_24h_pct": -0.262,
+      "change_24h_pct": -0.215,
       "change_7d_pct": -9.276,
       "change_30d_pct": -58.815,
       "trend_1h": "BEARISH",
@@ -1896,7 +1953,7 @@
         "Struktur higher low mulai terbentuk",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:58+07:00",
+      "analyzed_at": "2026-12-25T11:57:15+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -1904,18 +1961,19 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "Tren 1 jam belum bullish",
-        "RVOL di bawah 1.25x",
-        "Tekanan beli di bawah 55%",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Volume terlalu sepi",
+        "Tekanan beli belum dominan",
+        "Momentum 15m/30m belum positif"
       ]
     },
     {
@@ -1927,7 +1985,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 0.001288,
       "price_idr": 23.736152052816003,
-      "change_24h_pct": 4.542,
+      "change_24h_pct": 4.785,
       "change_7d_pct": -6.739,
       "change_30d_pct": 68.235,
       "trend_1h": "BEARISH",
@@ -1954,7 +2012,7 @@
         "Harga mulai pulih terhadap EMA9",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:56:01+07:00",
+      "analyzed_at": "2026-12-25T11:57:19+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -1962,18 +2020,18 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "Tren 1 jam belum bullish",
-        "RVOL di bawah 1.25x",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif",
-        "RSI di luar rentang momentum sehat"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Volume terlalu sepi",
+        "Momentum 15m/30m belum positif"
       ]
     },
     {
@@ -1985,7 +2043,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 0.1665,
       "price_idr": 3068.3767987530005,
-      "change_24h_pct": -21.688,
+      "change_24h_pct": -21.408,
       "change_7d_pct": 58.349,
       "change_30d_pct": 43.603,
       "trend_1h": "BEARISH",
@@ -2016,7 +2074,7 @@
         "Struktur higher low mulai terbentuk",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:44+07:00",
+      "analyzed_at": "2026-12-25T11:56:56+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -2024,15 +2082,16 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "Tren 1 jam belum bullish",
-        "RVOL di bawah 1.25x"
+        "Belum ada momentum naik atau rebound terkonfirmasi"
       ]
     },
     {
@@ -2044,7 +2103,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 0.4417,
       "price_idr": 8139.9521441994,
-      "change_24h_pct": 0.045,
+      "change_24h_pct": 0.091,
       "change_7d_pct": 1.937,
       "change_30d_pct": -17.318,
       "trend_1h": "BEARISH",
@@ -2070,7 +2129,7 @@
         "Struktur higher low mulai terbentuk",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:51+07:00",
+      "analyzed_at": "2026-12-25T11:57:05+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -2078,19 +2137,18 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "Tren 1 jam belum bullish",
-        "RVOL di bawah 1.25x",
-        "Tekanan beli di bawah 55%",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif",
-        "RSI di luar rentang momentum sehat"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Tekanan beli belum dominan",
+        "Momentum 15m/30m belum positif"
       ]
     },
     {
@@ -2102,7 +2160,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 1564.05,
       "price_idr": 28823391.7843221,
-      "change_24h_pct": 1.931,
+      "change_24h_pct": 2.101,
       "change_7d_pct": 9.552,
       "change_30d_pct": -5.569,
       "trend_1h": "BULLISH",
@@ -2131,7 +2189,7 @@
         "Harga konsolidasi dalam range sempit",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:32+07:00",
+      "analyzed_at": "2026-12-25T11:56:39+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -2139,17 +2197,18 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "RVOL di bawah 1.25x",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif",
-        "RSI di luar rentang momentum sehat"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Volume terlalu sepi",
+        "Momentum 15m/30m belum positif"
       ]
     },
     {
@@ -2189,7 +2248,7 @@
         "Struktur higher low mulai terbentuk",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:56+07:00",
+      "analyzed_at": "2026-12-25T11:57:13+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -2197,17 +2256,18 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "Tren 1 jam belum bullish",
-        "RVOL di bawah 1.25x",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Volume terlalu sepi",
+        "Momentum 15m/30m belum positif"
       ]
     },
     {
@@ -2219,7 +2279,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 0.06531,
       "price_idr": 1203.5777100694202,
-      "change_24h_pct": 20.386,
+      "change_24h_pct": 20.695,
       "change_7d_pct": 55.372,
       "change_30d_pct": 121.327,
       "trend_1h": "BULLISH",
@@ -2249,7 +2309,7 @@
         "Harga mulai pulih terhadap EMA9",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:34+07:00",
+      "analyzed_at": "2026-12-25T11:56:41+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -2257,15 +2317,17 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "RVOL di bawah 1.25x",
-        "Momentum 30 menit belum cukup positif"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Volume terlalu sepi"
       ]
     },
     {
@@ -2277,7 +2339,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 0.0808,
       "price_idr": 1489.0381101456,
-      "change_24h_pct": 1.253,
+      "change_24h_pct": 1.631,
       "change_7d_pct": -11.184,
       "change_30d_pct": -23.585,
       "trend_1h": "BULLISH",
@@ -2305,7 +2367,7 @@
         "Ada rejection dari harga bawah",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:45+07:00",
+      "analyzed_at": "2026-12-25T11:56:56+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -2313,17 +2375,18 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "RVOL di bawah 1.25x",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif",
-        "RSI di luar rentang momentum sehat"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Volume terlalu sepi",
+        "Momentum 15m/30m belum positif"
       ]
     },
     {
@@ -2335,7 +2398,7 @@
       "status": "WATCH",
       "price_usdt": 0.04384,
       "price_idr": 807.91374689088,
-      "change_24h_pct": 16.715,
+      "change_24h_pct": 16.636,
       "change_7d_pct": 24.993,
       "change_30d_pct": 37.713,
       "trend_1h": "BULLISH",
@@ -2366,7 +2429,7 @@
         "Struktur higher low mulai terbentuk",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:56:05+07:00",
+      "analyzed_at": "2026-12-25T11:57:25+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -2374,15 +2437,17 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "RVOL di bawah 1.25x",
-        "Tekanan beli di bawah 55%"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Tekanan beli belum dominan"
       ]
     },
     {
@@ -2394,7 +2459,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 0.16894,
       "price_idr": 3113.3428010890802,
-      "change_24h_pct": -1.245,
+      "change_24h_pct": -1.163,
       "change_7d_pct": 4.053,
       "change_30d_pct": 14.268,
       "trend_1h": "BEARISH",
@@ -2423,7 +2488,7 @@
         "Struktur higher low mulai terbentuk",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:56:06+07:00",
+      "analyzed_at": "2026-12-25T11:57:27+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -2431,16 +2496,16 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "Tren 1 jam belum bullish",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif"
+        "Belum ada momentum naik atau rebound terkonfirmasi"
       ]
     },
     {
@@ -2452,7 +2517,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 3.24e-06,
       "price_idr": 0.059708953921680005,
-      "change_24h_pct": 1.254,
+      "change_24h_pct": 1.887,
       "change_7d_pct": 1.254,
       "change_30d_pct": -7.977,
       "trend_1h": "BULLISH",
@@ -2483,7 +2548,7 @@
         "Harga mulai pulih terhadap EMA9",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:55+07:00",
+      "analyzed_at": "2026-12-25T11:57:11+07:00",
       "coin_learning": {
         "closed_trades": 1,
         "win_rate_pct": 0.0,
@@ -2491,16 +2556,18 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "RVOL di bawah 1.25x",
-        "Tekanan beli di bawah 55%",
-        "Momentum 30 menit belum cukup positif"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Volume terlalu sepi",
+        "Tekanan beli belum dominan"
       ]
     },
     {
@@ -2512,7 +2579,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 1.457,
       "price_idr": 26850.600575274002,
-      "change_24h_pct": 2.317,
+      "change_24h_pct": 2.46,
       "change_7d_pct": -0.411,
       "change_30d_pct": -26.727,
       "trend_1h": "BEARISH",
@@ -2541,7 +2608,7 @@
         "Harga mulai pulih terhadap EMA9",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:51+07:00",
+      "analyzed_at": "2026-12-25T11:57:06+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -2549,17 +2616,18 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "Tren 1 jam belum bullish",
-        "RVOL di bawah 1.25x",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Volume terlalu sepi",
+        "Momentum 15m/30m belum positif"
       ]
     },
     {
@@ -2603,7 +2671,7 @@
         "Harga mulai pulih terhadap EMA9",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:56:04+07:00",
+      "analyzed_at": "2026-12-25T11:57:24+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -2611,16 +2679,18 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "RVOL di bawah 1.25x",
-        "Tekanan beli di bawah 55%",
-        "Momentum 30 menit belum cukup positif"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Volume terlalu sepi",
+        "Tekanan beli belum dominan"
       ]
     },
     {
@@ -2632,7 +2702,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 2.28,
       "price_idr": 42017.41201896,
-      "change_24h_pct": 3.541,
+      "change_24h_pct": 3.677,
       "change_7d_pct": 2.655,
       "change_30d_pct": -11.623,
       "trend_1h": "BULLISH",
@@ -2658,7 +2728,7 @@
         "Potensi bullish divergence RSI",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:53+07:00",
+      "analyzed_at": "2026-12-25T11:57:08+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -2666,18 +2736,19 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "RVOL di bawah 1.25x",
-        "Tekanan beli di bawah 55%",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif",
-        "RSI di luar rentang momentum sehat"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Volume terlalu sepi",
+        "Tekanan beli belum dominan",
+        "Momentum 15m/30m belum positif"
       ]
     },
     {
@@ -2689,7 +2760,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 0.00502,
       "price_idr": 92.51202119964002,
-      "change_24h_pct": 8.855,
+      "change_24h_pct": 8.639,
       "change_7d_pct": 5.451,
       "change_30d_pct": -43.228,
       "trend_1h": "BULLISH",
@@ -2716,7 +2787,7 @@
         "Potensi bullish divergence RSI",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:41+07:00",
+      "analyzed_at": "2026-12-25T11:56:52+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -2724,17 +2795,18 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "Tekanan beli di bawah 55%",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif",
-        "RSI di luar rentang momentum sehat"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Tekanan beli belum dominan",
+        "Momentum 15m/30m belum positif"
       ]
     },
     {
@@ -2746,7 +2818,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 5.145,
       "price_idr": 94815.60738489,
-      "change_24h_pct": 3.106,
+      "change_24h_pct": 3.208,
       "change_7d_pct": 8.174,
       "change_30d_pct": -11.033,
       "trend_1h": "BEARISH",
@@ -2773,7 +2845,7 @@
         "Struktur higher low mulai terbentuk",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:40+07:00",
+      "analyzed_at": "2026-12-25T11:56:50+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -2781,18 +2853,19 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "Tren 1 jam belum bullish",
-        "RVOL di bawah 1.25x",
-        "Tekanan beli di bawah 55%",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Volume terlalu sepi",
+        "Tekanan beli belum dominan",
+        "Momentum 15m/30m belum positif"
       ]
     },
     {
@@ -2804,7 +2877,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 0.0895,
       "price_idr": 1649.367708639,
-      "change_24h_pct": -12.169,
+      "change_24h_pct": -12.071,
       "change_7d_pct": -5.769,
       "change_30d_pct": -6.864,
       "trend_1h": "BEARISH",
@@ -2834,7 +2907,7 @@
         "Struktur higher low mulai terbentuk",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:54+07:00",
+      "analyzed_at": "2026-12-25T11:57:09+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -2842,16 +2915,18 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "Tren 1 jam belum bullish",
-        "Tekanan beli di bawah 55%",
-        "Momentum 15 menit belum cukup positif"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Tekanan beli belum dominan",
+        "Momentum 15m/30m belum positif"
       ]
     },
     {
@@ -2863,7 +2938,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 184.5,
       "price_idr": 3400093.2094290005,
-      "change_24h_pct": 1.041,
+      "change_24h_pct": 1.095,
       "change_7d_pct": 2.446,
       "change_30d_pct": -6.684,
       "trend_1h": "BULLISH",
@@ -2894,7 +2969,7 @@
         "Harga mulai pulih terhadap EMA9",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:43+07:00",
+      "analyzed_at": "2026-12-25T11:56:54+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -2902,16 +2977,18 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "Tekanan beli di bawah 55%",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Tekanan beli belum dominan",
+        "Momentum 15m/30m belum positif"
       ]
     },
     {
@@ -2951,7 +3028,7 @@
         "Harga mulai pulih terhadap EMA9",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:53+07:00",
+      "analyzed_at": "2026-12-25T11:57:09+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -2959,18 +3036,18 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "RVOL di bawah 1.25x",
-        "Tekanan beli di bawah 55%",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif",
-        "RSI di luar rentang momentum sehat"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Volume terlalu sepi",
+        "Tekanan beli belum dominan"
       ]
     },
     {
@@ -2982,7 +3059,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 0.000574,
       "price_idr": 10.578067762668,
-      "change_24h_pct": -0.174,
+      "change_24h_pct": 0.349,
       "change_7d_pct": -1.721,
       "change_30d_pct": -32.981,
       "trend_1h": "BEARISH",
@@ -3010,7 +3087,7 @@
         "Struktur higher low mulai terbentuk",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:59+07:00",
+      "analyzed_at": "2026-12-25T11:57:17+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -3018,17 +3095,18 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "Tren 1 jam belum bullish",
-        "RVOL di bawah 1.25x",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Volume terlalu sepi",
+        "Momentum 15m/30m belum positif"
       ]
     },
     {
@@ -3040,7 +3118,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 0.162,
       "price_idr": 2985.447696084,
-      "change_24h_pct": -2.41,
+      "change_24h_pct": -2.424,
       "change_7d_pct": 0.0,
       "change_30d_pct": -24.651,
       "trend_1h": "BULLISH",
@@ -3071,7 +3149,7 @@
         "Harga mulai pulih terhadap EMA9",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:57+07:00",
+      "analyzed_at": "2026-12-25T11:57:14+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -3079,15 +3157,18 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "RVOL di bawah 1.25x",
-        "Momentum 15 menit belum cukup positif"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Volume terlalu sepi",
+        "Momentum 15m/30m belum positif"
       ]
     },
     {
@@ -3125,7 +3206,7 @@
         "Ada rejection dari harga bawah",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:55+07:00",
+      "analyzed_at": "2026-12-25T11:57:11+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -3133,17 +3214,19 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "Tekanan beli di bawah 55%",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif",
-        "RSI di luar rentang momentum sehat"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Tekanan beli belum dominan",
+        "Momentum 15m/30m belum positif",
+        "RSI di luar rentang yang dipantau"
       ]
     },
     {
@@ -3155,7 +3238,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 70.5,
       "price_idr": 1299222.6084810002,
-      "change_24h_pct": 2.77,
+      "change_24h_pct": 2.784,
       "change_7d_pct": 12.017,
       "change_30d_pct": 18.945,
       "trend_1h": "BULLISH",
@@ -3186,7 +3269,7 @@
         "Harga mulai pulih terhadap EMA9",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:35+07:00",
+      "analyzed_at": "2026-12-25T11:56:43+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -3194,17 +3277,17 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "RVOL di bawah 1.25x",
-        "Tekanan beli di bawah 55%",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Volume terlalu sepi"
       ]
     },
     {
@@ -3216,7 +3299,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 0.0463,
       "price_idr": 853.2483230166001,
-      "change_24h_pct": 16.08,
+      "change_24h_pct": 16.332,
       "change_7d_pct": 12.864,
       "change_30d_pct": 20.779,
       "trend_1h": "BULLISH",
@@ -3242,7 +3325,7 @@
         "Volume transaksi mulai meningkat",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:59+07:00",
+      "analyzed_at": "2026-12-25T11:57:16+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -3250,16 +3333,17 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "Tekanan beli di bawah 55%",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Momentum 15m/30m belum positif"
       ]
     },
     {
@@ -3271,7 +3355,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 0.000914,
       "price_idr": 16.843822186548,
-      "change_24h_pct": 11.858,
+      "change_24h_pct": 12.362,
       "change_7d_pct": -15.856,
       "change_30d_pct": -27.202,
       "trend_1h": "BULLISH",
@@ -3298,7 +3382,7 @@
         "Volume transaksi mulai meningkat",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:42+07:00",
+      "analyzed_at": "2026-12-25T11:56:52+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -3306,16 +3390,18 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif",
-        "RSI di luar rentang momentum sehat"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Momentum 15m/30m belum positif",
+        "RSI di luar rentang yang dipantau"
       ]
     },
     {
@@ -3327,7 +3413,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 0.1081,
       "price_idr": 1992.1413330042003,
-      "change_24h_pct": 1.502,
+      "change_24h_pct": 1.598,
       "change_7d_pct": 2.367,
       "change_30d_pct": -1.638,
       "trend_1h": "BEARISH",
@@ -3357,7 +3443,7 @@
         "Harga mulai pulih terhadap EMA9",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:38+07:00",
+      "analyzed_at": "2026-12-25T11:56:47+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -3365,18 +3451,19 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "Tren 1 jam belum bullish",
-        "RVOL di bawah 1.25x",
-        "Tekanan beli di bawah 55%",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Volume terlalu sepi",
+        "Tekanan beli belum dominan",
+        "Momentum 15m/30m belum positif"
       ]
     },
     {
@@ -3388,7 +3475,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 0.04374,
       "price_idr": 806.0708779426801,
-      "change_24h_pct": -0.951,
+      "change_24h_pct": -0.839,
       "change_7d_pct": -5.498,
       "change_30d_pct": 5.513,
       "trend_1h": "BEARISH",
@@ -3416,7 +3503,7 @@
         "Struktur higher low mulai terbentuk",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:46+07:00",
+      "analyzed_at": "2026-12-25T11:56:58+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -3424,16 +3511,18 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "Tren 1 jam belum bullish",
-        "RVOL di bawah 1.25x",
-        "Momentum 30 menit belum cukup positif"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Volume terlalu sepi",
+        "Momentum 15m/30m belum positif"
       ]
     },
     {
@@ -3445,7 +3534,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 0.03573,
       "price_idr": 658.45707519186,
-      "change_24h_pct": 0.028,
+      "change_24h_pct": 0.084,
       "change_7d_pct": 11.595,
       "change_30d_pct": -6.729,
       "trend_1h": "BEARISH",
@@ -3472,7 +3561,7 @@
         "Struktur higher low mulai terbentuk",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:49+07:00",
+      "analyzed_at": "2026-12-25T11:57:03+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -3480,18 +3569,20 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "Tren 1 jam belum bullish",
-        "RVOL di bawah 1.25x",
-        "Tekanan beli di bawah 55%",
-        "Momentum 30 menit belum cukup positif",
-        "RSI di luar rentang momentum sehat"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Volume terlalu sepi",
+        "Tekanan beli belum dominan",
+        "Momentum 15m/30m belum positif",
+        "RSI di luar rentang yang dipantau"
       ]
     },
     {
@@ -3503,7 +3594,7 @@
       "status": "WATCH",
       "price_usdt": 0.05588,
       "price_idr": 1029.79516825416,
-      "change_24h_pct": -3.869,
+      "change_24h_pct": -3.699,
       "change_7d_pct": -10.042,
       "change_30d_pct": 37.872,
       "trend_1h": "BEARISH",
@@ -3532,7 +3623,7 @@
         "Harga mulai pulih terhadap EMA9",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:54+07:00",
+      "analyzed_at": "2026-12-25T11:57:10+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -3540,17 +3631,16 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "Tren 1 jam belum bullish",
-        "RVOL di bawah 1.25x",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif"
+        "Belum ada momentum naik atau rebound terkonfirmasi"
       ]
     },
     {
@@ -3562,7 +3652,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 0.003125,
       "price_idr": 57.589654631250006,
-      "change_24h_pct": 12.374,
+      "change_24h_pct": 12.469,
       "change_7d_pct": 22.318,
       "change_30d_pct": 30.245,
       "trend_1h": "BULLISH",
@@ -3592,7 +3682,7 @@
         "Harga mulai pulih terhadap EMA9",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:35+07:00",
+      "analyzed_at": "2026-12-25T11:56:43+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -3600,16 +3690,17 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "RVOL di bawah 1.25x",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Volume terlalu sepi"
       ]
     },
     {
@@ -3621,7 +3712,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 87.7,
       "price_idr": 1616196.0675714002,
-      "change_24h_pct": 1.493,
+      "change_24h_pct": 1.458,
       "change_7d_pct": -3.126,
       "change_30d_pct": 17.139,
       "trend_1h": "BULLISH",
@@ -3649,7 +3740,7 @@
         "Struktur higher low mulai terbentuk",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:39+07:00",
+      "analyzed_at": "2026-12-25T11:56:49+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -3657,17 +3748,19 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "RVOL di bawah 1.25x",
-        "Tekanan beli di bawah 55%",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Volume terlalu sepi",
+        "Tekanan beli belum dominan",
+        "Momentum 15m/30m belum positif"
       ]
     },
     {
@@ -3679,7 +3772,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 38.55,
       "price_idr": 710425.9795311,
-      "change_24h_pct": -2.033,
+      "change_24h_pct": -1.957,
       "change_7d_pct": -7.015,
       "change_30d_pct": 27.885,
       "trend_1h": "BEARISH",
@@ -3703,7 +3796,7 @@
         "Potensi bullish divergence RSI",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:36+07:00",
+      "analyzed_at": "2026-12-25T11:56:43+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -3711,19 +3804,19 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "Tren 1 jam belum bullish",
-        "RVOL di bawah 1.25x",
-        "Tekanan beli di bawah 55%",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif",
-        "RSI di luar rentang momentum sehat"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Volume terlalu sepi",
+        "Tekanan beli belum dominan",
+        "Momentum 15m/30m belum positif"
       ]
     },
     {
@@ -3735,7 +3828,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 0.05709,
       "price_idr": 1052.0938825273802,
-      "change_24h_pct": 1.511,
+      "change_24h_pct": 1.636,
       "change_7d_pct": -3.62,
       "change_30d_pct": -23.883,
       "trend_1h": "BULLISH",
@@ -3760,7 +3853,7 @@
         "Potensi bullish divergence RSI",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:53+07:00",
+      "analyzed_at": "2026-12-25T11:57:08+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -3768,18 +3861,20 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "RVOL di bawah 1.25x",
-        "Tekanan beli di bawah 55%",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif",
-        "RSI di luar rentang momentum sehat"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Volume terlalu sepi",
+        "Tekanan beli belum dominan",
+        "Momentum 15m/30m belum positif",
+        "RSI di luar rentang yang dipantau"
       ]
     },
     {
@@ -3791,7 +3886,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 0.3654,
       "price_idr": 6733.8431367228,
-      "change_24h_pct": 3.282,
+      "change_24h_pct": 3.767,
       "change_7d_pct": 0.758,
       "change_30d_pct": -19.702,
       "trend_1h": "BULLISH",
@@ -3817,7 +3912,7 @@
         "Potensi bullish divergence RSI",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:49+07:00",
+      "analyzed_at": "2026-12-25T11:57:02+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -3825,17 +3920,19 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "Tekanan beli di bawah 55%",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif",
-        "RSI di luar rentang momentum sehat"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Tekanan beli belum dominan",
+        "Momentum 15m/30m belum positif",
+        "RSI di luar rentang yang dipantau"
       ]
     },
     {
@@ -3847,7 +3944,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 7.905,
       "price_idr": 145678.79035521002,
-      "change_24h_pct": 1.999,
+      "change_24h_pct": 1.894,
       "change_7d_pct": 4.865,
       "change_30d_pct": -9.662,
       "trend_1h": "BULLISH",
@@ -3872,7 +3969,7 @@
         "Potensi bullish divergence RSI",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:39+07:00",
+      "analyzed_at": "2026-12-25T11:56:48+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -3880,18 +3977,19 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "RVOL di bawah 1.25x",
-        "Tekanan beli di bawah 55%",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif",
-        "RSI di luar rentang momentum sehat"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Volume terlalu sepi",
+        "Tekanan beli belum dominan",
+        "Momentum 15m/30m belum positif"
       ]
     },
     {
@@ -3928,7 +4026,7 @@
         "Potensi bullish divergence RSI",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:46+07:00",
+      "analyzed_at": "2026-12-25T11:56:58+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -3936,18 +4034,18 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "Tren 1 jam belum bullish",
-        "RVOL di bawah 1.25x",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif",
-        "RSI di luar rentang momentum sehat"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Volume terlalu sepi",
+        "Momentum 15m/30m belum positif"
       ]
     },
     {
@@ -3959,7 +4057,7 @@
       "status": "WATCH",
       "price_usdt": 30.32,
       "price_idr": 558757.86509424,
-      "change_24h_pct": 4.839,
+      "change_24h_pct": 4.91,
       "change_7d_pct": 8.828,
       "change_30d_pct": -10.625,
       "trend_1h": "BULLISH",
@@ -3988,7 +4086,7 @@
         "Harga konsolidasi dalam range sempit",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:47+07:00",
+      "analyzed_at": "2026-12-25T11:57:00+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -3996,16 +4094,18 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "RVOL di bawah 1.25x",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Volume terlalu sepi",
+        "Momentum 15m/30m belum positif"
       ]
     },
     {
@@ -4017,7 +4117,7 @@
       "status": "WATCH",
       "price_usdt": 61.35,
       "price_idr": 1130600.0997207002,
-      "change_24h_pct": 3.632,
+      "change_24h_pct": 3.822,
       "change_7d_pct": 10.693,
       "change_30d_pct": -10.547,
       "trend_1h": "BULLISH",
@@ -4046,7 +4146,7 @@
         "Harga konsolidasi dalam range sempit",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:33+07:00",
+      "analyzed_at": "2026-12-25T11:56:39+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -4054,16 +4154,18 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "RVOL di bawah 1.25x",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Volume terlalu sepi",
+        "Momentum 15m/30m belum positif"
       ]
     },
     {
@@ -4075,7 +4177,7 @@
       "status": "WATCH",
       "price_usdt": 4.523,
       "price_idr": 83352.962527086,
-      "change_24h_pct": 3.006,
+      "change_24h_pct": 3.053,
       "change_7d_pct": 13.051,
       "change_30d_pct": -2.274,
       "trend_1h": "BULLISH",
@@ -4104,7 +4206,7 @@
         "Struktur higher low mulai terbentuk",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:36+07:00",
+      "analyzed_at": "2026-12-25T11:56:44+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -4112,16 +4214,17 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "RVOL di bawah 1.25x",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Momentum 15m/30m belum positif"
       ]
     },
     {
@@ -4133,7 +4236,7 @@
       "status": "WATCH",
       "price_usdt": 0.0034,
       "price_idr": 62.6575442388,
-      "change_24h_pct": -1.392,
+      "change_24h_pct": -1.105,
       "change_7d_pct": 6.546,
       "change_30d_pct": 5.26,
       "trend_1h": "BEARISH",
@@ -4157,7 +4260,7 @@
         "Harga konsolidasi dalam range sempit",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:56:03+07:00",
+      "analyzed_at": "2026-12-25T11:57:23+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -4165,19 +4268,19 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "Tren 1 jam belum bullish",
-        "RVOL di bawah 1.25x",
-        "Tekanan beli di bawah 55%",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif",
-        "RSI di luar rentang momentum sehat"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Volume terlalu sepi",
+        "Tekanan beli belum dominan",
+        "Momentum 15m/30m belum positif"
       ]
     },
     {
@@ -4189,7 +4292,7 @@
       "status": "WATCH",
       "price_usdt": 0.0711,
       "price_idr": 1310.2798221702,
-      "change_24h_pct": -2.736,
+      "change_24h_pct": -2.599,
       "change_7d_pct": -3.383,
       "change_30d_pct": -34.194,
       "trend_1h": "BEARISH",
@@ -4215,7 +4318,7 @@
         "Harga konsolidasi dalam range sempit",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:57+07:00",
+      "analyzed_at": "2026-12-25T11:57:13+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -4223,18 +4326,19 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "Tren 1 jam belum bullish",
-        "Tekanan beli di bawah 55%",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif",
-        "RSI di luar rentang momentum sehat"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Tekanan beli belum dominan",
+        "Momentum 15m/30m belum positif",
+        "RSI di luar rentang yang dipantau"
       ]
     },
     {
@@ -4246,7 +4350,7 @@
       "status": "WATCH",
       "price_usdt": 42.39,
       "price_idr": 781192.1471419801,
-      "change_24h_pct": 0.427,
+      "change_24h_pct": 0.569,
       "change_7d_pct": 3.275,
       "change_30d_pct": 4.346,
       "trend_1h": "BEARISH",
@@ -4273,7 +4377,7 @@
         "Harga mulai pulih terhadap EMA9",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:38+07:00",
+      "analyzed_at": "2026-12-25T11:56:46+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -4281,18 +4385,18 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "Tren 1 jam belum bullish",
-        "RVOL di bawah 1.25x",
-        "Tekanan beli di bawah 55%",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Volume terlalu sepi",
+        "Tekanan beli belum dominan"
       ]
     },
     {
@@ -4304,7 +4408,7 @@
       "status": "WATCH",
       "price_usdt": 4.99,
       "price_idr": 91959.16051518002,
-      "change_24h_pct": 1.217,
+      "change_24h_pct": 1.423,
       "change_7d_pct": 6.838,
       "change_30d_pct": -13.043,
       "trend_1h": "BULLISH",
@@ -4331,7 +4435,7 @@
         "Harga konsolidasi dalam range sempit",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:56:02+07:00",
+      "analyzed_at": "2026-12-25T11:57:20+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -4339,17 +4443,19 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "RVOL di bawah 1.25x",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif",
-        "RSI di luar rentang momentum sehat"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Volume terlalu sepi",
+        "Momentum 15m/30m belum positif",
+        "RSI di luar rentang yang dipantau"
       ]
     },
     {
@@ -4361,7 +4467,7 @@
       "status": "WATCH",
       "price_usdt": 0.8105,
       "price_idr": 14936.452825161,
-      "change_24h_pct": 3.725,
+      "change_24h_pct": 3.817,
       "change_7d_pct": 5.739,
       "change_30d_pct": -11.611,
       "trend_1h": "BULLISH",
@@ -4386,7 +4492,7 @@
         "Harga konsolidasi dalam range sempit",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:33+07:00",
+      "analyzed_at": "2026-12-25T11:56:40+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -4394,17 +4500,18 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "RVOL di bawah 1.25x",
-        "Tekanan beli di bawah 55%",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Volume terlalu sepi",
+        "Momentum 15m/30m belum positif"
       ]
     },
     {
@@ -4416,7 +4523,7 @@
       "status": "WATCH",
       "price_usdt": 0.00799,
       "price_idr": 147.24522896118003,
-      "change_24h_pct": 1.139,
+      "change_24h_pct": 1.141,
       "change_7d_pct": 162.46,
       "change_30d_pct": 93.095,
       "trend_1h": "BEARISH",
@@ -4441,7 +4548,7 @@
         "Ada rejection dari harga bawah",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:40+07:00",
+      "analyzed_at": "2026-12-25T11:56:49+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -4449,18 +4556,19 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "Tren 1 jam belum bullish",
-        "Tekanan beli di bawah 55%",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif",
-        "RSI di luar rentang momentum sehat"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Tekanan beli belum dominan",
+        "Momentum 15m/30m belum positif",
+        "RSI di luar rentang yang dipantau"
       ]
     },
     {
@@ -4472,7 +4580,7 @@
       "status": "WATCH",
       "price_usdt": 0.03115,
       "price_idr": 574.0536773643,
-      "change_24h_pct": 3.146,
+      "change_24h_pct": 3.214,
       "change_7d_pct": -3.526,
       "change_30d_pct": -44.084,
       "trend_1h": "BULLISH",
@@ -4501,7 +4609,7 @@
         "Ada rejection dari harga bawah",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:56:03+07:00",
+      "analyzed_at": "2026-12-25T11:57:22+07:00",
       "coin_learning": {
         "closed_trades": 1,
         "win_rate_pct": 0.0,
@@ -4509,18 +4617,20 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "RVOL di bawah 1.25x",
-        "Tekanan beli di bawah 55%",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif",
-        "RSI di luar rentang momentum sehat"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Volume terlalu sepi",
+        "Tekanan beli belum dominan",
+        "Momentum 15m/30m belum positif",
+        "RSI di luar rentang yang dipantau"
       ]
     },
     {
@@ -4532,7 +4642,7 @@
       "status": "WATCH",
       "price_usdt": 0.769,
       "price_idr": 14171.662211658002,
-      "change_24h_pct": 1.587,
+      "change_24h_pct": 1.72,
       "change_7d_pct": 1.577,
       "change_30d_pct": -7.976,
       "trend_1h": "BULLISH",
@@ -4558,7 +4668,7 @@
         "Ada rejection dari harga bawah",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:46+07:00",
+      "analyzed_at": "2026-12-25T11:56:58+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -4566,18 +4676,19 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "RVOL di bawah 1.25x",
-        "Tekanan beli di bawah 55%",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif",
-        "RSI di luar rentang momentum sehat"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Volume terlalu sepi",
+        "Tekanan beli belum dominan",
+        "Momentum 15m/30m belum positif"
       ]
     },
     {
@@ -4589,7 +4700,7 @@
       "status": "WATCH",
       "price_usdt": 0.1312,
       "price_idr": 2417.8440600384006,
-      "change_24h_pct": 2.9,
+      "change_24h_pct": 3.059,
       "change_7d_pct": 2.179,
       "change_30d_pct": -8.118,
       "trend_1h": "BULLISH",
@@ -4616,7 +4727,7 @@
         "Harga mulai pulih terhadap EMA9",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:36+07:00",
+      "analyzed_at": "2026-12-25T11:56:45+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -4624,18 +4735,19 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "RVOL di bawah 1.25x",
-        "Tekanan beli di bawah 55%",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif",
-        "RSI di luar rentang momentum sehat"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Volume terlalu sepi",
+        "Tekanan beli belum dominan",
+        "Momentum 15m/30m belum positif"
       ]
     },
     {
@@ -4647,7 +4759,7 @@
       "status": "WATCH",
       "price_usdt": 0.03648,
       "price_idr": 672.27859230336,
-      "change_24h_pct": -4.827,
+      "change_24h_pct": -4.776,
       "change_7d_pct": -2.412,
       "change_30d_pct": -10.76,
       "trend_1h": "BEARISH",
@@ -4675,7 +4787,7 @@
         "Harga mulai pulih terhadap EMA9",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:56:05+07:00",
+      "analyzed_at": "2026-12-25T11:57:25+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -4683,18 +4795,19 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "Tren 1 jam belum bullish",
-        "RVOL di bawah 1.25x",
-        "Tekanan beli di bawah 55%",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Volume terlalu sepi",
+        "Tekanan beli belum dominan",
+        "Momentum 15m/30m belum positif"
       ]
     },
     {
@@ -4706,7 +4819,7 @@
       "status": "WATCH",
       "price_usdt": 0.4038,
       "price_idr": 7441.5048128316,
-      "change_24h_pct": 0.849,
+      "change_24h_pct": 0.899,
       "change_7d_pct": 2.304,
       "change_30d_pct": -15.795,
       "trend_1h": "BULLISH",
@@ -4734,7 +4847,7 @@
         "Harga mulai pulih terhadap EMA9",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:52+07:00",
+      "analyzed_at": "2026-12-25T11:57:07+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -4742,18 +4855,19 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "RVOL di bawah 1.25x",
-        "Tekanan beli di bawah 55%",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif",
-        "RSI di luar rentang momentum sehat"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Volume terlalu sepi",
+        "Tekanan beli belum dominan",
+        "Momentum 15m/30m belum positif"
       ]
     },
     {
@@ -4765,7 +4879,7 @@
       "status": "WATCH",
       "price_usdt": 0.03087,
       "price_idr": 568.8936443093401,
-      "change_24h_pct": 1.114,
+      "change_24h_pct": 1.213,
       "change_7d_pct": 2.876,
       "change_30d_pct": -4.915,
       "trend_1h": "BULLISH",
@@ -4793,7 +4907,7 @@
         "Ada rejection dari harga bawah",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:56:01+07:00",
+      "analyzed_at": "2026-12-25T11:57:19+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -4801,17 +4915,19 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "RVOL di bawah 1.25x",
-        "Tekanan beli di bawah 55%",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Volume terlalu sepi",
+        "Tekanan beli belum dominan",
+        "Momentum 15m/30m belum positif"
       ]
     },
     {
@@ -4851,7 +4967,7 @@
         "Harga mulai pulih terhadap EMA9",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:41+07:00",
+      "analyzed_at": "2026-12-25T11:56:51+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -4859,17 +4975,19 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "RVOL di bawah 1.25x",
-        "Tekanan beli di bawah 55%",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Volume terlalu sepi",
+        "Tekanan beli belum dominan",
+        "Momentum 15m/30m belum positif"
       ]
     },
     {
@@ -4881,7 +4999,7 @@
       "status": "WATCH",
       "price_usdt": 48.12,
       "price_idr": 886788.5378738401,
-      "change_24h_pct": 2.252,
+      "change_24h_pct": 2.403,
       "change_7d_pct": 11.103,
       "change_30d_pct": 1.975,
       "trend_1h": "BULLISH",
@@ -4909,7 +5027,7 @@
         "Harga mulai pulih terhadap EMA9",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:42+07:00",
+      "analyzed_at": "2026-12-25T11:56:53+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -4917,17 +5035,18 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "RVOL di bawah 1.25x",
-        "Tekanan beli di bawah 55%",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Volume terlalu sepi",
+        "Tekanan beli belum dominan"
       ]
     },
     {
@@ -4939,7 +5058,7 @@
       "status": "WATCH",
       "price_usdt": 0.1528,
       "price_idr": 2815.9037528496,
-      "change_24h_pct": -3.23,
+      "change_24h_pct": -3.173,
       "change_7d_pct": 12.742,
       "change_30d_pct": -35.48,
       "trend_1h": "BEARISH",
@@ -4965,7 +5084,7 @@
         "Struktur higher low mulai terbentuk",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:44+07:00",
+      "analyzed_at": "2026-12-25T11:56:55+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -4973,19 +5092,19 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "Tren 1 jam belum bullish",
-        "RVOL di bawah 1.25x",
-        "Tekanan beli di bawah 55%",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif",
-        "RSI di luar rentang momentum sehat"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Volume terlalu sepi",
+        "Tekanan beli belum dominan",
+        "Momentum 15m/30m belum positif"
       ]
     },
     {
@@ -4997,7 +5116,7 @@
       "status": "WATCH",
       "price_usdt": 0.1686,
       "price_idr": 3107.0770466652,
-      "change_24h_pct": -1.346,
+      "change_24h_pct": -1.23,
       "change_7d_pct": 7.796,
       "change_30d_pct": 54.346,
       "trend_1h": "BULLISH",
@@ -5024,7 +5143,7 @@
         "Struktur higher low mulai terbentuk",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:59+07:00",
+      "analyzed_at": "2026-12-25T11:57:16+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -5032,17 +5151,18 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "RVOL di bawah 1.25x",
-        "Tekanan beli di bawah 55%",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Volume terlalu sepi",
+        "Tekanan beli belum dominan"
       ]
     },
     {
@@ -5054,7 +5174,7 @@
       "status": "WATCH",
       "price_usdt": 0.2601,
       "price_idr": 4793.3021342682005,
-      "change_24h_pct": 0.853,
+      "change_24h_pct": 1.165,
       "change_7d_pct": 14.467,
       "change_30d_pct": 11.82,
       "trend_1h": "BULLISH",
@@ -5079,7 +5199,7 @@
         "Struktur higher low mulai terbentuk",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:36+07:00",
+      "analyzed_at": "2026-12-25T11:56:44+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -5087,18 +5207,19 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "RVOL di bawah 1.25x",
-        "Tekanan beli di bawah 55%",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif",
-        "RSI di luar rentang momentum sehat"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Volume terlalu sepi",
+        "Momentum 15m/30m belum positif",
+        "RSI di luar rentang yang dipantau"
       ]
     },
     {
@@ -5137,7 +5258,7 @@
         "Harga mulai pulih terhadap EMA9",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:40+07:00",
+      "analyzed_at": "2026-12-25T11:56:50+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -5145,18 +5266,18 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "Tren 1 jam belum bullish",
-        "RVOL di bawah 1.25x",
-        "Tekanan beli di bawah 55%",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Volume terlalu sepi",
+        "Momentum 15m/30m belum positif"
       ]
     },
     {
@@ -5168,7 +5289,7 @@
       "status": "WATCH",
       "price_usdt": 0.286,
       "price_idr": 5270.605191852,
-      "change_24h_pct": 0.21,
+      "change_24h_pct": 0.175,
       "change_7d_pct": 2.545,
       "change_30d_pct": -7.351,
       "trend_1h": "BULLISH",
@@ -5194,7 +5315,7 @@
         "Harga konsolidasi dalam range sempit",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:37+07:00",
+      "analyzed_at": "2026-12-25T11:56:46+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -5202,16 +5323,18 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "Tekanan beli di bawah 55%",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Tekanan beli belum dominan",
+        "Momentum 15m/30m belum positif"
       ]
     },
     {
@@ -5223,7 +5346,7 @@
       "status": "WATCH",
       "price_usdt": 0.00293,
       "price_idr": 53.99606018226,
-      "change_24h_pct": -2.658,
+      "change_24h_pct": -2.98,
       "change_7d_pct": 0.341,
       "change_30d_pct": -65.814,
       "trend_1h": "BEARISH",
@@ -5248,7 +5371,7 @@
         "Harga konsolidasi dalam range sempit",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:52+07:00",
+      "analyzed_at": "2026-12-25T11:57:06+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -5256,17 +5379,18 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "Tren 1 jam belum bullish",
-        "Tekanan beli di bawah 55%",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Tekanan beli belum dominan",
+        "Momentum 15m/30m belum positif"
       ]
     },
     {
@@ -5278,7 +5402,7 @@
       "status": "WATCH",
       "price_usdt": 0.26761,
       "price_idr": 4931.701592278021,
-      "change_24h_pct": 1.233,
+      "change_24h_pct": 1.805,
       "change_7d_pct": 12.736,
       "change_30d_pct": 203.152,
       "trend_1h": "BULLISH",
@@ -5305,7 +5429,7 @@
         "Harga konsolidasi dalam range sempit",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:49+07:00",
+      "analyzed_at": "2026-12-25T11:57:03+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -5313,17 +5437,19 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "RVOL di bawah 1.25x",
-        "Tekanan beli di bawah 55%",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Volume terlalu sepi",
+        "Tekanan beli belum dominan",
+        "Momentum 15m/30m belum positif"
       ]
     },
     {
@@ -5335,7 +5461,7 @@
       "status": "WATCH",
       "price_usdt": 0.01107,
       "price_idr": 204.00559256574002,
-      "change_24h_pct": 0.912,
+      "change_24h_pct": 0.545,
       "change_7d_pct": -12.61,
       "change_30d_pct": -17.607,
       "trend_1h": "BEARISH",
@@ -5360,7 +5486,7 @@
         "Harga konsolidasi dalam range sempit",
         "Harga mulai pulih terhadap EMA9"
       ],
-      "analyzed_at": "2026-12-25T11:56:05+07:00",
+      "analyzed_at": "2026-12-25T11:57:25+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -5368,19 +5494,20 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "Tren 1 jam belum bullish",
-        "RVOL di bawah 1.25x",
-        "Tekanan beli di bawah 55%",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif",
-        "RSI di luar rentang momentum sehat"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Volume terlalu sepi",
+        "Tekanan beli belum dominan",
+        "Momentum 15m/30m belum positif",
+        "RSI di luar rentang yang dipantau"
       ]
     },
     {
@@ -5392,7 +5519,7 @@
       "status": "WATCH",
       "price_usdt": 13.54,
       "price_idr": 249524.45558628,
-      "change_24h_pct": 2.035,
+      "change_24h_pct": 2.261,
       "change_7d_pct": 13.211,
       "change_30d_pct": 3.914,
       "trend_1h": "BULLISH",
@@ -5418,7 +5545,7 @@
         "Harga konsolidasi dalam range sempit",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:56:06+07:00",
+      "analyzed_at": "2026-12-25T11:57:26+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -5426,17 +5553,19 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "RVOL di bawah 1.25x",
-        "Tekanan beli di bawah 55%",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Volume terlalu sepi",
+        "Tekanan beli belum dominan",
+        "Momentum 15m/30m belum positif"
       ]
     },
     {
@@ -5448,7 +5577,7 @@
       "status": "WATCH",
       "price_usdt": 0.1865,
       "price_idr": 3436.950588393,
-      "change_24h_pct": 4.599,
+      "change_24h_pct": 4.543,
       "change_7d_pct": 0.919,
       "change_30d_pct": -28.037,
       "trend_1h": "BULLISH",
@@ -5473,7 +5602,7 @@
         "Harga konsolidasi dalam range sempit",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:56:03+07:00",
+      "analyzed_at": "2026-12-25T11:57:22+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -5481,18 +5610,20 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "RVOL di bawah 1.25x",
-        "Tekanan beli di bawah 55%",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif",
-        "RSI di luar rentang momentum sehat"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Volume terlalu sepi",
+        "Tekanan beli belum dominan",
+        "Momentum 15m/30m belum positif",
+        "RSI di luar rentang yang dipantau"
       ]
     },
     {
@@ -5504,7 +5635,7 @@
       "status": "WATCH",
       "price_usdt": 0.05003,
       "price_idr": 921.98733478446,
-      "change_24h_pct": 0.0,
+      "change_24h_pct": 0.1,
       "change_7d_pct": 9.385,
       "change_30d_pct": -8.44,
       "trend_1h": "BULLISH",
@@ -5529,7 +5660,7 @@
         "Harga konsolidasi dalam range sempit",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:34+07:00",
+      "analyzed_at": "2026-12-25T11:56:41+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -5537,18 +5668,19 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "RVOL di bawah 1.25x",
-        "Tekanan beli di bawah 55%",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif",
-        "RSI di luar rentang momentum sehat"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Volume terlalu sepi",
+        "Tekanan beli belum dominan",
+        "Momentum 15m/30m belum positif"
       ]
     },
     {
@@ -5560,7 +5692,7 @@
       "status": "WATCH",
       "price_usdt": 0.2177,
       "price_idr": 4011.9257002314002,
-      "change_24h_pct": 2.834,
+      "change_24h_pct": 2.837,
       "change_7d_pct": 6.378,
       "change_30d_pct": -4.167,
       "trend_1h": "BULLISH",
@@ -5584,7 +5716,7 @@
         "Harga konsolidasi dalam range sempit",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:56:01+07:00",
+      "analyzed_at": "2026-12-25T11:57:20+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -5592,18 +5724,20 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "RVOL di bawah 1.25x",
-        "Tekanan beli di bawah 55%",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif",
-        "RSI di luar rentang momentum sehat"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Volume terlalu sepi",
+        "Tekanan beli belum dominan",
+        "Momentum 15m/30m belum positif",
+        "RSI di luar rentang yang dipantau"
       ]
     },
     {
@@ -5615,7 +5749,7 @@
       "status": "WATCH",
       "price_usdt": 5.957,
       "price_idr": 109779.703244274,
-      "change_24h_pct": 2.303,
+      "change_24h_pct": 2.443,
       "change_7d_pct": 0.777,
       "change_30d_pct": -8.459,
       "trend_1h": "BULLISH",
@@ -5641,7 +5775,7 @@
         "Harga konsolidasi dalam range sempit",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:41+07:00",
+      "analyzed_at": "2026-12-25T11:56:51+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -5649,17 +5783,19 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "RVOL di bawah 1.25x",
-        "Tekanan beli di bawah 55%",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Volume terlalu sepi",
+        "Tekanan beli belum dominan",
+        "Momentum 15m/30m belum positif"
       ]
     },
     {
@@ -5671,7 +5807,7 @@
       "status": "WATCH",
       "price_usdt": 0.04791,
       "price_idr": 882.91851308262,
-      "change_24h_pct": 5.043,
+      "change_24h_pct": 5.109,
       "change_7d_pct": 1.653,
       "change_30d_pct": -4.346,
       "trend_1h": "BULLISH",
@@ -5696,7 +5832,7 @@
         "Harga konsolidasi dalam range sempit",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:43+07:00",
+      "analyzed_at": "2026-12-25T11:56:54+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -5704,18 +5840,19 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "RVOL di bawah 1.25x",
-        "Tekanan beli di bawah 55%",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif",
-        "RSI di luar rentang momentum sehat"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Volume terlalu sepi",
+        "Tekanan beli belum dominan",
+        "Momentum 15m/30m belum positif"
       ]
     },
     {
@@ -5753,7 +5890,7 @@
         "Harga konsolidasi dalam range sempit",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:47+07:00",
+      "analyzed_at": "2026-12-25T11:57:00+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -5761,18 +5898,20 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "RVOL di bawah 1.25x",
-        "Tekanan beli di bawah 55%",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif",
-        "RSI di luar rentang momentum sehat"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Volume terlalu sepi",
+        "Tekanan beli belum dominan",
+        "Momentum 15m/30m belum positif",
+        "RSI di luar rentang yang dipantau"
       ]
     },
     {
@@ -5807,7 +5946,7 @@
         "Harga konsolidasi dalam range sempit",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:43+07:00",
+      "analyzed_at": "2026-12-25T11:56:54+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -5815,19 +5954,20 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "Tren 1 jam belum bullish",
-        "RVOL di bawah 1.25x",
-        "Tekanan beli di bawah 55%",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif",
-        "RSI di luar rentang momentum sehat"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Volume terlalu sepi",
+        "Tekanan beli belum dominan",
+        "Momentum 15m/30m belum positif",
+        "RSI di luar rentang yang dipantau"
       ]
     },
     {
@@ -5839,7 +5979,7 @@
       "status": "WATCH",
       "price_usdt": 2.256,
       "price_idr": 41575.123471392,
-      "change_24h_pct": 2.451,
+      "change_24h_pct": 2.635,
       "change_7d_pct": 0.444,
       "change_30d_pct": -21.582,
       "trend_1h": "BULLISH",
@@ -5865,7 +6005,7 @@
         "Harga konsolidasi dalam range sempit",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:35+07:00",
+      "analyzed_at": "2026-12-25T11:56:42+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -5873,17 +6013,19 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "RVOL di bawah 1.25x",
-        "Tekanan beli di bawah 55%",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Volume terlalu sepi",
+        "Tekanan beli belum dominan",
+        "Momentum 15m/30m belum positif"
       ]
     },
     {
@@ -5895,7 +6037,7 @@
       "status": "WATCH",
       "price_usdt": 464.8,
       "price_idr": 8565654.871233601,
-      "change_24h_pct": 2.377,
+      "change_24h_pct": 2.444,
       "change_7d_pct": 7.378,
       "change_30d_pct": -14.146,
       "trend_1h": "BULLISH",
@@ -5921,7 +6063,7 @@
         "Harga konsolidasi dalam range sempit",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:34+07:00",
+      "analyzed_at": "2026-12-25T11:56:41+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -5929,18 +6071,18 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "RVOL di bawah 1.25x",
-        "Tekanan beli di bawah 55%",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif",
-        "RSI di luar rentang momentum sehat"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Volume terlalu sepi",
+        "Momentum 15m/30m belum positif"
       ]
     },
     {
@@ -5952,7 +6094,7 @@
       "status": "WATCH",
       "price_usdt": 167.9,
       "price_idr": 3094176.9640278006,
-      "change_24h_pct": -1.984,
+      "change_24h_pct": -1.868,
       "change_7d_pct": 5.702,
       "change_30d_pct": -5.011,
       "trend_1h": "BULLISH",
@@ -5977,7 +6119,7 @@
         "Harga konsolidasi dalam range sempit",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:42+07:00",
+      "analyzed_at": "2026-12-25T11:56:52+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -5985,17 +6127,19 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "RVOL di bawah 1.25x",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif",
-        "RSI di luar rentang momentum sehat"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Volume terlalu sepi",
+        "Momentum 15m/30m belum positif",
+        "RSI di luar rentang yang dipantau"
       ]
     },
     {
@@ -6007,7 +6151,7 @@
       "status": "WATCH",
       "price_usdt": 0.654,
       "price_idr": 12052.362921228001,
-      "change_24h_pct": 7.038,
+      "change_24h_pct": 6.699,
       "change_7d_pct": 0.152,
       "change_30d_pct": -34.098,
       "trend_1h": "BULLISH",
@@ -6032,7 +6176,7 @@
         "Ada rejection dari harga bawah",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:48+07:00",
+      "analyzed_at": "2026-12-25T11:57:01+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -6040,18 +6184,19 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "RVOL di bawah 1.25x",
-        "Tekanan beli di bawah 55%",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif",
-        "RSI di luar rentang momentum sehat"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Volume terlalu sepi",
+        "Tekanan beli belum dominan",
+        "Momentum 15m/30m belum positif"
       ]
     },
     {
@@ -6063,7 +6208,7 @@
       "status": "WATCH",
       "price_usdt": 0.5845,
       "price_idr": 10771.569002229002,
-      "change_24h_pct": 2.633,
+      "change_24h_pct": 2.74,
       "change_7d_pct": 3.437,
       "change_30d_pct": -9.263,
       "trend_1h": "BULLISH",
@@ -6090,7 +6235,7 @@
         "Harga mulai pulih terhadap EMA9",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:37+07:00",
+      "analyzed_at": "2026-12-25T11:56:46+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -6098,17 +6243,19 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "RVOL di bawah 1.25x",
-        "Tekanan beli di bawah 55%",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Volume terlalu sepi",
+        "Tekanan beli belum dominan",
+        "Momentum 15m/30m belum positif"
       ]
     },
     {
@@ -6120,7 +6267,7 @@
       "status": "WATCH",
       "price_usdt": 0.1536,
       "price_idr": 2830.6467044352,
-      "change_24h_pct": 4.713,
+      "change_24h_pct": 4.932,
       "change_7d_pct": 3.794,
       "change_30d_pct": -14.983,
       "trend_1h": "BULLISH",
@@ -6147,7 +6294,7 @@
         "Ada rejection dari harga bawah",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:49+07:00",
+      "analyzed_at": "2026-12-25T11:57:02+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -6155,16 +6302,18 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "Tekanan beli di bawah 55%",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Tekanan beli belum dominan",
+        "Momentum 15m/30m belum positif"
       ]
     },
     {
@@ -6176,7 +6325,7 @@
       "status": "WATCH",
       "price_usdt": 94.33,
       "price_idr": 1738378.27883706,
-      "change_24h_pct": 2.778,
+      "change_24h_pct": 2.877,
       "change_7d_pct": 2.242,
       "change_30d_pct": 1.407,
       "trend_1h": "BULLISH",
@@ -6201,7 +6350,7 @@
         "Harga konsolidasi dalam range sempit",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:42+07:00",
+      "analyzed_at": "2026-12-25T11:56:53+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -6209,17 +6358,19 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "RVOL di bawah 1.25x",
-        "Tekanan beli di bawah 55%",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Volume terlalu sepi",
+        "Tekanan beli belum dominan",
+        "Momentum 15m/30m belum positif"
       ]
     },
     {
@@ -6231,7 +6382,7 @@
       "status": "WATCH",
       "price_usdt": 0.3284,
       "price_idr": 6051.981625888801,
-      "change_24h_pct": 6.141,
+      "change_24h_pct": 6.004,
       "change_7d_pct": 21.725,
       "change_30d_pct": -7.43,
       "trend_1h": "BULLISH",
@@ -6255,7 +6406,7 @@
         "Harga konsolidasi dalam range sempit",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:52+07:00",
+      "analyzed_at": "2026-12-25T11:57:07+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -6263,18 +6414,20 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "RVOL di bawah 1.25x",
-        "Tekanan beli di bawah 55%",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif",
-        "RSI di luar rentang momentum sehat"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Volume terlalu sepi",
+        "Tekanan beli belum dominan",
+        "Momentum 15m/30m belum positif",
+        "RSI di luar rentang yang dipantau"
       ]
     },
     {
@@ -6286,7 +6439,7 @@
       "status": "WATCH",
       "price_usdt": 0.733,
       "price_idr": 13508.229390306002,
-      "change_24h_pct": 2.232,
+      "change_24h_pct": 2.092,
       "change_7d_pct": -2.785,
       "change_30d_pct": -20.326,
       "trend_1h": "BULLISH",
@@ -6310,7 +6463,7 @@
         "Harga konsolidasi dalam range sempit",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:47+07:00",
+      "analyzed_at": "2026-12-25T11:56:59+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -6318,18 +6471,19 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "RVOL di bawah 1.25x",
-        "Tekanan beli di bawah 55%",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif",
-        "RSI di luar rentang momentum sehat"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Volume terlalu sepi",
+        "Tekanan beli belum dominan",
+        "Momentum 15m/30m belum positif"
       ]
     },
     {
@@ -6341,7 +6495,7 @@
       "status": "WATCH",
       "price_usdt": 0.0069,
       "price_idr": 127.1579574258,
-      "change_24h_pct": 6.154,
+      "change_24h_pct": 7.813,
       "change_7d_pct": 7.692,
       "change_30d_pct": -82.673,
       "trend_1h": "BULLISH",
@@ -6364,7 +6518,7 @@
         "Harga konsolidasi dalam range sempit",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:56+07:00",
+      "analyzed_at": "2026-12-25T11:57:12+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -6372,18 +6526,20 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "RVOL di bawah 1.25x",
-        "Tekanan beli di bawah 55%",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif",
-        "RSI di luar rentang momentum sehat"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Volume terlalu sepi",
+        "Tekanan beli belum dominan",
+        "Momentum 15m/30m belum positif",
+        "RSI di luar rentang yang dipantau"
       ]
     },
     {
@@ -6418,7 +6574,7 @@
         "Harga konsolidasi dalam range sempit",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:56:02+07:00",
+      "analyzed_at": "2026-12-25T11:57:21+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -6426,18 +6582,19 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "Tren 1 jam belum bullish",
-        "RVOL di bawah 1.25x",
-        "Tekanan beli di bawah 55%",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Volume terlalu sepi",
+        "Tekanan beli belum dominan",
+        "Momentum 15m/30m belum positif"
       ]
     },
     {
@@ -6449,7 +6606,7 @@
       "status": "WATCH",
       "price_usdt": 0.1723,
       "price_idr": 3175.2631977486003,
-      "change_24h_pct": -6.145,
+      "change_24h_pct": -6.253,
       "change_7d_pct": 12.208,
       "change_30d_pct": 44.24,
       "trend_1h": "BEARISH",
@@ -6472,7 +6629,7 @@
         "Harga konsolidasi dalam range sempit",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:44+07:00",
+      "analyzed_at": "2026-12-25T11:56:55+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -6480,18 +6637,18 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "Tren 1 jam belum bullish",
-        "RVOL di bawah 1.25x",
-        "Tekanan beli di bawah 55%",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Tekanan beli belum dominan",
+        "Momentum 15m/30m belum positif"
       ]
     },
     {
@@ -6526,7 +6683,7 @@
         "Ada rejection dari harga bawah",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:56:00+07:00",
+      "analyzed_at": "2026-12-25T11:57:18+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -6534,18 +6691,20 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "RVOL di bawah 1.25x",
-        "Tekanan beli di bawah 55%",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif",
-        "RSI di luar rentang momentum sehat"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Volume terlalu sepi",
+        "Tekanan beli belum dominan",
+        "Momentum 15m/30m belum positif",
+        "RSI di luar rentang yang dipantau"
       ]
     },
     {
@@ -6557,7 +6716,7 @@
       "status": "WATCH",
       "price_usdt": 0.3614,
       "price_idr": 6660.1283787948005,
-      "change_24h_pct": 14.091,
+      "change_24h_pct": 14.93,
       "change_7d_pct": 8.502,
       "change_30d_pct": 94.979,
       "trend_1h": "BULLISH",
@@ -6582,7 +6741,7 @@
         "Harga mulai pulih terhadap EMA9",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:50+07:00",
+      "analyzed_at": "2026-12-25T11:57:03+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -6590,18 +6749,20 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "RVOL di bawah 1.25x",
-        "Tekanan beli di bawah 55%",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif",
-        "RSI di luar rentang momentum sehat"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Volume terlalu sepi",
+        "Tekanan beli belum dominan",
+        "Momentum 15m/30m belum positif",
+        "RSI di luar rentang yang dipantau"
       ]
     },
     {
@@ -6613,7 +6774,7 @@
       "status": "WATCH",
       "price_usdt": 0.1627,
       "price_idr": 2998.3477787214006,
-      "change_24h_pct": -0.793,
+      "change_24h_pct": -0.672,
       "change_7d_pct": -21.377,
       "change_30d_pct": -40.51,
       "trend_1h": "BEARISH",
@@ -6634,7 +6795,7 @@
         "Volume transaksi mulai meningkat",
         "Harga konsolidasi dalam range sempit"
       ],
-      "analyzed_at": "2026-12-25T11:55:40+07:00",
+      "analyzed_at": "2026-12-25T11:56:50+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -6642,19 +6803,20 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "Tren 1 jam belum bullish",
-        "RVOL di bawah 1.25x",
-        "Tekanan beli di bawah 55%",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif",
-        "RSI di luar rentang momentum sehat"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Volume terlalu sepi",
+        "Tekanan beli belum dominan",
+        "Momentum 15m/30m belum positif",
+        "RSI di luar rentang yang dipantau"
       ]
     },
     {
@@ -6688,7 +6850,7 @@
         "Harga konsolidasi dalam range sempit",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:57+07:00",
+      "analyzed_at": "2026-12-25T11:57:14+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -6696,18 +6858,20 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "RVOL di bawah 1.25x",
-        "Tekanan beli di bawah 55%",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif",
-        "RSI di luar rentang momentum sehat"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Volume terlalu sepi",
+        "Tekanan beli belum dominan",
+        "Momentum 15m/30m belum positif",
+        "RSI di luar rentang yang dipantau"
       ]
     },
     {
@@ -6719,7 +6883,7 @@
       "status": "WATCH",
       "price_usdt": 0.05203,
       "price_idr": 958.8447137484601,
-      "change_24h_pct": 7.234,
+      "change_24h_pct": 7.172,
       "change_7d_pct": 8.487,
       "change_30d_pct": -3.96,
       "trend_1h": "BULLISH",
@@ -6742,7 +6906,7 @@
         "Harga konsolidasi dalam range sempit",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:56:01+07:00",
+      "analyzed_at": "2026-12-25T11:57:20+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -6750,17 +6914,18 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "RVOL di bawah 1.25x",
-        "Tekanan beli di bawah 55%",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Tekanan beli belum dominan",
+        "Momentum 15m/30m belum positif"
       ]
     },
     {
@@ -6795,7 +6960,7 @@
         "Harga konsolidasi dalam range sempit",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:56:00+07:00",
+      "analyzed_at": "2026-12-25T11:57:18+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -6803,18 +6968,20 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "RVOL di bawah 1.25x",
-        "Tekanan beli di bawah 55%",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif",
-        "RSI di luar rentang momentum sehat"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Volume terlalu sepi",
+        "Tekanan beli belum dominan",
+        "Momentum 15m/30m belum positif",
+        "RSI di luar rentang yang dipantau"
       ]
     },
     {
@@ -6826,7 +6993,7 @@
       "status": "WATCH",
       "price_usdt": 807.9,
       "price_idr": 14888538.2325078,
-      "change_24h_pct": 13.092,
+      "change_24h_pct": 13.197,
       "change_7d_pct": 26.569,
       "change_30d_pct": 11.518,
       "trend_1h": "BULLISH",
@@ -6849,7 +7016,7 @@
         "Ada rejection dari harga bawah",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:33+07:00",
+      "analyzed_at": "2026-12-25T11:56:40+07:00",
       "coin_learning": {
         "closed_trades": 1,
         "win_rate_pct": 0.0,
@@ -6857,18 +7024,20 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "RVOL di bawah 1.25x",
-        "Tekanan beli di bawah 55%",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif",
-        "RSI di luar rentang momentum sehat"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Volume terlalu sepi",
+        "Tekanan beli belum dominan",
+        "Momentum 15m/30m belum positif",
+        "RSI di luar rentang yang dipantau"
       ]
     },
     {
@@ -6880,7 +7049,7 @@
       "status": "WATCH",
       "price_usdt": 4.226,
       "price_idr": 77879.641750932,
-      "change_24h_pct": 8.412,
+      "change_24h_pct": 8.727,
       "change_7d_pct": 16.801,
       "change_30d_pct": -10.264,
       "trend_1h": "BULLISH",
@@ -6901,7 +7070,7 @@
         "Tren 1h di atas EMA21",
         "Konteks 1h tidak terlalu lemah"
       ],
-      "analyzed_at": "2026-12-25T11:55:50+07:00",
+      "analyzed_at": "2026-12-25T11:57:04+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -6909,18 +7078,20 @@
         "status": "LEARNING"
       },
       "learning_blocked": false,
-      "ai_model_status": "COLD_START",
-      "ai_training_samples": 3,
+      "ai_model_status": "COLLECTING",
+      "ai_training_samples": 0,
       "ai_win_probability": null,
+      "ai_confidence": "NONE",
+      "ai_model_source": "NONE",
+      "ai_neighbours": 0,
+      "ai_bullish_probability_30m": null,
       "entry_eligible": false,
       "entry_filter_reasons": [
-        "Belum menjadi setup momentum kuat",
-        "Momentum score di bawah 68",
-        "RVOL di bawah 1.25x",
-        "Tekanan beli di bawah 55%",
-        "Momentum 15 menit belum cukup positif",
-        "Momentum 30 menit belum cukup positif",
-        "RSI di luar rentang momentum sehat"
+        "Belum ada momentum naik atau rebound terkonfirmasi",
+        "Volume terlalu sepi",
+        "Tekanan beli belum dominan",
+        "Momentum 15m/30m belum positif",
+        "RSI di luar rentang yang dipantau"
       ]
     }
   ]
