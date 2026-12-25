@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
 WALLET = DATA / "wallet.json"
 SIGNALS = DATA / "signals.json"
+LEARNING = DATA / "learning.json"
 
 INITIAL_CASH_USD = float(os.getenv("INITIAL_CASH_USD", "1000"))
 MAX_POS = int(os.getenv("MAX_OPEN_POSITIONS", "5"))
@@ -495,10 +496,58 @@ def close_position(wallet, position, price, rate, reason):
         "pnl_idr": round(pnl, 2),
         "pnl_pct": round(pnl / position["entry_total_idr"] * 100, 3),
         "exit_reason": reason,
+        "strategy": position.get("strategy", "UNKNOWN"),
+        "signal_score": position.get("signal_score"),
         "cost_per_side": COST,
     })
     wallet["trades"] = wallet["trades"][-500:]
     print(f"[SELL PAPER] {position['symbol']} {reason} pnl={pnl:.0f} IDR")
+
+
+def recent_exit_trigger(position, current_price):
+    """Use 1m candle extremes since previous check; if both barriers hit, assume SL first."""
+    symbol = position["symbol"]
+    stop = float(position.get("stop_loss_usdt") or position["entry_price_usdt"] * (1 - SL))
+    target = float(position.get("take_profit_usdt") or position["entry_price_usdt"] * (1 + TP))
+    try:
+        opened = datetime.fromisoformat(position["opened_at"].replace("Z", "+00:00"))
+        opened_ms = int(opened.timestamp() * 1000)
+        # Ignore the partially elapsed entry minute to avoid counting pre-entry extremes.
+        first_full_minute = ((opened_ms // 60000) + 1) * 60000
+        last_check = position.get("last_risk_check_at")
+        since = datetime.fromisoformat(last_check.replace("Z", "+00:00")) if last_check else opened
+        # Re-fetch the minute containing the prior checkpoint; it may have been
+        # incomplete during the previous run. This prevents a 1-minute gap.
+        since_ms = int(since.timestamp() * 1000)
+        checkpoint_minute = (since_ms // 60000) * 60000
+        start_ms = max(first_full_minute, checkpoint_minute)
+        candles = api("/api/v3/klines", {
+            "symbol": symbol, "interval": "1m", "startTime": start_ms, "limit": 1000
+        })
+        # Binance includes the currently forming candle as the final row.
+        # Only evaluate completed 1m candles; the last row is deliberately excluded.
+        completed = candles[:-1] if candles else []
+        relevant = [c for c in completed if int(c[0]) >= start_ms]
+        lows = [float(c[3]) for c in relevant]
+        highs = [float(c[2]) for c in relevant]
+        # Advance checkpoint only after a successful response and candle parse.
+        position["last_risk_check_at"] = now()
+        min_low = min(lows) if lows else current_price
+        max_high = max(highs) if highs else current_price
+    except Exception as exc:
+        print(f"[WARN] 1m risk candles {symbol}: {exc}; fallback to ticker price", file=sys.stderr)
+        min_low = max_high = current_price
+
+    hit_sl = min_low <= stop or current_price <= stop
+    hit_tp = max_high >= target or current_price >= target
+
+    # Conservative ordering when both barriers occur in the sampled window.
+    if hit_sl:
+        exit_price = current_price if current_price < stop else stop
+        return "STOP_LOSS", exit_price, {"low_1m": min_low, "high_1m": max_high}
+    if hit_tp:
+        return "TAKE_PROFIT", target, {"low_1m": min_low, "high_1m": max_high}
+    return None, current_price, {"low_1m": min_low, "high_1m": max_high}
 
 
 def manage_positions(wallet, rate):
@@ -512,21 +561,132 @@ def manage_positions(wallet, rate):
             keep.append(position)
             continue
 
-        change = price / position["entry_price_usdt"] - 1
-        if change <= -SL:
-            close_position(wallet, position, price, rate, "STOP_LOSS")
+        reason, exit_price, observed = recent_exit_trigger(position, price)
+        position["last_risk_low_1m"] = observed["low_1m"]
+        position["last_risk_high_1m"] = observed["high_1m"]
+        if reason:
+            close_position(wallet, position, exit_price, rate, reason)
             closed_symbols.add(position["symbol"])
-        elif change >= TP:
-            close_position(wallet, position, price, rate, "TAKE_PROFIT")
-            closed_symbols.add(position["symbol"])
-        else:
-            position["last_price_usdt"] = price
-            position["unrealized_pnl_pct"] = round(change * 100, 3)
-            keep.append(position)
+            continue
+
+        position["last_price_usdt"] = price
+        position["unrealized_pnl_pct"] = round(
+            (price / position["entry_price_usdt"] - 1) * 100, 3
+        )
+        keep.append(position)
 
     wallet["positions"] = keep
     return price_map, closed_symbols
 
+
+def learning_report(wallet):
+    """Evidence-based trade review; does not silently change live strategy parameters."""
+    trades = wallet.get("trades", [])
+    today = datetime.now(timezone.utc).date().isoformat()
+    by_strategy = {}
+    for trade in trades[-100:]:
+        strategy = trade.get("strategy", "UNKNOWN")
+        by_strategy.setdefault(strategy, []).append(trade)
+
+    performance = {}
+    for strategy, rows in by_strategy.items():
+        wins = [t for t in rows if float(t.get("pnl_idr", 0)) > 0]
+        losses = [t for t in rows if float(t.get("pnl_idr", 0)) < 0]
+        gross_profit = sum(float(t.get("pnl_idr", 0)) for t in wins)
+        gross_loss = abs(sum(float(t.get("pnl_idr", 0)) for t in losses))
+        performance[strategy] = {
+            "closed_trades": len(rows),
+            "wins": len(wins),
+            "losses": len(losses),
+            "win_rate_pct": round(len(wins) / len(rows) * 100, 2) if rows else 0,
+            "net_pnl_idr": round(sum(float(t.get("pnl_idr", 0)) for t in rows), 2),
+            "profit_factor": round(gross_profit / gross_loss, 3) if gross_loss else (None if not gross_profit else "inf"),
+            "avg_pnl_pct": round(sum(float(t.get("pnl_pct", 0)) for t in rows) / len(rows), 3) if rows else 0,
+        }
+
+    todays = [t for t in trades if str(t.get("closed_at", "")).startswith(today)]
+    day_wins = sum(1 for t in todays if float(t.get("pnl_idr", 0)) > 0)
+    day_pnl = round(sum(float(t.get("pnl_idr", 0)) for t in todays), 2)
+    sample = len(todays)
+    if sample < 5:
+        assessment = "SAMPLE_TOO_SMALL"
+        notes = ["Belum cukup transaksi selesai untuk mengubah parameter secara bertanggung jawab."]
+    elif day_wins / sample < 0.4 or day_pnl < 0:
+        assessment = "REVIEW_REQUIRED"
+        notes = ["Evaluasi setup, kondisi BTC, slippage, dan strategi dengan kerugian sebelum perubahan parameter."]
+    else:
+        assessment = "MONITOR"
+        notes = ["Lanjutkan pengamatan; jangan menaikkan risiko hanya karena hasil harian positif."]
+
+    return {
+        "updated_at": now(),
+        "agent_version": "6.0",
+        "method": "rule_based_trade_review",
+        "not_a_predictive_probability_model": True,
+        "day_utc": today,
+        "day_1_review": {
+            "closed_trades": sample,
+            "wins": day_wins,
+            "losses": sample - day_wins,
+            "win_rate_pct": round(day_wins / sample * 100, 2) if sample else 0,
+            "realized_pnl_idr": day_pnl,
+            "assessment": assessment,
+            "notes": notes,
+        },
+        "strategy_performance_last_100": performance,
+        "total_closed_trades_available": len(trades),
+        "open_positions": len(wallet.get("positions", [])),
+        "learning_policy": "No automatic parameter change until at least 20 closed trades per strategy and out-of-sample validation.",
+    }
+
+
+def save_learning(wallet):
+    previous = load(LEARNING, {})
+    report = learning_report(wallet)
+    history = previous.get("daily_history", []) if isinstance(previous, dict) else []
+    day = report["day_utc"]
+    history = [item for item in history if item.get("day_utc") != day]
+    history.append(report["day_1_review"] | {"day_utc": day, "updated_at": report["updated_at"]})
+    report["daily_history"] = history[-90:]
+    save(LEARNING, report)
+    return report
+
+
+def update_wallet_summary(wallet, rate, price_map):
+    total_equity = equity(wallet, price_map, rate)
+    initial = float(wallet["initial_cash_idr"])
+    closed_trades = wallet["trades"]
+    closed_count = len(closed_trades)
+    wins = sum(1 for trade in closed_trades if trade["pnl_idr"] > 0)
+    summary = {
+        "equity_idr": round(total_equity, 2),
+        "cash_idr": round(wallet["cash_idr"], 2),
+        "total_pnl_idr": round(total_equity - initial, 2),
+        "total_pnl_pct": round((total_equity / initial - 1) * 100, 3) if initial else 0,
+        "closed_pnl_idr": round(sum(trade["pnl_idr"] for trade in closed_trades), 2),
+        "closed_trades": closed_count,
+        "win_rate_pct": round(wins / closed_count * 100, 2) if closed_count else 0,
+        "open_positions": len(wallet["positions"]),
+        "max_open_positions": MAX_POS,
+        "updated_at": now(),
+        "usd_idr": round(rate, 2),
+        "initial_cash_usd": wallet.get("initial_cash_usd", INITIAL_CASH_USD),
+    }
+    wallet.setdefault("equity_history", []).append({
+        "timestamp": now(),
+        "equity_idr": summary["equity_idr"],
+        "cash_idr": summary["cash_idr"],
+        "total_pnl_idr": summary["total_pnl_idr"],
+        "total_pnl_pct": summary["total_pnl_pct"],
+    })
+    wallet["equity_history"] = wallet["equity_history"][-1000:]
+    wallet["schema_version"] = 2
+    wallet["updated_at"] = now()
+    wallet["last_run"] = summary
+    save(WALLET, wallet)
+    save_learning(wallet)
+    print("[DONE]", json.dumps(summary, ensure_ascii=False))
+    return summary
 
 def scan(rate):
     tickers = universe()
@@ -642,47 +802,22 @@ def main():
         print("[INFO] Existing schema v2 wallet retained; no reset.")
 
     price_map, closed_symbols = manage_positions(wallet, rate)
+    if "--risk-only" in sys.argv:
+        price_map.update(prices([p["symbol"] for p in wallet["positions"]]))
+        update_wallet_summary(wallet, rate, price_map)
+        print("[INFO] Risk-only cycle complete; full scanner skipped.")
+        return
+
     signals, universe_count = scan(rate)
     open_positions(wallet, signals, rate, price_map, closed_symbols)
 
     price_map.update(prices([position["symbol"] for position in wallet["positions"]]))
-    total_equity = equity(wallet, price_map, rate)
-    initial = float(wallet["initial_cash_idr"])
-    closed_trades = wallet["trades"]
-    closed_count = len(closed_trades)
-    wins = sum(1 for trade in closed_trades if trade["pnl_idr"] > 0)
+    summary = update_wallet_summary(wallet, rate, price_map)
 
-    summary = {
-        "equity_idr": round(total_equity, 2),
-        "cash_idr": round(wallet["cash_idr"], 2),
-        "total_pnl_idr": round(total_equity - initial, 2),
-        "total_pnl_pct": round((total_equity / initial - 1) * 100, 3) if initial else 0,
-        "closed_pnl_idr": round(sum(trade["pnl_idr"] for trade in closed_trades), 2),
-        "closed_trades": closed_count,
-        "win_rate_pct": round(wins / closed_count * 100, 2) if closed_count else 0,
-        "open_positions": len(wallet["positions"]),
-        "max_open_positions": MAX_POS,
-        "updated_at": now(),
-        "usd_idr": round(rate, 2),
-        "initial_cash_usd": INITIAL_CASH_USD,
-    }
-
-    wallet["equity_history"].append({
-        "timestamp": now(),
-        "equity_idr": summary["equity_idr"],
-        "cash_idr": summary["cash_idr"],
-        "total_pnl_idr": summary["total_pnl_idr"],
-        "total_pnl_pct": summary["total_pnl_pct"],
-    })
-    wallet["equity_history"] = wallet["equity_history"][-1000:]
-    wallet["schema_version"] = 2
-    wallet["updated_at"] = now()
-    wallet["last_run"] = summary
-    save(WALLET, wallet)
 
     save(SIGNALS, {
         "generated_at": now(),
-        "agent_version": "5.0",
+        "agent_version": "6.0",
         "currency": "IDR",
         "usd_idr": round(rate, 2),
         "universe_pairs_considered": universe_count,
@@ -704,6 +839,9 @@ def main():
             "history_5m_candles": KLINES_5M_LIMIT,
             "history_1h_candles": KLINES_1H_LIMIT,
             "closed_candles_only": True,
+            "risk_check_interval_minutes": 15,
+            "risk_candle_interval": "1m",
+            "stop_loss_priority_if_both_hit_same_candle": True,
             "strategies": ["EARLY_REBOUND", "MOMENTUM"],
         },
         "signals": signals,

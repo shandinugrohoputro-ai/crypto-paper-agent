@@ -1,9 +1,14 @@
-name: Hourly Crypto Paper Agent
+name: Crypto Paper Agent V6
 
 on:
   schedule:
-    - cron: "7 * * * *"
+    - cron: "0 * * * *"
+    - cron: "15,30,45 * * * *"
   workflow_dispatch:
+
+concurrency:
+  group: crypto-paper-agent-wallet
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -11,6 +16,7 @@ permissions:
 jobs:
   simulate:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     env:
       INITIAL_CASH_USD: "1000"
       MAX_OPEN_POSITIONS: "5"
@@ -36,18 +42,26 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install requests
-      - name: Run Crypto Paper Agent
-        run: python scripts/sim_bot.py
+      - name: Validate Python syntax
+        run: python -m py_compile scripts/sim_bot.py
+      - name: Run risk manager every 5 minutes; full scan hourly
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "${{ github.event.schedule }}" = "0 * * * *" ]; then
+            python scripts/sim_bot.py
+          else
+            python scripts/sim_bot.py --risk-only
+          fi
       - name: Publish dashboard data
         run: |
           mkdir -p public/data
           cp data/wallet.json public/data/wallet.json
           cp data/signals.json public/data/signals.json
+          cp data/learning.json public/data/learning.json
       - name: Commit updated paper data
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/wallet.json data/signals.json public/data/wallet.json public/data/signals.json
+          git add data/wallet.json data/signals.json data/learning.json public/data/wallet.json public/data/signals.json public/data/learning.json
           if git diff --cached --quiet; then
             echo "No data changes to commit."
           else
