@@ -1,0 +1,36 @@
+name: V7 Validation
+
+on:
+  push:
+    branches:
+      - v7-risk-portfolio
+    paths:
+      - "scripts/**"
+      - ".github/workflows/v7-validation.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "scripts/**"
+      - ".github/workflows/main.yml"
+      - ".github/workflows/v7-validation.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: python -m pip install requests
+      - name: Compile bot and tests
+        run: python -m py_compile scripts/sim_bot.py scripts/test_v7.py
+      - name: Run V7 unit tests
+        run: python -m unittest discover -s scripts -p "test_*.py" -v
