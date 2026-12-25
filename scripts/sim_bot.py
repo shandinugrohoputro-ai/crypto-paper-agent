@@ -31,8 +31,6 @@ MAX_SIGNALS = int(os.getenv("MAX_SIGNALS", "30"))
 MAX_ENTRY_RET15_PCT = float(os.getenv("MAX_ENTRY_RET15_PCT", "3.0"))
 MAX_ENTRY_RET30_PCT = float(os.getenv("MAX_ENTRY_RET30_PCT", "6.0"))
 MAX_ENTRY_CHANGE24_PCT = float(os.getenv("MAX_ENTRY_CHANGE24_PCT", "35.0"))
-MAX_POSITION_EQUITY_PCT = float(os.getenv("MAX_POSITION_EQUITY_PCT", "50")) / 100
-RESERVE_CASH_PCT = float(os.getenv("RESERVE_CASH_PCT", "20")) / 100
 MIN_MOMENTUM_ENTRY_RVOL = float(os.getenv("MIN_MOMENTUM_ENTRY_RVOL", "1.5"))
 MIN_REBOUND_ENTRY_RVOL = float(os.getenv("MIN_REBOUND_ENTRY_RVOL", "1.0"))
 REENTRY_COOLDOWN_MINUTES = int(os.getenv("REENTRY_COOLDOWN_MINUTES", "60"))
@@ -1187,7 +1185,7 @@ def main():
             "stop_loss_priority_if_both_hit_same_candle": True,
             "trailing_stop_enabled": True,
             "momentum_timeout_exit_enabled": True,
-            "cash_reserve_enabled": True,
+            "cash_reserve_enabled": False,
             "entry_quality_gate_enabled": True,
             "strategies": ["AI_MOMENTUM_SCALP"],
         },
