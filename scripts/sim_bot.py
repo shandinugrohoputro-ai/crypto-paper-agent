@@ -60,7 +60,7 @@ BASES = [
     "https://api.binance.com",
 ]
 S = requests.Session()
-S.headers["User-Agent"] = "CryptoPaperAgent/13.0"
+S.headers["User-Agent"] = "CryptoPaperAgent/14.0"
 
 EXCLUDED_BASES = {
     # Stablecoins / fiat-linked assets
@@ -141,7 +141,7 @@ def default_wallet(rate):
     stamp = now()
     return {
         "schema_version": 2,
-        "agent_version": "13.0",
+        "agent_version": "14.0",
         "currency": "IDR",
         "initial_cash_usd": INITIAL_CASH_USD,
         "initial_usd_idr": round(rate, 2),
@@ -728,6 +728,35 @@ def save_learning(wallet):
     history = [item for item in history if item.get("day_wib") != day]
     history.append(report["day_1_review"] | {"day_wib": day, "updated_at": report["updated_at"]})
     report["daily_history"] = history[-90:]
+    report["market_learning"] = previous.get("market_learning", {}) if isinstance(previous, dict) else {}
+    market = report["market_learning"]
+    sample_rows = market.get("samples", [])
+    by_coin_samples = {}
+    for sample in sample_rows:
+        if int(sample.get("horizon_minutes", 15)) != 15:
+            continue
+        by_coin_samples.setdefault(sample.get("symbol"), []).append(sample)
+    all_symbols = set(report.get("symbol_performance", {})) | set(market.get("tracked_symbols", [])) | set(by_coin_samples)
+    for symbol in all_symbols:
+        rows = report.setdefault("symbol_performance", {}).setdefault(symbol, {
+            "closed_trades": 0, "wins": 0, "losses": 0, "win_rate_pct": 0,
+            "net_pnl_idr": 0, "avg_pnl_pct": 0, "profit_factor": None, "last_closed_at": None,
+        })
+        labelled = by_coin_samples.get(symbol, [])
+        rows_count = len(labelled)
+        rows["ai_samples_15m"] = rows_count
+        rows["ai_bullish_rate_15m_pct"] = round(sum(int(x.get("label_bullish", 0)) for x in labelled) / rows_count * 100, 1) if rows_count else None
+        rows["ai_avg_forward_net_15m_pct"] = round(sum(float(x.get("forward_return_net_pct", 0)) for x in labelled) / rows_count, 3) if rows_count else None
+    report["ai_learning_summary"] = {
+        "tracked_symbols_limit": LEARNING_SYMBOL_LIMIT,
+        "tracked_symbols": market.get("tracked_symbols", []),
+        "labelled_samples": len(sample_rows),
+        "pending_observations": len(market.get("pending", [])),
+        "newly_labelled_this_scan": market.get("newly_labelled_this_scan", 0),
+        "model": "distance_weighted_nearest_patterns",
+        "per_coin_min_samples": LEARNING_MIN_COIN_SAMPLES,
+        "global_min_samples": LEARNING_MIN_GLOBAL_SAMPLES,
+    }
     save(LEARNING, report)
     return report
 
@@ -861,6 +890,137 @@ def apply_symbol_learning(signals, wallet):
         signal["learning_blocked"] = blocked
 
 
+
+LEARNING_FEATURE_KEYS = (
+    "momentum_score", "rebound_score", "rsi_5m", "rvol", "buy_pressure_pct",
+    "buy_pressure_change_pct", "return_15m_pct", "return_30m_pct",
+    "change_24h_pct", "change_7d_pct", "change_30d_pct",
+    "distance_from_24h_low_pct", "range_12_candles_pct",
+    "quote_volume_build_ratio", "trend_bullish", "rebound_confirmed", "is_breakout",
+)
+LEARNING_SYMBOL_LIMIT = int(os.getenv("LEARNING_SYMBOL_LIMIT", "20"))
+LEARNING_MIN_COIN_SAMPLES = int(os.getenv("LEARNING_MIN_COIN_SAMPLES", "8"))
+LEARNING_MIN_GLOBAL_SAMPLES = int(os.getenv("LEARNING_MIN_GLOBAL_SAMPLES", "60"))
+LEARNING_MAX_SAMPLES = int(os.getenv("LEARNING_MAX_SAMPLES", "10000"))
+
+
+def learning_features(signal):
+    reasons = signal.get("reasons") or []
+    raw = {
+        "momentum_score": signal.get("momentum_score", 0),
+        "rebound_score": signal.get("rebound_score", 0),
+        "rsi_5m": signal.get("rsi_5m", 50),
+        "rvol": signal.get("rvol", 0),
+        "buy_pressure_pct": signal.get("buy_pressure_pct", 50),
+        "buy_pressure_change_pct": signal.get("buy_pressure_change_pct", 0),
+        "return_15m_pct": signal.get("return_15m_pct", 0),
+        "return_30m_pct": signal.get("return_30m_pct", 0),
+        "change_24h_pct": signal.get("change_24h_pct", 0),
+        "change_7d_pct": signal.get("change_7d_pct", 0),
+        "change_30d_pct": signal.get("change_30d_pct", 0),
+        "distance_from_24h_low_pct": signal.get("distance_from_24h_low_pct", 0),
+        "range_12_candles_pct": signal.get("range_12_candles_pct", 0),
+        "quote_volume_build_ratio": signal.get("quote_volume_build_ratio", 1),
+        "trend_bullish": int(signal.get("trend_1h") == "BULLISH"),
+        "rebound_confirmed": int(bool(signal.get("rebound_confirmed"))),
+        "is_breakout": int(any("Breakout high" in str(x) for x in reasons)),
+    }
+    return {k: round(float(raw[k] or 0), 6) for k in LEARNING_FEATURE_KEYS}
+
+
+def collect_learning_observations(signals):
+    """Create forward-labelled market examples for the 20 leading symbols; not wallet trades."""
+    previous = load(LEARNING, {})
+    if not isinstance(previous, dict):
+        previous = {}
+    market = previous.get("market_learning", {})
+    pending = market.get("pending", []) if isinstance(market, dict) else []
+    samples = market.get("samples", []) if isinstance(market, dict) else []
+    current = {x.get("symbol"): float(x.get("price_usdt") or 0) for x in signals}
+    stamp = datetime.now(timezone.utc)
+    kept, added = [], 0
+    for item in pending:
+        try:
+            started = datetime.fromisoformat(item["observed_at"].replace("Z", "+00:00"))
+            elapsed = (stamp - started.astimezone(timezone.utc)).total_seconds() / 60
+            horizon = int(item.get("horizon_minutes", 15))
+        except (ValueError, TypeError, KeyError):
+            continue
+        price = current.get(item.get("symbol"))
+        if price and elapsed >= horizon:
+            gross = (price / float(item["entry_price"]) - 1) * 100
+            net = gross - 2 * COST * 100
+            samples.append({
+                "sample_id": item["sample_id"], "symbol": item["symbol"],
+                "asset_class": "CRYPTO", "horizon_minutes": horizon,
+                "observed_at": item["observed_at"], "labelled_at": now(),
+                "features": item["features"], "forward_return_gross_pct": round(gross, 4),
+                "forward_return_net_pct": round(net, 4), "label_bullish": int(net > 0.20),
+            })
+            added += 1
+        elif elapsed <= horizon + 25:
+            kept.append(item)
+    selected = sorted(signals, key=lambda x: (float(x.get("score", 0)), float(x.get("rvol", 0))), reverse=True)[:LEARNING_SYMBOL_LIMIT]
+    bucket = int(stamp.timestamp() // 300)
+    for signal in selected:
+        symbol, price = signal.get("symbol"), float(signal.get("price_usdt") or 0)
+        if not symbol or price <= 0 or any(x.get("symbol") == symbol and x.get("bucket") == bucket for x in kept):
+            continue
+        for horizon in (15, 30):
+            kept.append({
+                "sample_id": f"{symbol}:{bucket}:{horizon}", "symbol": symbol, "bucket": bucket,
+                "observed_at": stamp.isoformat(timespec="seconds"), "entry_price": price,
+                "horizon_minutes": horizon, "features": learning_features(signal),
+            })
+    market = {
+        "schema_version": 2, "method": "forward_return_pattern_learning",
+        "tracked_symbols_limit": LEARNING_SYMBOL_LIMIT,
+        "tracked_symbols": [x.get("symbol") for x in selected],
+        "pending": kept[-2000:], "samples": samples[-LEARNING_MAX_SAMPLES:],
+        "newly_labelled_this_scan": added, "last_collection_at": now(),
+        "label_rule": "15m/30m forward net return after estimated round-trip costs; separate from wallet PnL",
+    }
+    previous["market_learning"] = market
+    save(LEARNING, previous)
+    return market
+
+
+def _learning_vector(features):
+    scales = {
+        "momentum_score": 35, "rebound_score": 35, "rsi_5m": 25, "rvol": 2,
+        "buy_pressure_pct": 20, "buy_pressure_change_pct": 8,
+        "return_15m_pct": 2, "return_30m_pct": 4, "change_24h_pct": 15,
+        "change_7d_pct": 20, "change_30d_pct": 35, "distance_from_24h_low_pct": 10,
+        "range_12_candles_pct": 5, "quote_volume_build_ratio": 1.5,
+        "trend_bullish": 1, "rebound_confirmed": 1, "is_breakout": 1,
+    }
+    return [max(-3, min(3, float(features.get(k, 0) or 0) / scales[k])) for k in LEARNING_FEATURE_KEYS]
+
+
+def predict_pattern_probability(samples, signal, horizon=15):
+    symbol = signal.get("symbol")
+    own = [x for x in samples if x.get("symbol") == symbol and int(x.get("horizon_minutes", 15)) == horizon]
+    pool = [x for x in samples if int(x.get("horizon_minutes", 15)) == horizon]
+    if len(own) >= LEARNING_MIN_COIN_SAMPLES and len({x.get("label_bullish") for x in own}) > 1:
+        training, source = own, "PER_COIN"
+    elif len(pool) >= LEARNING_MIN_GLOBAL_SAMPLES and len({x.get("symbol") for x in pool}) >= 10 and len({x.get("label_bullish") for x in pool}) > 1:
+        training, source = pool, "CROSS_COIN"
+    else:
+        return {"status": "COLLECTING", "samples": len(own), "probability": None, "confidence": "NONE", "source": "NONE"}
+    target = _learning_vector(learning_features(signal))
+    neighbours = []
+    for sample in training:
+        vector = _learning_vector(sample.get("features", {}))
+        distance = sum((a - b) ** 2 for a, b in zip(target, vector)) ** 0.5
+        neighbours.append((distance, 1 / (0.15 + distance), int(sample.get("label_bullish", 0))))
+    neighbours.sort(key=lambda x: x[0])
+    nearest = neighbours[:min(25, len(neighbours))]
+    weight_sum = sum(x[1] for x in nearest)
+    probability = sum(x[1] * x[2] for x in nearest) / weight_sum if weight_sum else 0.5
+    confidence = "HIGH" if len(nearest) >= 25 and len(training) >= 100 else ("MEDIUM" if len(nearest) >= 15 else "LOW")
+    return {"status": "READY", "samples": len(training), "probability": round(probability, 4), "confidence": confidence, "source": source, "neighbours": len(nearest)}
+
+
 def ai_training_model(wallet):
     """Small online logistic model trained only on completed paper-trade outcomes."""
     rows = []
@@ -894,55 +1054,50 @@ def ai_training_model(wallet):
     return {"status": "TRAINED", "samples": len(rows), "weights": weights}
 
 
-def apply_ai_predictions(signals, wallet):
-    model = ai_training_model(wallet)
+def apply_ai_predictions(signals, wallet, market_learning=None):
+    samples = (market_learning or {}).get("samples", [])
     for signal in signals:
-        signal["ai_model_status"] = model["status"]
-        signal["ai_training_samples"] = model["samples"]
-        if model["status"] != "TRAINED":
-            signal["ai_win_probability"] = None
-            continue
-        x = [
-            max(-2.0, min(2.0, (float(signal.get("momentum_score", 50)) - 50) / 25)),
-            max(-2.0, min(2.0, (float(signal.get("rvol", 1)) - 1) / 1.5)),
-            max(-2.0, min(2.0, (float(signal.get("buy_pressure_pct", 50)) - 50) / 15)),
-            max(-2.0, min(2.0, float(signal.get("return_15m_pct", 0)) / 1.5)),
-            max(-2.0, min(2.0, float(signal.get("return_30m_pct", 0)) / 3.0)),
-        ]
-        w = model["weights"]
-        z = max(-20.0, min(20.0, w[0] + sum(w[i+1] * x[i] for i in range(5))))
-        signal["ai_win_probability"] = round(1.0 / (1.0 + __import__("math").exp(-z)), 4)
-
+        prediction = predict_pattern_probability(samples, signal, 15)
+        prediction_30m = predict_pattern_probability(samples, signal, 30)
+        signal["ai_model_status"] = prediction["status"]
+        signal["ai_training_samples"] = prediction["samples"]
+        signal["ai_win_probability"] = prediction["probability"]
+        signal["ai_confidence"] = prediction["confidence"]
+        signal["ai_model_source"] = prediction["source"]
+        signal["ai_neighbours"] = prediction.get("neighbours", 0)
+        signal["ai_bullish_probability_30m"] = prediction_30m["probability"]
 
 def entry_quality_reasons(signal):
-    """Explain why a signal is not eligible for a paper entry."""
+    """Adaptive cold-start gate; only block a pattern when AI confidence is high."""
     reasons = []
     if signal.get("learning_blocked", False):
         reasons.append("Riwayat koin menunjukkan performa buruk")
-    if signal.get("ai_model_status") == "TRAINED" and float(signal.get("ai_win_probability") or 0) < 0.60:
-        reasons.append("Probabilitas AI di bawah 60%")
-    if signal.get("status") != "SETUP KUAT":
-        reasons.append("Belum menjadi setup momentum kuat")
-    if float(signal.get("momentum_score", 0)) < MIN_SCORE:
-        reasons.append(f"Momentum score di bawah {MIN_SCORE}")
-    if signal.get("trend_1h") != "BULLISH":
-        reasons.append("Tren 1 jam belum bullish")
-    if float(signal.get("rvol", 0)) < MIN_MOMENTUM_ENTRY_RVOL:
-        reasons.append(f"RVOL di bawah {MIN_MOMENTUM_ENTRY_RVOL:.2f}x")
-    if float(signal.get("buy_pressure_pct", 0)) < 55:
-        reasons.append("Tekanan beli di bawah 55%")
-    if float(signal.get("return_15m_pct", 0)) < 0.30:
-        reasons.append("Momentum 15 menit belum cukup positif")
-    if float(signal.get("return_30m_pct", 0)) < 0.60:
-        reasons.append("Momentum 30 menit belum cukup positif")
+    if signal.get("ai_confidence") == "HIGH" and signal.get("ai_win_probability") is not None and float(signal["ai_win_probability"]) < 0.35:
+        reasons.append("AI menemukan pola historis dengan peluang bullish rendah")
+    momentum_setup = (
+        signal.get("status") == "SETUP KUAT" and signal.get("trend_1h") == "BULLISH"
+        and float(signal.get("momentum_score", 0)) >= max(60, MIN_SCORE - 8)
+    )
+    early_setup = (
+        signal.get("status") in ("SETUP REBOUND", "KANDIDAT REBOUND")
+        and signal.get("rebound_confirmed", False) and signal.get("trend_1h") != "BEARISH"
+        and float(signal.get("rebound_score", 0)) >= MIN_REBOUND_SCORE
+    )
+    if not (momentum_setup or early_setup):
+        reasons.append("Belum ada momentum naik atau rebound terkonfirmasi")
+    if float(signal.get("rvol", 0)) < 0.85:
+        reasons.append("Volume terlalu sepi")
+    if float(signal.get("buy_pressure_pct", 0)) < 50:
+        reasons.append("Tekanan beli belum dominan")
+    if float(signal.get("return_15m_pct", 0)) <= 0 or float(signal.get("return_30m_pct", 0)) <= 0:
+        reasons.append("Momentum 15m/30m belum positif")
     if float(signal.get("return_15m_pct", 0)) > MAX_ENTRY_RET15_PCT:
         reasons.append("Harga terlalu naik dalam 15 menit")
     if float(signal.get("return_30m_pct", 0)) > MAX_ENTRY_RET30_PCT:
         reasons.append("Harga terlalu naik dalam 30 menit")
-    if not 45 <= float(signal.get("rsi_5m", 50)) <= 70:
-        reasons.append("RSI di luar rentang momentum sehat")
+    if not 38 <= float(signal.get("rsi_5m", 50)) <= 74:
+        reasons.append("RSI di luar rentang yang dipantau")
     return reasons
-
 
 def entry_quality_ok(signal):
     """V13: configurable momentum continuation gate; rebound-only signals stay excluded."""
@@ -1101,7 +1256,7 @@ def open_positions(wallet, signals, rate, price_map, closed_symbols):
             "trailing_active": False,
             "opened_at": now(),
             "signal_score": signal["score"],
-            "entry_features": {k: signal.get(k) for k in ("momentum_score", "rvol", "buy_pressure_pct", "return_15m_pct", "return_30m_pct")},
+            "entry_features": learning_features(signal),
             "momentum_score": signal["momentum_score"],
             "rebound_score": signal["rebound_score"],
             "strategy": signal["strategy"],
@@ -1141,7 +1296,7 @@ def main():
         wallet.setdefault("trades", [])
         wallet.setdefault("equity_history", [])
         wallet.setdefault("cash_idr", wallet.get("initial_cash_idr", 0))
-        wallet["agent_version"] = "13.0"
+        wallet["agent_version"] = "14.0"
         print("[INFO] V13 paper wallet retained; existing positions and cash preserved.")
 
     if fresh_wallet:
@@ -1150,8 +1305,9 @@ def main():
         price_map, closed_symbols = manage_positions(wallet, rate)
 
     signals, universe_count = scan(rate, [p["symbol"] for p in wallet["positions"]])
+    market_learning = collect_learning_observations(signals)
     apply_symbol_learning(signals, wallet)
-    apply_ai_predictions(signals, wallet)
+    apply_ai_predictions(signals, wallet, market_learning)
     for signal in signals:
         entry_reasons = entry_quality_reasons(signal)
         signal["entry_eligible"] = not entry_reasons
@@ -1169,7 +1325,7 @@ def main():
 
     save(SIGNALS, {
         "generated_at": now(),
-        "agent_version": "12.0",
+        "agent_version": "14.0",
         "currency": "IDR",
         "usd_idr": round(rate, 2),
         "universe_pairs_considered": universe_count,
@@ -1199,9 +1355,13 @@ def main():
             "history_1h_candles": KLINES_1H_LIMIT,
             "closed_candles_only": True,
             "scan_interval_minutes": 5,
-            "strategy_version": "V13_AI_SCALPING",
-            "ai_model": "online_logistic_regression_from_closed_paper_trades",
-            "ai_min_training_trades": 20,
+            "strategy_version": "V14_AI_PATTERN_LEARNING",
+            "ai_model": "distance_weighted_nearest_patterns_from_15m_30m_forward_market_labels",
+            "ai_min_training_trades": 0,
+            "ai_learning_symbols": LEARNING_SYMBOL_LIMIT,
+            "ai_min_per_coin_samples": LEARNING_MIN_COIN_SAMPLES,
+            "ai_min_global_samples": LEARNING_MIN_GLOBAL_SAMPLES,
+            "ai_observation_horizons_minutes": [15, 30],
             "ai_cold_start_policy": "configurable_confirmed_momentum_rules",
             "risk_check_interval_minutes": 5,
             "max_momentum_weak_hours": MOMENTUM_WEAK_TIMEOUT_HOURS,
