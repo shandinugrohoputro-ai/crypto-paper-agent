@@ -37,7 +37,7 @@ class V10AdaptiveLearningTests(unittest.TestCase):
         bearish_rebound["rebound_confirmed"] = False
         self.assertFalse(sim_bot.entry_quality_ok(bearish_rebound))
 
-    def test_weak_momentum_starts_12h_timer(self):
+    def test_weak_momentum_starts_10m_timer(self):
         wallet = {"positions": [{
             "symbol": "ABCUSDT",
             "entry_price_usdt": 1.0,
@@ -51,7 +51,7 @@ class V10AdaptiveLearningTests(unittest.TestCase):
         self.assertEqual(len(wallet["positions"]), 1)
         self.assertIsNotNone(wallet["positions"][0]["momentum_weak_since"])
 
-    def test_weak_momentum_closes_after_12_hours(self):
+    def test_weak_momentum_closes_after_10_minutes(self):
         weak_since = (datetime.now(timezone.utc) - timedelta(hours=13)).isoformat()
         wallet = {"positions": [{
             "symbol": "ABCUSDT",
@@ -67,7 +67,7 @@ class V10AdaptiveLearningTests(unittest.TestCase):
         )
         self.assertIn("ABCUSDT", closed)
         self.assertEqual(wallet["positions"], [])
-        self.assertEqual(wallet["trades"][-1]["exit_reason"], "MOMENTUM_WEAK_12H")
+        self.assertEqual(wallet["trades"][-1]["exit_reason"], "MOMENTUM_WEAK_TIMEOUT")
 
     def test_strong_signal_resets_weak_timer(self):
         wallet = {"positions": [{
