@@ -1,4 +1,4 @@
-name: Crypto Paper Agent V8
+name: Crypto Paper Agent V9
 
 on:
   push:
@@ -59,9 +59,9 @@ jobs:
           pip install requests
       - name: Validate Python syntax
         run: python -m py_compile scripts/sim_bot.py scripts/test_v7.py
-      - name: Run V8 strong-pump and timeout tests
+      - name: Run V9 strategy and per-coin learning tests
         run: python -m unittest discover -s scripts -p "test_*.py" -v
-      - name: Full market scan and paper risk manager every 5 minutes
+      - name: Full market scan, adaptive coin learning and paper risk manager every 5 minutes
         run: python scripts/sim_bot.py
       - name: Publish dashboard data
         run: |
