@@ -696,7 +696,7 @@ def learning_report(wallet):
 
     return {
         "updated_at": now(),
-        "agent_version": "9.0",
+        "agent_version": "10.0",
         "method": "adaptive_per_coin_trade_learning",
         "learning_description": "Win rate, average return and net PnL calculated from completed paper trades only.",
         "not_a_predictive_probability_model": True,
@@ -867,6 +867,7 @@ def entry_quality_ok(signal):
     momentum_entry = (
         signal.get("status") == "SETUP KUAT"
         and float(signal.get("momentum_score", 0)) >= 68
+        and signal.get("trend_1h") == "BULLISH"
         and float(signal.get("rvol", 0)) >= 1.25
         and float(signal.get("buy_pressure_pct", 0)) >= 53
         and float(signal.get("return_15m_pct", 0)) > 0
@@ -882,7 +883,7 @@ def entry_quality_ok(signal):
 
 
 def apply_momentum_timeout(wallet, signals, rate, price_map):
-    """Close a position only after its strong-momentum signal has stayed absent for 12h."""
+    """Exit weak momentum after the configured short holding window; reversal exits sooner."""
     by_symbol = {item.get("symbol"): item for item in signals}
     keep = []
     closed_symbols = set()
@@ -895,6 +896,16 @@ def apply_momentum_timeout(wallet, signals, rate, price_map):
             keep.append(position)
             continue
 
+        if (
+            float(signal.get("momentum_score", 100)) < 35
+            and float(signal.get("return_15m_pct", 0)) < -0.8
+            and float(signal.get("buy_pressure_pct", 50)) < 45
+        ):
+            price = price_map.get(position["symbol"], position.get("last_price_usdt", position["entry_price_usdt"]))
+            close_position(wallet, position, float(price), rate, "EARLY_REVERSAL")
+            closed_symbols.add(position["symbol"])
+            continue
+
         if momentum_is_strong(signal):
             position["last_momentum_strong_at"] = now()
             position["momentum_weak_since"] = None
@@ -905,7 +916,7 @@ def apply_momentum_timeout(wallet, signals, rate, price_map):
         weak_since = position.get("momentum_weak_since")
         if not weak_since:
             position["momentum_weak_since"] = now()
-            position["momentum_state"] = "WEAK - TIMER 12 JAM"
+            position["momentum_state"] = "WEAK - TIMER 10 MENIT"
             keep.append(position)
             continue
 
@@ -1019,7 +1030,7 @@ def main():
         wallet = default_wallet(rate)
         save(LEARNING, {})
         print(
-            f"[RESET V9] Fresh paper wallet: "
+            f"[RESET V10] Fresh paper wallet: "
             f"${INITIAL_CASH_USD:.2f} = Rp{wallet['initial_cash_idr']:,.0f}; "
             "old positions, trades and learning history cleared."
         )
@@ -1029,7 +1040,7 @@ def main():
         wallet.setdefault("trades", [])
         wallet.setdefault("equity_history", [])
         wallet.setdefault("cash_idr", wallet.get("initial_cash_idr", 0))
-        print("[INFO] V9 paper wallet retained.")
+        print("[INFO] V10 paper wallet retained.")
 
     if fresh_wallet:
         price_map, closed_symbols = {}, set()
