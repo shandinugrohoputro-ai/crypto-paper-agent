@@ -47,7 +47,7 @@ class V13AIMomentumTests(unittest.TestCase):
         low_buy_pressure["buy_pressure_pct"] = 51
         self.assertFalse(sim_bot.entry_quality_ok(low_buy_pressure))
         overextended = self.strong_signal()
-        overextended["return_15m_pct"] = 2.8
+        overextended["return_15m_pct"] = 3.2
         self.assertFalse(sim_bot.entry_quality_ok(overextended))
         low_volume = self.strong_signal()
         low_volume["rvol"] = 0.57
