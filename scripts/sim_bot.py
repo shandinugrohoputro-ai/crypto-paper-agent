@@ -697,7 +697,8 @@ def learning_report(wallet):
     return {
         "updated_at": now(),
         "agent_version": "9.0",
-        "method": "adaptive_per_coin_trade_learning",\n        "learning_description": "Win rate, average return and net PnL calculated from completed paper trades only.",
+        "method": "adaptive_per_coin_trade_learning",
+        "learning_description": "Win rate, average return and net PnL calculated from completed paper trades only.",
         "not_a_predictive_probability_model": True,
         "day_wib": today,
         "day_1_review": {
@@ -709,7 +710,9 @@ def learning_report(wallet):
             "assessment": assessment,
             "notes": notes,
         },
-        "strategy_performance_last_100": performance,\n        "symbol_performance": symbol_performance,\n        "minimum_closed_trades_for_symbol_filter": 10,
+        "strategy_performance_last_100": performance,
+        "symbol_performance": symbol_performance,
+        "minimum_closed_trades_for_symbol_filter": 10,
         "total_closed_trades_available": len(trades),
         "open_positions": len(wallet.get("positions", [])),
         "learning_policy": "Per-coin entry filter activates only after 10 completed trades: block a coin only when win rate is below 40% AND average PnL is negative. No predictive probability is claimed.",
