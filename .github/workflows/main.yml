@@ -1,4 +1,4 @@
-name: Crypto Paper Agent V12
+name: Crypto Paper Agent V13
 
 on:
   push:
@@ -40,6 +40,7 @@ jobs:
       MIN_MOMENTUM_ENTRY_RVOL: "1.25"
       MOMENTUM_WEAK_TIMEOUT_HOURS: "0.17"
       NEGATIVE_HOLD_TIMEOUT_MINUTES: "15"
+      NEGATIVE_HOLD_MIN_PNL_PCT: "-1.10"
       MIN_REBOUND_ENTRY_RVOL: "1.0"
       REENTRY_COOLDOWN_MINUTES: "10"
       TRAIL_ACTIVATE_PCT: "3"
@@ -58,9 +59,9 @@ jobs:
           pip install requests
       - name: Validate Python syntax
         run: python -m py_compile scripts/sim_bot.py scripts/test_v7.py
-      - name: Run V12 AI momentum and learning tests
+      - name: Run V13 momentum gate and risk timer tests
         run: python -m unittest discover -s scripts -p "test_*.py" -v
-      - name: Full market scan, adaptive coin learning and paper risk manager every 5 minutes
+      - name: Full market scan, V13 entry gate, adaptive coin learning and paper risk manager
         run: python scripts/sim_bot.py
       - name: Publish dashboard data
         run: |

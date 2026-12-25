@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Crypto Paper Agent V11: adaptive ML-assisted momentum scalping; paper trading only.
+# Crypto Paper Agent V13: adaptive ML-assisted momentum scalping; paper trading only.
 # Binance public Spot data only. Paper trading; no real orders.
 
 import os
@@ -39,6 +39,7 @@ TRAIL_LOCK_PCT = float(os.getenv("TRAIL_LOCK_PCT", "0.5")) / 100
 TRAIL_DISTANCE_PCT = float(os.getenv("TRAIL_DISTANCE_PCT", "3.0")) / 100
 MOMENTUM_WEAK_TIMEOUT_HOURS = float(os.getenv("MOMENTUM_WEAK_TIMEOUT_HOURS", "0.17"))
 NEGATIVE_HOLD_TIMEOUT_MINUTES = int(os.getenv("NEGATIVE_HOLD_TIMEOUT_MINUTES", "15"))
+NEGATIVE_HOLD_MIN_PNL_PCT = float(os.getenv("NEGATIVE_HOLD_MIN_PNL_PCT", "-1.10"))
 
 # Rebound-specific thresholds. These can be changed in GitHub Actions env.
 MIN_REBOUND_SCORE = int(os.getenv("MIN_REBOUND_SCORE", "70"))
@@ -59,7 +60,7 @@ BASES = [
     "https://api.binance.com",
 ]
 S = requests.Session()
-S.headers["User-Agent"] = "CryptoPaperAgent/12.0"
+S.headers["User-Agent"] = "CryptoPaperAgent/13.0"
 
 EXCLUDED_BASES = {
     # Stablecoins / fiat-linked assets
@@ -140,7 +141,7 @@ def default_wallet(rate):
     stamp = now()
     return {
         "schema_version": 2,
-        "agent_version": "12.0",
+        "agent_version": "13.0",
         "currency": "IDR",
         "initial_cash_usd": INITIAL_CASH_USD,
         "initial_usd_idr": round(rate, 2),
@@ -913,25 +914,39 @@ def apply_ai_predictions(signals, wallet):
         signal["ai_win_probability"] = round(1.0 / (1.0 + __import__("math").exp(-z)), 4)
 
 
-def entry_quality_ok(signal):
-    """V12: buy only confirmed upward continuation; never buy a falling-knife rebound."""
+def entry_quality_reasons(signal):
+    """Explain why a signal is not eligible for a paper entry."""
+    reasons = []
     if signal.get("learning_blocked", False):
-        return False
-    if signal.get("ai_model_status") == "TRAINED" and float(signal.get("ai_win_probability", 0)) < 0.60:
-        return False
-    return (
-        signal.get("status") == "SETUP KUAT"
-        and float(signal.get("momentum_score", 0)) >= 76
-        and signal.get("trend_1h") == "BULLISH"
-        and float(signal.get("rvol", 0)) >= 1.50
-        and float(signal.get("buy_pressure_pct", 0)) >= 58
-        and float(signal.get("return_15m_pct", 0)) >= 0.25
-        and float(signal.get("return_30m_pct", 0)) >= 0.50
-        and float(signal.get("return_15m_pct", 0)) <= 2.0
-        and float(signal.get("return_30m_pct", 0)) <= 4.0
-        and 45 <= float(signal.get("rsi_5m", 50)) <= 68
-    )
+        reasons.append("Riwayat koin menunjukkan performa buruk")
+    if signal.get("ai_model_status") == "TRAINED" and float(signal.get("ai_win_probability") or 0) < 0.60:
+        reasons.append("Probabilitas AI di bawah 60%")
+    if signal.get("status") != "SETUP KUAT":
+        reasons.append("Belum menjadi setup momentum kuat")
+    if float(signal.get("momentum_score", 0)) < MIN_SCORE:
+        reasons.append(f"Momentum score di bawah {MIN_SCORE}")
+    if signal.get("trend_1h") != "BULLISH":
+        reasons.append("Tren 1 jam belum bullish")
+    if float(signal.get("rvol", 0)) < MIN_MOMENTUM_ENTRY_RVOL:
+        reasons.append(f"RVOL di bawah {MIN_MOMENTUM_ENTRY_RVOL:.2f}x")
+    if float(signal.get("buy_pressure_pct", 0)) < 55:
+        reasons.append("Tekanan beli di bawah 55%")
+    if float(signal.get("return_15m_pct", 0)) < 0.30:
+        reasons.append("Momentum 15 menit belum cukup positif")
+    if float(signal.get("return_30m_pct", 0)) < 0.60:
+        reasons.append("Momentum 30 menit belum cukup positif")
+    if float(signal.get("return_15m_pct", 0)) > MAX_ENTRY_RET15_PCT:
+        reasons.append("Harga terlalu naik dalam 15 menit")
+    if float(signal.get("return_30m_pct", 0)) > MAX_ENTRY_RET30_PCT:
+        reasons.append("Harga terlalu naik dalam 30 menit")
+    if not 45 <= float(signal.get("rsi_5m", 50)) <= 70:
+        reasons.append("RSI di luar rentang momentum sehat")
+    return reasons
 
+
+def entry_quality_ok(signal):
+    """V13: configurable momentum continuation gate; rebound-only signals stay excluded."""
+    return not entry_quality_reasons(signal)
 
 def apply_momentum_timeout(wallet, signals, rate, price_map):
     """Exit weak momentum after the configured short holding window; reversal exits sooner."""
@@ -950,11 +965,12 @@ def apply_momentum_timeout(wallet, signals, rate, price_map):
             keep.append(position)
             continue
 
-        # Close a position that remains net-negative for 15 minutes, regardless of SL.
+        # Ignore small red PnL caused mainly by the simulated round-trip fee.
         quantity = float(position.get("quantity", 0))
         entry_cost = float(position.get("entry_total_idr", 0))
         net_value = quantity * float(price) * rate * (1 - COST)
-        if net_value - entry_cost < 0:
+        net_pnl_pct = ((net_value / entry_cost) - 1) * 100 if entry_cost > 0 else 0.0
+        if net_pnl_pct <= NEGATIVE_HOLD_MIN_PNL_PCT:
             negative_since = position.get("negative_since")
             if not negative_since:
                 position["negative_since"] = now()
@@ -978,6 +994,10 @@ def apply_momentum_timeout(wallet, signals, rate, price_map):
             position["momentum_state"] = f"NEGATIVE {negative_minutes:.0f}/{NEGATIVE_HOLD_TIMEOUT_MINUTES} MENIT"
         else:
             position["negative_since"] = None
+            if net_pnl_pct < 0:
+                position["momentum_state"] = f"MINOR RED {net_pnl_pct:.2f}% - MONITOR"
+            elif position.get("momentum_state", "").startswith("NEGATIVE"):
+                position["momentum_state"] = "RECOVERING"
 
         if signal is None:
             # Missing signal data does not disable the independent negative-PnL timer.
@@ -1111,7 +1131,7 @@ def main():
         wallet = default_wallet(rate)
         save(LEARNING, {})
         print(
-            f"[RESET V12] Fresh paper wallet: "
+            f"[RESET V13] Fresh paper wallet: "
             f"${INITIAL_CASH_USD:.2f} = Rp{wallet['initial_cash_idr']:,.0f}; "
             "old positions, trades and learning history cleared."
         )
@@ -1121,8 +1141,8 @@ def main():
         wallet.setdefault("trades", [])
         wallet.setdefault("equity_history", [])
         wallet.setdefault("cash_idr", wallet.get("initial_cash_idr", 0))
-        wallet["agent_version"] = "12.0"
-        print("[INFO] V12 paper wallet retained; existing positions and cash preserved.")
+        wallet["agent_version"] = "13.0"
+        print("[INFO] V13 paper wallet retained; existing positions and cash preserved.")
 
     if fresh_wallet:
         price_map, closed_symbols = {}, set()
@@ -1132,6 +1152,10 @@ def main():
     signals, universe_count = scan(rate, [p["symbol"] for p in wallet["positions"]])
     apply_symbol_learning(signals, wallet)
     apply_ai_predictions(signals, wallet)
+    for signal in signals:
+        entry_reasons = entry_quality_reasons(signal)
+        signal["entry_eligible"] = not entry_reasons
+        signal["entry_filter_reasons"] = entry_reasons
     if not fresh_wallet:
         timed_out = apply_momentum_timeout(wallet, signals, rate, price_map)
         closed_symbols.update(timed_out)
@@ -1159,6 +1183,7 @@ def main():
             "max_open_positions": MAX_POS,
             "fixed_allocation_per_slot_idr": round(float(wallet["initial_cash_idr"]) / max(MAX_POS, 1), 2),
             "negative_hold_timeout_minutes": NEGATIVE_HOLD_TIMEOUT_MINUTES,
+            "negative_hold_min_pnl_pct": NEGATIVE_HOLD_MIN_PNL_PCT,
             "min_momentum_entry_rvol": MIN_MOMENTUM_ENTRY_RVOL,
             "min_rebound_entry_rvol": MIN_REBOUND_ENTRY_RVOL,
             "reentry_cooldown_minutes": REENTRY_COOLDOWN_MINUTES,
@@ -1174,10 +1199,10 @@ def main():
             "history_1h_candles": KLINES_1H_LIMIT,
             "closed_candles_only": True,
             "scan_interval_minutes": 5,
-            "strategy_version": "V12_AI_SCALPING",
+            "strategy_version": "V13_AI_SCALPING",
             "ai_model": "online_logistic_regression_from_closed_paper_trades",
             "ai_min_training_trades": 20,
-            "ai_cold_start_policy": "strict_momentum_rules",
+            "ai_cold_start_policy": "configurable_confirmed_momentum_rules",
             "risk_check_interval_minutes": 5,
             "max_momentum_weak_hours": MOMENTUM_WEAK_TIMEOUT_HOURS,
             "strong_pump_only_entry": False,
@@ -1187,6 +1212,7 @@ def main():
             "momentum_timeout_exit_enabled": True,
             "cash_reserve_enabled": False,
             "entry_quality_gate_enabled": True,
+            "entry_gate_uses_configured_momentum_thresholds": True,
             "strategies": ["AI_MOMENTUM_SCALP"],
         },
         "signals": signals,
