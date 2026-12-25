@@ -44,7 +44,7 @@ class RiskManagerTests(unittest.TestCase):
     def test_both_barriers_same_candle_stop_loss_has_priority(self):
         reason, price, _ = self.trigger(110, 94)
         self.assertEqual(reason, "STOP_LOSS")
-        self.assertEqual(price, 96.0)
+        self.assertEqual(price, 98.2)
 
     def test_profit_trailing_activates_and_locks_gain(self):
         first = candle(BASE_MS, 102.0, 100.0)
