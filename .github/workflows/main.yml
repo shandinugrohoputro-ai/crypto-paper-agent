@@ -1,4 +1,4 @@
-name: Crypto Paper Agent V17
+name: Crypto Paper Agent V18
 
 on:
   push:
@@ -26,7 +26,7 @@ jobs:
     timeout-minutes: 15
     env:
       INITIAL_CASH_USD: "100000"
-      MAX_OPEN_POSITIONS: "40"
+      MAX_OPEN_POSITIONS: "10"
       MAX_UNIVERSE: "150"
       MAX_SIGNALS: "30"
       LEARNING_SYMBOL_LIMIT: "20"
@@ -35,8 +35,11 @@ jobs:
       LEARNING_MAX_SAMPLES: "10000"
       MIN_QUOTE_VOLUME_USDT: "1000000"
       MIN_SIGNAL_SCORE: "68"
-      STOP_LOSS_PCT: "3.5"
+      STOP_LOSS_PCT: "1.8"
       TAKE_PROFIT_PCT: "12"
+      FIXED_TP_ENABLED: "false"
+      SLOT_ALLOCATION_PCT: "3.0"
+      MAX_DEPLOYMENT_PCT: "30.0"
       COST_PER_SIDE: "0.005"
       MAX_ENTRY_RET15_PCT: "3"
       MAX_ENTRY_RET30_PCT: "6"
@@ -47,9 +50,9 @@ jobs:
       NEGATIVE_HOLD_MIN_PNL_PCT: "-1.10"
       MIN_REBOUND_ENTRY_RVOL: "1.0"
       REENTRY_COOLDOWN_MINUTES: "10"
-      TRAIL_ACTIVATE_PCT: "5"
-      TRAIL_LOCK_PCT: "1"
-      TRAIL_DISTANCE_PCT: "3.5"
+      TRAIL_ACTIVATE_PCT: "0.8"
+      TRAIL_LOCK_PCT: "0.2"
+      TRAIL_DISTANCE_PCT: "1.5"
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -65,7 +68,7 @@ jobs:
         run: python -m py_compile scripts/sim_bot.py scripts/v17_engine.py scripts/test_v7.py
       - name: Run V17 multi-timeframe and legacy AI learning tests
         run: python -m unittest discover -s scripts -p "test_*.py" -v
-      - name: Full market scan, V17 multi-timeframe entry, 15m/30m/60m AI learning and extended-hold paper risk manager
+      - name: Full market scan, V18 trailing-profit protection, exposure caps and BTC risk-off paper risk manager
         run: python scripts/sim_bot.py
       - name: Publish dashboard data
         run: |
