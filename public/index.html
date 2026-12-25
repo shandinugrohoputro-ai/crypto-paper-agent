@@ -143,12 +143,12 @@ function renderLiveValues(){
 async function render(){try{
  const [w,sd,ld]=await Promise.all([getJSON('./data/wallet.json'),getJSON('./data/signals.json'),getJSON('./data/learning.json')]);
  walletData=w;signalData=sd;learningData=ld;const x=w.last_run||{};
- const coinRows=Object.entries(ld.symbol_performance||{}).filter(([symbol,v])=>Number(v.closed_trades||0)>0);
+ const trackedCoins=new Set(ld.ai_learning_summary?.tracked_symbols||[]);const coinRows=Object.entries(ld.symbol_performance||{}).filter(([symbol,v])=>Number(v.closed_trades||0)>0||trackedCoins.has(symbol));
  const firstSignal=(sd.signals||[])[0]||{};
  const aiSamples=Number(firstSignal.ai_training_samples||0);
  const aiState=firstSignal.ai_model_status||"COLD_START";
   const learnSummary=learningData?.ai_learning_summary||{}, labelled=Number(learnSummary.labelled_samples||0), pending=Number(learnSummary.pending_observations||0), tracked=(learnSummary.tracked_symbols||[]).length;
-  document.getElementById("aiStatus").textContent="AI Pattern Learning · "+tracked+"/20 koin dipantau untuk observasi pasar · "+labelled+" sampel berlabel · "+pending+" observasi menunggu hasil 15/30 menit. Tabel di bawah hanya menampilkan koin yang sudah dibeli dan trade-nya sudah ditutup. Posisi aktif dan koin yang belum pernah dibeli disembunyikan dari tabel; observasi pasar tetap disimpan terpisah dari transaksi dan PnL.";
+  document.getElementById("aiStatus").textContent="AI Pattern Learning · "+tracked+"/20 koin dipantau untuk observasi pasar · "+labelled+" sampel berlabel · "+pending+" observasi menunggu hasil 15/30 menit. Tabel di bawah hanya menampilkan koin yang sudah dibeli dan trade-nya sudah ditutup. Posisi aktif dan koin yang belum pernah dibeli disembunyikan dari tabel; observasi pasar tetap disimpan terpisah dari transaksi dan PnL. AI memprioritaskan kandidat dengan pola historis yang mendukung, tetapi tidak menjadikan prediksi sebagai jaminan.";
 
   document.getElementById('coinLearning').innerHTML=coinRows.length?coinRows.map(([symbol,v])=>{const count=Number(v.closed_trades||0),wr=Number(v.win_rate_pct||0),avg=Number(v.avg_pnl_pct||0),samples=Number(v.ai_samples_15m||0),aiRate=v.ai_bullish_rate_15m_pct;const status=samples>=8?'Model per koin belajar':(count?'Trade ada · AI mengumpulkan pola':'Mengumpulkan observasi');return '<tr><td><b>'+symbol+'</b></td><td>'+count+'</td><td>'+samples+'</td><td class="'+cls(wr-50)+'">'+(count?number(wr)+'%':'—')+'</td><td class="'+cls(avg)+'">'+(count?number(avg)+'%':'—')+'</td><td class="'+cls(v.net_pnl_idr)+'">'+money(v.net_pnl_idr)+'</td><td class="'+(aiRate===null?'':cls(Number(aiRate)-50))+'">'+(aiRate===null?'—':number(aiRate)+'%')+'</td><td>'+status+'</td></tr>'}).join(''):empty(8,'Belum ada trade yang selesai. Koin akan muncul di sini setelah posisi dibeli dan ditutup.');
 

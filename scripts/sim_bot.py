@@ -1116,6 +1116,10 @@ def apply_ai_predictions(signals, wallet, market_learning=None):
         signal["ai_neighbours"] = prediction.get("neighbours", 0)
         signal["ai_bullish_probability_30m"] = prediction_30m["probability"]
         signal["ai_bullish_probability_60m"] = prediction_60m["probability"]
+        weighted = [(prediction["probability"], 0.5), (prediction_30m["probability"], 0.3), (prediction_60m["probability"], 0.2)]
+        available = [(float(value), weight) for value, weight in weighted if value is not None]
+        weight_total = sum(weight for _, weight in available)
+        signal["ai_rank_score"] = round(sum(value * weight for value, weight in available) / weight_total, 4) if weight_total else None
 
 def entry_quality_reasons(signal):
     """V17 entry gate: multi-timeframe structure + a confirmed 5m trigger."""
@@ -1191,7 +1195,8 @@ def open_positions(wallet, signals, rate, price_map, closed_symbols):
     # Fixed nominal IDR ticket per slot; no percentage sizing and no cash reserve.
     slot_allocation_idr = float(wallet["initial_cash_idr"]) / max(MAX_POS, 1)
 
-    for signal in signals:
+    candidates = sorted(signals, key=lambda item: (bool(item.get("v17_entry_ready")), float(item.get("v17_score", 0)), float(item.get("ai_rank_score") if item.get("ai_rank_score") is not None else 0.5)), reverse=True)
+    for signal in candidates:
         if MAX_POS > 0 and len(wallet["positions"]) >= MAX_POS:
             break
         symbol = signal["symbol"]
