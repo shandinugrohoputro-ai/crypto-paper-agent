@@ -11,7 +11,10 @@ from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 
 import requests
-from v17_engine import analyze_timeframes
+try:
+    from .v17_engine import analyze_timeframes
+except ImportError:
+    from v17_engine import analyze_timeframes
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
@@ -42,7 +45,7 @@ TRAIL_LOCK_PCT = float(os.getenv("TRAIL_LOCK_PCT", "1.0")) / 100
 TRAIL_DISTANCE_PCT = float(os.getenv("TRAIL_DISTANCE_PCT", "3.5")) / 100
 MOMENTUM_WEAK_TIMEOUT_HOURS = float(os.getenv("MOMENTUM_WEAK_TIMEOUT_HOURS", "0.17"))
 WEAK_PROFIT_LOCK_PCT = float(os.getenv("WEAK_PROFIT_LOCK_PCT", "0.15"))
-NEGATIVE_HOLD_TIMEOUT_MINUTES = int(os.getenv("NEGATIVE_HOLD_TIMEOUT_MINUTES", "15"))
+NEGATIVE_HOLD_TIMEOUT_MINUTES = int(os.getenv("NEGATIVE_HOLD_TIMEOUT_MINUTES", "0"))
 NEGATIVE_HOLD_MIN_PNL_PCT = float(os.getenv("NEGATIVE_HOLD_MIN_PNL_PCT", "-1.10"))
 
 # Rebound-specific thresholds. These can be changed in GitHub Actions env.
@@ -708,7 +711,7 @@ def learning_report(wallet):
 
     return {
         "updated_at": now(),
-        "agent_version": "10.0",
+        "agent_version": "17.0",
         "method": "adaptive_per_coin_trade_learning",
         "learning_description": "Win rate, average return and net PnL calculated from completed paper trades only.",
         "not_a_predictive_probability_model": True,
@@ -1312,7 +1315,7 @@ def main():
             "cost_per_side_pct": COST * 100,
             "fee_per_side_pct": FEE_PER_SIDE * 100,
             "slippage_per_side_pct": SLIPPAGE_PER_SIDE * 100,
-            "cost_model_version": "V16_FEE_SLIPPAGE",
+            "cost_model_version": "V17_FEE_SLIPPAGE",
             "stop_loss_pct": SL * 100,
             "take_profit_pct": TP * 100,
             "signal_score_is_probability": False,
@@ -1342,7 +1345,7 @@ def main():
             "ai_entry_gate_enabled": False,
             "ai_probability_role": "advisory_until_out_of_time_calibration",
             "ai_label_bullish_net_threshold_pct": 0.0,
-            "ai_observation_cadence_minutes": {"15m": 15, "30m": 30},
+            "ai_observation_cadence_minutes": {"15m": 15, "30m": 30, "60m": 60},
             "ai_min_training_trades": 0,
             "ai_learning_symbols": LEARNING_SYMBOL_LIMIT,
             "ai_min_per_coin_samples": LEARNING_MIN_COIN_SAMPLES,
@@ -1360,8 +1363,8 @@ def main():
             "chart_payload_enabled": True,
             "hold_policy": "No fixed 15m negative timer; hold while structure remains valid, exit on hard stop, target/trailing, or confirmed multi-timeframe invalidation.",
             "trailing_stop_enabled": True,
-            "momentum_timeout_exit_enabled": True,
-            "momentum_timeout_profit_only": True,
+            "momentum_timeout_exit_enabled": False,
+            "momentum_timeout_profit_only": False,
             "cash_reserve_enabled": False,
             "entry_quality_gate_enabled": True,
             "entry_gate_uses_configured_momentum_thresholds": True,

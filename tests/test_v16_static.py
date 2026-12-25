@@ -6,7 +6,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "scripts" / "sim_bot.py"
 
 
-class V16StaticValidation(unittest.TestCase):
+class V17StaticValidation(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.code = SOURCE.read_text(encoding="utf-8")
@@ -20,20 +20,25 @@ class V16StaticValidation(unittest.TestCase):
         self.assertIn('SLIPPAGE_PER_SIDE_PCT', self.code)
         self.assertIn('COST = FEE_PER_SIDE + SLIPPAGE_PER_SIDE', self.code)
 
-    def test_ai_probability_is_not_an_entry_blocker(self):
-        self.assertIn('advisory until it passes out-of-time calibration', self.code)
-        self.assertNotIn('AI menemukan pola historis dengan peluang bullish rendah', self.code)
+    def test_entry_requires_multi_timeframe_confirmation(self):
+        self.assertIn('v17_entry_ready', self.code)
+        self.assertIn('trigger_5m_confirmed', self.code)
+        self.assertIn('trend_15m', self.code)
 
-    def test_weak_timeout_does_not_force_close_losses(self):
-        self.assertIn('weak_timeout_closes_losing_positions', self.code)
-        self.assertIn('MOMENTUM_WEAK_PROFIT_LOCK', self.code)
-        self.assertNotIn('close_position(wallet, position, float(price), rate, "MOMENTUM_WEAK_TIMEOUT")', self.code)
+    def test_fixed_15m_loss_timer_removed(self):
+        self.assertIn('time_based_loss_exit_enabled": False', self.code)
+        self.assertNotIn('CONTINUOUS_NEGATIVE_15M', self.code)
+        self.assertNotIn('MOMENTUM_WEAK_PROFIT_LOCK', self.code)
 
-    def test_forward_labels_are_non_overlapping(self):
-        self.assertIn('((15, 3), (30, 6))', self.code)
-        self.assertIn('int(net > 0.0)', self.code)
+    def test_structure_exit_requires_confirmation(self):
+        self.assertIn('structure_break_count', self.code)
+        self.assertIn('MTF_STRUCTURE_INVALIDATION', self.code)
 
-    def test_v16_asset_exclusions(self):
+    def test_forward_labels_include_60m(self):
+        self.assertIn('((15, 3), (30, 6), (60, 12))', self.code)
+        self.assertIn('prediction_60m', self.code)
+
+    def test_v17_asset_exclusions(self):
         for symbol in ('INTCBUSDT', 'BMNRBUSDT', 'SPCXBUSDT', 'SOXLBUSDT', 'XUSDUSDT'):
             self.assertIn(symbol, self.code)
 
