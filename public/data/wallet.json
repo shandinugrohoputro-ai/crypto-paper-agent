@@ -1,12 +1,44 @@
 {
   "schema_version": 2,
-  "agent_version": "12.0",
+  "agent_version": "13.0",
   "currency": "IDR",
   "initial_cash_usd": 100000.0,
   "initial_usd_idr": 18428.69,
   "initial_cash_idr": 1842868948.2,
-  "cash_idr": 1841486728.7920396,
-  "positions": [],
+  "cash_idr": 1795415005.0870397,
+  "positions": [
+    {
+      "symbol": "CYBERUSDT",
+      "quantity": 15355.322154658803,
+      "entry_price_usdt": 0.16280999999999998,
+      "market_entry_price_usdt": 0.162,
+      "entry_price_idr": 3000.37493456442,
+      "entry_total_idr": 46071723.7,
+      "allocation_idr": 46071723.7,
+      "stop_loss_usdt": 0.15873974999999999,
+      "active_stop_loss_usdt": 0.15873974999999999,
+      "take_profit_usdt": 0.17095049999999998,
+      "peak_price_usdt": 0.162,
+      "trailing_active": false,
+      "opened_at": "2026-12-25T11:50:21+07:00",
+      "signal_score": 80,
+      "entry_features": {
+        "momentum_score": 80,
+        "rvol": 3.2,
+        "buy_pressure_pct": 76.2,
+        "return_15m_pct": 0.621,
+        "return_30m_pct": 0.621
+      },
+      "momentum_score": 80,
+      "rebound_score": 72,
+      "strategy": "MOMENTUM",
+      "last_price_usdt": 0.162,
+      "momentum_state": "STRONG",
+      "last_momentum_strong_at": "2026-12-25T11:50:21+07:00",
+      "momentum_weak_since": null,
+      "negative_since": null
+    }
+  ],
   "trades": [
     {
       "symbol": "ZECUSDT",
@@ -190,21 +222,28 @@
       "cash_idr": 1841486728.79,
       "total_pnl_idr": -1382219.41,
       "total_pnl_pct": -0.075
+    },
+    {
+      "timestamp": "2026-12-25T11:50:21+07:00",
+      "equity_idr": 1841028303.68,
+      "cash_idr": 1795415005.09,
+      "total_pnl_idr": -1840644.52,
+      "total_pnl_pct": -0.1
     }
   ],
   "created_at": "2026-12-25T10:33:51+07:00",
-  "updated_at": "2026-12-25T11:46:21+07:00",
+  "updated_at": "2026-12-25T11:50:21+07:00",
   "last_run": {
-    "equity_idr": 1841486728.79,
-    "cash_idr": 1841486728.79,
-    "total_pnl_idr": -1382219.41,
-    "total_pnl_pct": -0.075,
+    "equity_idr": 1841028303.68,
+    "cash_idr": 1795415005.09,
+    "total_pnl_idr": -1840644.52,
+    "total_pnl_pct": -0.1,
     "closed_pnl_idr": -1382219.39,
     "closed_trades": 3,
     "win_rate_pct": 0.0,
-    "open_positions": 0,
+    "open_positions": 1,
     "max_open_positions": 40,
-    "updated_at": "2026-12-25T11:46:21+07:00",
+    "updated_at": "2026-12-25T11:50:21+07:00",
     "usd_idr": 18428.69,
     "initial_cash_usd": 100000.0
   }
