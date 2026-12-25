@@ -7,7 +7,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import sim_bot
 
 
-class V12AIMomentumTests(unittest.TestCase):
+class V13AIMomentumTests(unittest.TestCase):
     def strong_signal(self):
         return {
             "symbol": "ABCUSDT",
@@ -21,8 +21,14 @@ class V12AIMomentumTests(unittest.TestCase):
             "rsi_5m": 58,
         }
 
-    def test_v11_requires_confirmed_strong_momentum_not_rebound(self):
+    def test_configured_momentum_gate_accepts_confirmed_setup_not_rebound(self):
         self.assertTrue(sim_bot.entry_quality_ok(self.strong_signal()))
+        live_cyber = {
+            "status": "SETUP KUAT", "momentum_score": 68, "trend_1h": "BULLISH",
+            "rvol": 2.05, "buy_pressure_pct": 97.7,
+            "return_15m_pct": 0.621, "return_30m_pct": 0.621, "rsi_5m": 60,
+        }
+        self.assertTrue(sim_bot.entry_quality_ok(live_cyber))
         weak = self.strong_signal()
         weak["rvol"] = 1.1
         self.assertFalse(sim_bot.entry_quality_ok(weak))
@@ -40,6 +46,25 @@ class V12AIMomentumTests(unittest.TestCase):
         overextended = self.strong_signal()
         overextended["return_15m_pct"] = 2.8
         self.assertFalse(sim_bot.entry_quality_ok(overextended))
+        low_volume = self.strong_signal()
+        low_volume["rvol"] = 0.57
+        self.assertFalse(sim_bot.entry_quality_ok(low_volume))
+
+    def test_fee_sized_small_loss_does_not_start_negative_timer(self):
+        wallet = {"positions": [{
+            "symbol": "ABCUSDT", "entry_price_usdt": 1.0, "last_price_usdt": 1.0,
+            "entry_total_idr": 16080, "quantity": 1,
+            "opened_at": datetime.now(timezone.utc).isoformat(),
+            "negative_since": None, "momentum_weak_since": None,
+        }], "trades": [], "cash_idr": 0}
+        sim_bot.apply_momentum_timeout(
+            wallet, [{"symbol": "ABCUSDT", "status": "SETUP KUAT",
+                      "momentum_score": 90, "rvol": 2, "trend_1h": "BULLISH",
+                      "buy_pressure_pct": 65, "return_15m_pct": 0.8,
+                      "return_30m_pct": 1.2}], 16000, {"ABCUSDT": 1.0}
+        )
+        self.assertIsNone(wallet["positions"][0]["negative_since"])
+        self.assertEqual(len(wallet["positions"]), 1)
 
     def test_weak_momentum_starts_10m_timer(self):
         wallet = {"positions": [{
@@ -167,7 +192,7 @@ class V12AIMomentumTests(unittest.TestCase):
         self.assertEqual(wallet["initial_cash_idr"], 1800000000)
         self.assertEqual(wallet["positions"], [])
         self.assertEqual(wallet["trades"], [])
-        self.assertEqual(wallet["agent_version"], "12.0")
+        self.assertEqual(wallet["agent_version"], "13.0")
 
 
 if __name__ == "__main__":
