@@ -914,7 +914,7 @@ def apply_ai_predictions(signals, wallet):
 
 
 def entry_quality_ok(signal):
-    """V11: buy only confirmed upward continuation; never buy a falling-knife rebound."""
+    """V12: buy only confirmed upward continuation; never buy a falling-knife rebound."""
     if signal.get("learning_blocked", False):
         return False
     if signal.get("ai_model_status") == "TRAINED" and float(signal.get("ai_win_probability", 0)) < 0.60:
