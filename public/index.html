@@ -124,7 +124,7 @@ function renderLiveValues(){
   const pnlIdr=qty*live*rate*(1-cost)-Number(p.entry_total_idr||qty*entry*rate);
   const pnlPct=Number(p.entry_total_idr||qty*entry*rate)?(pnlIdr/Number(p.entry_total_idr||qty*entry*rate))*100:0;
   marketValue+=qty*live*rate*(1-cost);
-  positionHtml+=`<tr><td><b>${p.symbol}</b></td><td>${number(entry,8)}</td><td>${number(live,8)}</td><td>${number(qty,6)}</td><td>${money(p.allocation_idr??p.entry_total_idr)}</td><td class="${cls(pnlIdr)}">${money(pnlIdr)} (${pnlPct>=0?'+':''}${number(pnlPct)}%)</td><td>${p.momentum_state||'MENUNGGU DATA'}${p.momentum_weak_since?' <small>· '+wibDateTime(p.momentum_weak_since)+'</small>':''}</td><td>${number(p.active_stop_loss_usdt??p.stop_loss_usdt,8)}${p.trailing_active?' <small style="color:#0a7">TRAIL</small>':''}</td><td>${number(p.take_profit_usdt,8)}</td></tr>`;
+  positionHtml+=`<tr><td><b>${p.symbol}</b></td><td>${number(entry,8)}</td><td>${number(live,8)}</td><td>${number(qty,6)}</td><td>${money(p.allocation_idr??p.entry_total_idr)}</td><td class="${cls(pnlIdr)}">${money(pnlIdr)} (${pnlPct>=0?'+':''}${number(pnlPct)}%)</td><td>${p.momentum_state||'MENUNGGU DATA'}${p.momentum_weak_since?' <small>· '+wibDateTime(p.momentum_weak_since)+'</small>':''}</td><td>${number(p.active_stop_loss_usdt??p.stop_loss_usdt,8)}${p.trailing_active?' <small style="color:#0a7">TRAIL</small>':''}</td><td>${signalData.assumptions?.fixed_take_profit_enabled===false?"TRAIL ONLY":number(p.take_profit_usdt,8)}</td></tr>`;
  }
  document.getElementById('positions').innerHTML=positions.length?positionHtml:empty(9,'Belum ada posisi aktif.');
  const cash=Number(w.cash_idr??x.cash_idr??0),equity=cash+marketValue;
