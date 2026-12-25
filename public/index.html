@@ -82,7 +82,7 @@ function renderLiveValues(){
   const pnlPct=entry?(live/entry-1)*100:0;
   const pnlIdr=qty*(live-entry)*rate;
   marketValue+=qty*live*rate*(1-cost);
-  positionHtml+=`<tr><td><b>${p.symbol}</b></td><td>${number(entry,8)}</td><td>${number(live,8)}</td><td>${number(qty,6)}</td><td class="${cls(pnlIdr)}">${money(pnlIdr)} (${pnlPct>=0?'+':''}${number(pnlPct)}%)</td><td>${number(p.stop_loss_usdt,8)}</td><td>${number(p.take_profit_usdt,8)}</td></tr>`;
+  positionHtml+=`<tr><td><b>${p.symbol}</b></td><td>${number(entry,8)}</td><td>${number(live,8)}</td><td>${number(qty,6)}</td><td class="${cls(pnlIdr)}">${money(pnlIdr)} (${pnlPct>=0?'+':''}${number(pnlPct)}%)</td><td>${number(p.active_stop_loss_usdt??p.stop_loss_usdt,8)}${p.trailing_active?' <small style="color:#0a7">TRAIL</small>':''}</td><td>${number(p.take_profit_usdt,8)}</td></tr>`;
  }
  document.getElementById('positions').innerHTML=positions.length?positionHtml:empty(7,'Belum ada posisi aktif.');
  const cash=Number(w.cash_idr??x.cash_idr??0),equity=cash+marketValue;
