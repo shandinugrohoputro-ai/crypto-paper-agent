@@ -56,7 +56,18 @@ const wibDateTime=value=>{
 };
 const wibTime=value=>new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Jakarta',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(value)+' WIB';
 const cls=n=>Number(n)>=0?'positive':'negative';
-async function getJSON(p){const r=await fetch(p+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error(p+' HTTP '+r.status);return r.json()}
+async function getJSON(p){
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
+ try{
+  const url=new URL(p,document.baseURI);url.searchParams.set('v',Date.now());
+  const r=await fetch(url.href,{cache:'no-store',signal:controller.signal});
+  if(!r.ok)throw Error(p+' HTTP '+r.status);
+  const type=r.headers.get('content-type')||'';
+  if(type.includes('text/html'))throw Error(p+' mengembalikan HTML, bukan JSON (periksa lokasi file Pages)');
+  return await r.json();
+ }catch(e){if(e.name==='AbortError')throw Error(p+' timeout setelah 15 detik');throw e}
+ finally{clearTimeout(timer)}
+}
 const empty=(n,s)=>`<tr><td class="empty" colspan="${n}">${s}</td></tr>`;
 const dateKeyWib=value=>{if(!value)return '';const d=new Date(value);if(Number.isNaN(d.getTime()))return '';return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta',year:'numeric',month:'2-digit',day:'2-digit'}).format(d)};
 const inDateRange=(v,from,to)=>{const k=dateKeyWib(v);return !!k&&(!from||k>=from)&&(!to||k<=to)};
@@ -217,7 +228,7 @@ async function render(){try{
   document.getElementById('coinLearning').innerHTML=empty(13,'AI Learning belum dimuat. Gulir ke bagian ini untuk memuat data lengkap.');
  }
  setupChartControls();renderLiveValues();connectBinance();
- }catch(e){document.getElementById('error').textContent='Gagal memuat data: '+e.message+'. Pastikan workflow GitHub Actions berhasil.'}}
+ }catch(e){const msg='Gagal memuat data dashboard: '+e.message;document.getElementById('error').textContent=msg;document.getElementById('updated').textContent=msg;document.getElementById('scanResult').textContent='DATA ERROR';document.getElementById('scanResult').className='pill offline';document.getElementById('scanDetail').textContent=msg;}}
 function loadLearningData(){
  if(learningData||learningLoadPromise)return learningLoadPromise;
  document.getElementById('aiStatus').textContent='Memuat data AI Learning…';
