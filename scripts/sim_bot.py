@@ -23,12 +23,12 @@ SIGNALS = DATA / "signals.json"
 LEARNING = DATA / "learning.json"
 
 INITIAL_CASH_USD = float(os.getenv("INITIAL_CASH_USD", "100000"))
-MAX_POS = int(os.getenv("MAX_OPEN_POSITIONS", "10"))
+MAX_POS = int(os.getenv("MAX_OPEN_POSITIONS", "0"))
 SL = float(os.getenv("STOP_LOSS_PCT", "1.8")) / 100
 TP = float(os.getenv("TAKE_PROFIT_PCT", "12")) / 100
 FIXED_TP_ENABLED = os.getenv("FIXED_TP_ENABLED", "false").lower() in ("1", "true", "yes")
-SLOT_ALLOCATION_PCT = float(os.getenv("SLOT_ALLOCATION_PCT", "3.0")) / 100
-MAX_DEPLOYMENT_PCT = float(os.getenv("MAX_DEPLOYMENT_PCT", "30.0")) / 100
+SLOT_ALLOCATION_PCT = float(os.getenv("SLOT_ALLOCATION_PCT", "100.0")) / 100
+MAX_DEPLOYMENT_PCT = float(os.getenv("MAX_DEPLOYMENT_PCT", "100.0")) / 100
 FEE_PER_SIDE = float(os.getenv("FEE_PER_SIDE_PCT", "0.10")) / 100
 SLIPPAGE_PER_SIDE = float(os.getenv("SLIPPAGE_PER_SIDE_PCT", "0.05")) / 100
 COST = FEE_PER_SIDE + SLIPPAGE_PER_SIDE
@@ -162,7 +162,7 @@ def default_wallet(rate):
     stamp = now()
     return {
         "schema_version": 2,
-        "agent_version": "19.0",
+        "agent_version": "21.0",
         "currency": "IDR",
         "initial_cash_usd": INITIAL_CASH_USD,
         "initial_usd_idr": round(rate, 2),
@@ -677,14 +677,10 @@ def trade_performance_metrics(rows):
 
 
 def global_expectancy_gate(wallet):
-    """Pause NEW entries only after a meaningful recent sample remains unprofitable."""
+    """V21: report global performance as telemetry; it no longer blocks every new entry."""
     rows = wallet.get("trades", [])[-GLOBAL_EXPECTANCY_LOOKBACK:]
     metrics = trade_performance_metrics(rows)
-    pf = metrics["profit_factor"]
-    blocked = (len(rows) >= GLOBAL_EXPECTANCY_LOOKBACK and pf not in (None, "inf")
-               and float(pf) < GLOBAL_MIN_PROFIT_FACTOR
-               and metrics["expectancy_pct"] <= GLOBAL_MIN_EXPECTANCY_PCT)
-    return blocked, metrics
+    return False, metrics
 
 
 def apply_ai_market_gate(signals):
@@ -772,7 +768,7 @@ def learning_report(wallet):
 
     return {
         "updated_at": now(),
-        "agent_version": "19.0",
+        "agent_version": "21.0",
         "method": "profit_factor_expectancy_and_ai_market_veto",
         "learning_description": "Profit factor, average win/loss and expectancy use completed paper trades net of simulated costs. Forward market samples are separate.",
         "not_a_predictive_probability_model": False,
@@ -983,7 +979,7 @@ LEARNING_FEATURE_KEYS = (
     "distance_from_24h_low_pct", "range_12_candles_pct",
     "quote_volume_build_ratio", "trend_bullish", "rebound_confirmed", "is_breakout",
 )
-LEARNING_SYMBOL_LIMIT = int(os.getenv("LEARNING_SYMBOL_LIMIT", "20"))
+LEARNING_SYMBOL_LIMIT = int(os.getenv("LEARNING_SYMBOL_LIMIT", "150"))
 LEARNING_MIN_COIN_SAMPLES = int(os.getenv("LEARNING_MIN_COIN_SAMPLES", "8"))
 LEARNING_MIN_GLOBAL_SAMPLES = int(os.getenv("LEARNING_MIN_GLOBAL_SAMPLES", "60"))
 LEARNING_MAX_SAMPLES = int(os.getenv("LEARNING_MAX_SAMPLES", "10000"))
@@ -1193,8 +1189,6 @@ def entry_quality_reasons(signal):
         reasons.append("BTC risk-off: tren 1H dan 15m sama-sama bearish")
     if signal.get("learning_blocked", False):
         reasons.append("Riwayat trade koin menunjukkan profit factor rendah dan expectancy negatif")
-    if signal.get("global_expectancy_blocked", False):
-        reasons.append("Entry baru dijeda: expectancy dan profit factor trade terakhir masih negatif")
     if signal.get("ai_market_risk_blocked", False):
         reasons.append("AI mendeteksi pola pasar bearish dengan confidence memadai pada 15m dan 30m")
     if not signal.get("v17_entry_ready", False):
@@ -1272,29 +1266,29 @@ def apply_momentum_timeout(wallet, signals, rate, price_map):
 
 def open_positions(wallet, signals, rate, price_map, closed_symbols):
     opened = {position["symbol"] for position in wallet["positions"]}
-    # V18 caps both per-position size and aggregate deployed capital.
-    slot_allocation_idr = float(wallet["initial_cash_idr"]) * SLOT_ALLOCATION_PCT
-    deployment_cap_idr = float(wallet["initial_cash_idr"]) * MAX_DEPLOYMENT_PCT
-    current_exposure = sum(float(p.get("quantity", 0)) * float(price_map.get(p["symbol"], p.get("last_price_usdt", p.get("entry_price_usdt", 0)))) * rate for p in wallet["positions"])
-
-    candidates = sorted(signals, key=lambda item: (bool(item.get("v17_entry_ready")), float(item.get("v17_score", 0)), float(item.get("ai_rank_score") if item.get("ai_rank_score") is not None else 0.5)), reverse=True)
-    for signal in candidates:
-        if MAX_POS > 0 and len(wallet["positions"]) >= MAX_POS:
-            break
+    # V21: no position-count or deployment cap. Split all available cash evenly
+    # across every eligible new symbol in this scan; the last allocation absorbs
+    # any rounding remainder. Existing positions and their risk controls are untouched.
+    candidates = sorted(
+        [signal for signal in signals
+         if signal.get("symbol") not in opened
+         and signal.get("symbol") not in closed_symbols
+         and not recent_stop_cooldown(wallet, signal.get("symbol"))
+         and entry_quality_ok(signal)],
+        key=lambda item: (
+            bool(item.get("v17_entry_ready")),
+            float(item.get("v17_score", 0)),
+            float(item.get("ai_rank_score") if item.get("ai_rank_score") is not None else 0.5),
+        ),
+        reverse=True,
+    )
+    for index, signal in enumerate(candidates):
         symbol = signal["symbol"]
-        if (
-            not entry_quality_ok(signal)
-            or symbol in opened
-            or symbol in closed_symbols
-            or recent_stop_cooldown(wallet, symbol)
-        ):
-            continue
-
-        # Keep cash in reserve and never exceed the aggregate exposure ceiling.
-        remaining_exposure = max(0.0, deployment_cap_idr - current_exposure)
-        allocation = min(slot_allocation_idr, float(wallet["cash_idr"]), remaining_exposure)
+        remaining_candidates = len(candidates) - index
+        available_cash = max(0.0, float(wallet.get("cash_idr", 0)))
+        allocation = available_cash / max(1, remaining_candidates)
         if allocation < 25000:
-            print(f"[SKIP BUY] {symbol}: insufficient cash; available={wallet['cash_idr']:.0f} IDR")
+            print(f"[SKIP BUY] {symbol}: remaining cash below minimum paper order; available={available_cash:.0f} IDR")
             break
 
         market_price = float(signal["price_usdt"])
@@ -1306,7 +1300,6 @@ def open_positions(wallet, signals, rate, price_map, closed_symbols):
             continue
 
         wallet["cash_idr"] -= debit
-        current_exposure += debit
         wallet["positions"].append({
             "symbol": symbol,
             "quantity": quantity,
@@ -1325,7 +1318,7 @@ def open_positions(wallet, signals, rate, price_map, closed_symbols):
             "entry_features": learning_features(signal),
             "momentum_score": signal["momentum_score"],
             "rebound_score": signal["rebound_score"],
-            "strategy": "V19_" + signal["strategy"],
+            "strategy": "V21_" + signal["strategy"],
             "v17_score": signal.get("v17_score"),
             "entry_trend_15m": signal.get("trend_15m"),
             "entry_trend_1h": signal.get("trend_1h"),
@@ -1365,8 +1358,8 @@ def main():
         wallet.setdefault("trades", [])
         wallet.setdefault("equity_history", [])
         wallet.setdefault("cash_idr", wallet.get("initial_cash_idr", 0))
-        wallet["agent_version"] = "19.0"
-        print("[INFO] V18 wallet retained; positions, cash, trade history and AI learning preserved.")
+        wallet["agent_version"] = "21.0"
+        print("[INFO] V21 upgrade: existing wallet, positions, cash, trade history and AI learning preserved.")
 
     if fresh_wallet:
         price_map, closed_symbols = {}, set()
@@ -1403,7 +1396,7 @@ def main():
 
     save(SIGNALS, {
         "generated_at": now(),
-        "agent_version": "19.0",
+        "agent_version": "21.0",
         "currency": "IDR",
         "usd_idr": round(rate, 2),
         "universe_pairs_considered": universe_count,
@@ -1442,7 +1435,7 @@ def main():
             "history_1h_candles": KLINES_1H_LIMIT,
             "closed_candles_only": True,
             "scan_interval_minutes": 5,
-            "strategy_version": "V19_PROFIT_FACTOR_EXPECTANCY_AI_GATE",
+            "strategy_version": "V21_EXPANDED_AI_UNLIMITED_CASH",
             "ai_model": "distance_weighted_nearest_patterns_15m_30m_60m",
             "ai_entry_gate_enabled": AI_MARKET_GATE_ENABLED,
             "ai_probability_role": "bearish_veto_only_when_medium_or_high_confidence_and_15m_30m_agree",
@@ -1471,7 +1464,7 @@ def main():
             "stop_loss_priority_if_both_hit_same_candle": True,
             "entry_analysis_timeframes": ["5m", "15m", "1h"],
             "chart_payload_enabled": True,
-            "hold_policy": "Preserve V18 trailing (+0.8% activation, +0.2% lock, 1.5% peak distance, 1.8% hard stop); V19 adds profit-factor/expectancy filters and confidence-gated bearish AI veto for NEW entries only.",
+            "hold_policy": "Preserve V18 trailing (+0.8% activation, +0.2% lock, 1.5% peak distance, 1.8% hard stop); V21 removes global entry pause and capital/position caps; preserves per-coin risk, bearish AI veto, MTF entry and trailing protection.",
             "trailing_stop_enabled": True,
             "trailing_stop_activation_pct": TRAIL_ACTIVATE_PCT * 100,
             "trailing_stop_lock_pct": TRAIL_LOCK_PCT * 100,
@@ -1481,7 +1474,7 @@ def main():
             "cash_reserve_enabled": True,
             "entry_quality_gate_enabled": True,
             "entry_gate_uses_configured_momentum_thresholds": True,
-            "strategies": ["V19_MULTI_TIMEFRAME_EXPECTANCY_FILTERED"],
+            "strategies": ["V21_MULTI_TIMEFRAME_AI_OBSERVATION"],
         },
         "signals": signals,
     })
