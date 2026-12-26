@@ -27,3 +27,5 @@ jobs:
         run: python -m py_compile scripts/sim_bot.py scripts/v17_engine.py scripts/test_v7.py scripts/test_v22.py
       - name: Run regression tests
         run: python -m unittest discover -s scripts -p "test_*.py" -v
+
+# Re-run V22 regression suite after aligning legacy expectations.
