@@ -166,9 +166,8 @@ function renderLiveValues(){
   return '<tr><td><b>'+s.symbol+'</b></td><td><span class="pill '+(s.v17_entry_ready?'strong':'')+'">'+(s.v17_entry_ready?'BUY':'WAIT')+'</span></td><td>'+number(s.v17_score,0)+'/100</td><td>'+(s.trend_1h||'—')+' / '+(s.trend_15m||'—')+'</td><td>'+money(priceIdr)+'</td><td>'+number(s.rsi_15m,1)+'</td><td>'+ai+'</td></tr>';
  }).join(''):empty(7,'Belum ada sinyal.');
 }
-async function render(){try{
- const [w,sd,ld]=await Promise.all([getJSON('./data/wallet.json'),getJSON('./data/signals.json'),getJSON('./data/learning.json')]);
- walletData=w;signalData=sd;learningData=ld;const x=w.last_run||{};
+let learningLoadPromise=null;
+function renderLearningData(ld,sd){
  const trackedCoins=new Set(ld.ai_learning_summary?.tracked_symbols||[]);const coinRows=Object.entries(ld.symbol_performance||{}).filter(([symbol,v])=>Number(v.closed_trades||0)>0||trackedCoins.has(symbol));
  const firstSignal=(sd.signals||[])[0]||{};
  const aiSamples=Number(firstSignal.ai_training_samples||0);
@@ -179,6 +178,11 @@ async function render(){try{
 
   document.getElementById('coinLearning').innerHTML=coinRows.length?coinRows.map(([symbol,v])=>{const count=Number(v.closed_trades||0),wins=Number(v.wins||0),losses=Number(v.losses||0),wr=Number(v.win_rate_pct||0),avgWin=Number(v.avg_win_pct||0),avgLoss=Number(v.avg_loss_pct||0),exp=Number(v.expectancy_pct??v.avg_pnl_pct??0),pf=v.profit_factor,samples=Number(v.ai_samples_15m||0),aiRate=v.ai_bullish_rate_15m_pct;const pfText=pf==='inf'?'∞':(pf==null?'—':number(Number(pf),2));const status=count>=15&&pf!=null&&pf!=='inf'&&Number(pf)<0.85&&exp<0?'ENTRY DIBLOKIR — PF/expectancy negatif':(count<15?'Belum cukup trade untuk filter':'Dipantau');return '<tr><td><b>'+symbol+'</b></td><td>'+count+'</td><td class="positive">'+wins+'</td><td class="negative">'+losses+'</td><td class="'+cls(wr-50)+'">'+(count?number(wr)+'%':'—')+'</td><td class="'+cls(avgWin)+'">'+(count?number(avgWin)+'%':'—')+'</td><td class="'+cls(avgLoss)+'">'+(count?number(avgLoss)+'%':'—')+'</td><td class="'+cls(exp)+'">'+(count?number(exp)+'%':'—')+'</td><td>'+pfText+'</td><td class="'+cls(v.net_pnl_idr)+'">'+money(v.net_pnl_idr)+'</td><td>'+samples+'</td><td class="'+(aiRate===null?'':cls(Number(aiRate)-50))+'">'+(aiRate===null?'—':number(aiRate)+'%')+'</td><td>'+status+'</td></tr>'}).join(''):empty(13,'Belum ada trade yang selesai. Koin akan muncul di sini setelah posisi dibeli dan ditutup.');
 
+ renderHistoryPanels();
+}
+async function render(){try{
+ const [w,sd]=await Promise.all([getJSON('./data/wallet.json'),getJSON('./data/signals.json')]);
+ walletData=w;signalData=sd;const x=w.last_run||{};
  document.getElementById('cash').textContent=money(x.cash_idr??w.cash_idr);
  document.getElementById('winrate').textContent=number(x.win_rate_pct)+'%';
  document.getElementById('tradeCount').textContent=(x.closed_trades||0)+' trade selesai';
@@ -190,7 +194,15 @@ async function render(){try{
  document.getElementById('nextScan').textContent='Perkiraan scan berikutnya: '+wibDateTime(nextAt)+' (WIB) · jadwal dapat terlambat jika GitHub Actions antre.';
  document.getElementById('positionCount').textContent=(w.positions||[]).length+' posisi';
  document.getElementById('signalTime').textContent='Scan: '+wibDateTime(sd.generated_at);
- renderHistoryPanels();
+ if(learningData) renderLearningData(learningData,sd);
+ else {
+  document.getElementById('aiStatus').textContent='Memuat data AI Learning di latar belakang…';
+  document.getElementById('coinLearning').innerHTML=empty(13,'Data AI Learning sedang dimuat; dashboard utama sudah aktif.');
+  if(!learningLoadPromise){
+   learningLoadPromise=getJSON('./data/learning.json').then(ld=>{learningData=ld;renderLearningData(ld,signalData);}).catch(e=>{document.getElementById('aiStatus').textContent='AI Learning belum termuat: '+e.message;}).finally(()=>{learningLoadPromise=null;});
+  }
+ }
+ if(learningData) renderHistoryPanels();
  setupChartControls();renderLiveValues();connectBinance();
  }catch(e){document.getElementById('error').textContent='Gagal memuat data: '+e.message+'. Pastikan workflow GitHub Actions berhasil.'}}
 ['tradeDateFrom','tradeDateTo','aiDateFrom','aiDateTo'].forEach(id=>document.getElementById(id).addEventListener('change',renderHistoryPanels));render();setInterval(render,60000);
