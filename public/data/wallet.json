@@ -55,15 +55,15 @@
       "v17_score": 89,
       "entry_trend_15m": "BULLISH",
       "entry_trend_1h": "NEUTRAL",
-      "last_price_usdt": 0.02686,
+      "last_price_usdt": 0.02682,
       "momentum_state": "TREND TERJAGA - HOLD",
       "last_momentum_strong_at": "2026-12-26T23:17:32+07:00",
       "momentum_weak_since": null,
       "negative_since": null,
-      "last_risk_check_at": "2026-12-27T00:15:36+07:00",
-      "last_risk_low_1m": 0.02684,
+      "last_risk_check_at": "2026-12-27T00:20:37+07:00",
+      "last_risk_low_1m": 0.02682,
       "last_risk_high_1m": 0.02686,
-      "unrealized_pnl_pct": -0.187,
+      "unrealized_pnl_pct": -0.336,
       "structure_break_count": 0
     },
     {
@@ -119,9 +119,9 @@
       "last_momentum_strong_at": "2026-12-26T23:51:36+07:00",
       "momentum_weak_since": null,
       "negative_since": null,
-      "last_risk_check_at": "2026-12-27T00:15:37+07:00",
+      "last_risk_check_at": "2026-12-27T00:20:38+07:00",
       "last_risk_low_1m": 0.736,
-      "last_risk_high_1m": 0.738,
+      "last_risk_high_1m": 0.737,
       "unrealized_pnl_pct": 0.122,
       "structure_break_count": 0
     },
@@ -136,7 +136,7 @@
       "stop_loss_usdt": 0.101297719,
       "active_stop_loss_usdt": 0.101297719,
       "take_profit_usdt": null,
-      "peak_price_usdt": 0.103,
+      "peak_price_usdt": 0.1036,
       "trailing_active": false,
       "opened_at": "2026-12-27T00:16:34+07:00",
       "signal_score": 88,
@@ -173,11 +173,16 @@
       "v17_score": 95,
       "entry_trend_15m": "BULLISH",
       "entry_trend_1h": "BULLISH",
-      "last_price_usdt": 0.103,
-      "momentum_state": "STRONG",
+      "last_price_usdt": 0.1036,
+      "momentum_state": "TREND TERJAGA - HOLD",
       "last_momentum_strong_at": "2026-12-27T00:16:34+07:00",
       "momentum_weak_since": null,
-      "negative_since": null
+      "negative_since": null,
+      "last_risk_check_at": "2026-12-27T00:20:38+07:00",
+      "last_risk_low_1m": 0.1033,
+      "last_risk_high_1m": 0.1036,
+      "unrealized_pnl_pct": 0.432,
+      "structure_break_count": 0
     }
   ],
   "trades": [
@@ -9973,21 +9978,28 @@
       "cash_idr": 1230402645.74,
       "total_pnl_idr": -37186208.13,
       "total_pnl_pct": -1.834
+    },
+    {
+      "timestamp": "2026-12-27T00:21:38+07:00",
+      "equity_idr": 1989516536.59,
+      "cash_idr": 1230402645.74,
+      "total_pnl_idr": -37661211.61,
+      "total_pnl_pct": -1.858
     }
   ],
   "created_at": "2026-12-25T10:33:51+07:00",
-  "updated_at": "2026-12-27T00:16:35+07:00",
+  "updated_at": "2026-12-27T00:21:38+07:00",
   "last_run": {
-    "equity_idr": 1989991540.07,
+    "equity_idr": 1989516536.59,
     "cash_idr": 1230402645.74,
-    "total_pnl_idr": -37186208.13,
-    "total_pnl_pct": -1.834,
+    "total_pnl_idr": -37661211.61,
+    "total_pnl_pct": -1.858,
     "closed_pnl_idr": -36583446.82,
     "closed_trades": 166,
     "win_rate_pct": 50.6,
     "open_positions": 3,
     "max_open_positions": 8,
-    "updated_at": "2026-12-27T00:16:35+07:00",
+    "updated_at": "2026-12-27T00:21:38+07:00",
     "usd_idr": 18430.88,
     "initial_cash_usd": 110000
   }
