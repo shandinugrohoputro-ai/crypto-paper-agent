@@ -90,7 +90,50 @@ class V17StrategyTests(unittest.TestCase):
     def test_wallet_factory_version(self):
         wallet=sim_bot.default_wallet(18000)
         self.assertEqual(wallet["initial_cash_usd"],100000);self.assertEqual(wallet["initial_cash_idr"],1800000000)
-        self.assertEqual(wallet["positions"],[]);self.assertEqual(wallet["trades"],[]);self.assertEqual(wallet["agent_version"],"18.0")
+        self.assertEqual(wallet["positions"],[]);self.assertEqual(wallet["trades"],[]);self.assertEqual(wallet["agent_version"],"19.0")
+
+    def test_v19_profit_factor_and_expectancy_metrics(self):
+        rows = [
+            {"pnl_idr": 200, "pnl_pct": 2.0},
+            {"pnl_idr": 100, "pnl_pct": 1.0},
+            {"pnl_idr": -100, "pnl_pct": -1.0},
+        ]
+        metrics = sim_bot.trade_performance_metrics(rows)
+        self.assertEqual(metrics["profit_factor"], 3.0)
+        self.assertEqual(metrics["expectancy_pct"], 0.667)
+        self.assertEqual(metrics["avg_win_pct"], 1.5)
+        self.assertEqual(metrics["avg_loss_pct"], -1.0)
+
+    def test_v19_coin_filter_uses_profit_factor_and_minimum_trade_count(self):
+        bad = [{"symbol": "ABCUSDT", "pnl_idr": -100, "pnl_pct": -1.0} for _ in range(15)]
+        signal = self.strong_signal()
+        sim_bot.apply_symbol_learning([signal], {"trades": bad})
+        self.assertTrue(signal["learning_blocked"])
+        early = self.strong_signal()
+        sim_bot.apply_symbol_learning([early], {"trades": bad[:14]})
+        self.assertFalse(early["learning_blocked"])
+
+    def test_v19_ai_market_veto_requires_confidence_and_two_horizons(self):
+        bearish = self.strong_signal() | {
+            "ai_confidence": "MEDIUM", "ai_training_samples": 100,
+            "ai_win_probability": 0.40, "ai_bullish_probability_30m": 0.44,
+        }
+        sim_bot.apply_ai_market_gate([bearish])
+        self.assertTrue(bearish["ai_market_risk_blocked"])
+        uncertain = self.strong_signal() | {
+            "ai_confidence": "LOW", "ai_training_samples": 100,
+            "ai_win_probability": 0.30, "ai_bullish_probability_30m": 0.30,
+        }
+        sim_bot.apply_ai_market_gate([uncertain])
+        self.assertFalse(uncertain["ai_market_risk_blocked"])
+
+    def test_v19_global_gate_pauses_new_entries_only_after_30_bad_trades(self):
+        bad = [{"pnl_idr": -100, "pnl_pct": -0.5} for _ in range(30)]
+        blocked, metrics = sim_bot.global_expectancy_gate({"trades": bad})
+        self.assertTrue(blocked)
+        self.assertEqual(metrics["profit_factor"], 0.0)
+        blocked_early, _ = sim_bot.global_expectancy_gate({"trades": bad[:29]})
+        self.assertFalse(blocked_early)
 
 
 if __name__=="__main__":
