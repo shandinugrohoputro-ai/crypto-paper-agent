@@ -1,4 +1,4 @@
-name: Crypto Paper Agent V21
+name: Crypto Paper Agent V22
 
 on:
   push:
@@ -26,7 +26,7 @@ jobs:
     timeout-minutes: 15
     env:
       INITIAL_CASH_USD: "100000"
-      MAX_OPEN_POSITIONS: "0"
+      MAX_OPEN_POSITIONS: "8"
       MAX_UNIVERSE: "150"
       MAX_SIGNALS: "150"
       LEARNING_SYMBOL_LIMIT: "150"
@@ -38,7 +38,7 @@ jobs:
       STOP_LOSS_PCT: "1.8"
       TAKE_PROFIT_PCT: "12"
       FIXED_TP_ENABLED: "false"
-      SLOT_ALLOCATION_PCT: "100.0"
+      SLOT_ALLOCATION_PCT: "12.5"
       MAX_DEPLOYMENT_PCT: "100.0"
       FEE_PER_SIDE_PCT: "0.10"
       SLIPPAGE_PER_SIDE_PCT: "0.05"
@@ -51,18 +51,22 @@ jobs:
       GLOBAL_EXPECTANCY_LOOKBACK: "30"
       GLOBAL_MIN_PROFIT_FACTOR: "0.85"
       GLOBAL_MIN_EXPECTANCY_PCT: "-0.10"
-      MAX_ENTRY_RET15_PCT: "3"
-      MAX_ENTRY_RET30_PCT: "6"
+      MAX_ENTRY_RET15_PCT: "1.5"
+      MAX_ENTRY_RET30_PCT: "3.5"
       MAX_ENTRY_CHANGE24_PCT: "35"
-      MIN_MOMENTUM_ENTRY_RVOL: "1.25"
+      MIN_MOMENTUM_ENTRY_RVOL: "1.5"
       MOMENTUM_WEAK_TIMEOUT_HOURS: "0.17"
       NEGATIVE_HOLD_TIMEOUT_MINUTES: "0"
       NEGATIVE_HOLD_MIN_PNL_PCT: "-1.10"
       MIN_REBOUND_ENTRY_RVOL: "1.0"
-      REENTRY_COOLDOWN_MINUTES: "10"
+      REENTRY_COOLDOWN_MINUTES: "60"
       TRAIL_ACTIVATE_PCT: "0.8"
       TRAIL_LOCK_PCT: "0.2"
       TRAIL_DISTANCE_PCT: "1.5"
+      TRAIL_ATR_MULTIPLIER: "2.2"
+      TRAIL_MIN_DISTANCE_PCT: "0.8"
+      TRAIL_MAX_DISTANCE_PCT: "2.5"
+      V22_STRUCTURE_EXIT_MIN_PNL_PCT: "-0.65"
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -76,9 +80,9 @@ jobs:
           pip install requests
       - name: Validate Python syntax
         run: python -m py_compile scripts/sim_bot.py scripts/v17_engine.py scripts/test_v7.py
-      - name: Run V21 unlimited-entry, expanded market-learning and risk-filter tests
+      - name: Run V22 capped-position, strict-entry, ATR-trailing and risk-filter tests
         run: python -m unittest discover -s scripts -p "test_*.py" -v
-      - name: Full market scan, V21 expanded AI observation, multi-timeframe entry filters and V18 trailing protection
+      - name: Full market scan, V22 AI momentum scalping, ATR trailing and strict multi-timeframe entry filters
         run: python scripts/sim_bot.py
       - name: Publish dashboard data
         run: |

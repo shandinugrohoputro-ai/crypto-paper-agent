@@ -91,7 +91,7 @@ class V17StrategyTests(unittest.TestCase):
     def test_wallet_factory_version(self):
         wallet=sim_bot.default_wallet(18000)
         self.assertEqual(wallet["initial_cash_usd"],100000);self.assertEqual(wallet["initial_cash_idr"],1800000000)
-        self.assertEqual(wallet["positions"],[]);self.assertEqual(wallet["trades"],[]);self.assertEqual(wallet["agent_version"],"21.0")
+        self.assertEqual(wallet["positions"],[]);self.assertEqual(wallet["trades"],[]);self.assertEqual(wallet["agent_version"],"22.0")
 
     def test_v19_profit_factor_and_expectancy_metrics(self):
         rows = [
@@ -134,17 +134,17 @@ class V17StrategyTests(unittest.TestCase):
         self.assertFalse(blocked)
         self.assertEqual(metrics["profit_factor"], 0.0)
 
-    def test_v21_uses_all_cash_across_all_eligible_candidates_without_position_cap(self):
-        wallet = {"initial_cash_idr": 90000, "cash_idr": 90000, "positions": [], "trades": []}
+    def test_v22_caps_positions_and_uses_fixed_slot_budget(self):
+        wallet = {"initial_cash_idr": 240000, "cash_idr": 240000, "positions": [], "trades": []}
         signals = []
         for symbol in ("AAAUSDT", "BBBUSDT", "CCCUSDT"):
             signals.append(self.strong_signal() | {
                 "symbol": symbol, "price_usdt": 1.0, "price_idr": 16000.0,
-                "score": 90, "strategy": "ACCUMULATION",
+                "score": 90, "strategy": "MOMENTUM",
             })
         sim_bot.open_positions(wallet, signals, 16000, {}, set())
         self.assertEqual(len(wallet["positions"]), 3)
-        self.assertLess(wallet["cash_idr"], 0.01)
+        self.assertAlmostEqual(wallet["cash_idr"], 150000, delta=1)
         for position in wallet["positions"]:
             self.assertAlmostEqual(position["allocation_idr"], 30000, delta=1)
 

@@ -23,11 +23,11 @@ SIGNALS = DATA / "signals.json"
 LEARNING = DATA / "learning.json"
 
 INITIAL_CASH_USD = float(os.getenv("INITIAL_CASH_USD", "100000"))
-MAX_POS = int(os.getenv("MAX_OPEN_POSITIONS", "0"))
+MAX_POS = int(os.getenv("MAX_OPEN_POSITIONS", "8"))
 SL = float(os.getenv("STOP_LOSS_PCT", "1.8")) / 100
 TP = float(os.getenv("TAKE_PROFIT_PCT", "12")) / 100
 FIXED_TP_ENABLED = os.getenv("FIXED_TP_ENABLED", "false").lower() in ("1", "true", "yes")
-SLOT_ALLOCATION_PCT = float(os.getenv("SLOT_ALLOCATION_PCT", "100.0")) / 100
+SLOT_ALLOCATION_PCT = float(os.getenv("SLOT_ALLOCATION_PCT", "12.5")) / 100
 MAX_DEPLOYMENT_PCT = float(os.getenv("MAX_DEPLOYMENT_PCT", "100.0")) / 100
 FEE_PER_SIDE = float(os.getenv("FEE_PER_SIDE_PCT", "0.10")) / 100
 SLIPPAGE_PER_SIDE = float(os.getenv("SLIPPAGE_PER_SIDE_PCT", "0.05")) / 100
@@ -46,6 +46,10 @@ REENTRY_COOLDOWN_MINUTES = int(os.getenv("REENTRY_COOLDOWN_MINUTES", "60"))
 TRAIL_ACTIVATE_PCT = float(os.getenv("TRAIL_ACTIVATE_PCT", "0.8")) / 100
 TRAIL_LOCK_PCT = float(os.getenv("TRAIL_LOCK_PCT", "0.2")) / 100
 TRAIL_DISTANCE_PCT = float(os.getenv("TRAIL_DISTANCE_PCT", "1.5")) / 100
+TRAIL_ATR_MULTIPLIER = float(os.getenv("TRAIL_ATR_MULTIPLIER", "2.2"))
+TRAIL_MIN_DISTANCE_PCT = float(os.getenv("TRAIL_MIN_DISTANCE_PCT", "0.8")) / 100
+TRAIL_MAX_DISTANCE_PCT = float(os.getenv("TRAIL_MAX_DISTANCE_PCT", "2.5")) / 100
+V22_STRUCTURE_EXIT_MIN_PNL_PCT = float(os.getenv("V22_STRUCTURE_EXIT_MIN_PNL_PCT", "-0.65"))
 AI_MARKET_GATE_ENABLED = os.getenv("AI_MARKET_GATE_ENABLED", "true").lower() in ("1", "true", "yes")
 AI_MARKET_MIN_CONFIDENCE = os.getenv("AI_MARKET_MIN_CONFIDENCE", "MEDIUM").upper()
 AI_MARKET_MAX_PROB_15M = float(os.getenv("AI_MARKET_MAX_PROB_15M", "0.42"))
@@ -162,7 +166,7 @@ def default_wallet(rate):
     stamp = now()
     return {
         "schema_version": 2,
-        "agent_version": "21.0",
+        "agent_version": "22.0",
         "currency": "IDR",
         "initial_cash_usd": INITIAL_CASH_USD,
         "initial_usd_idr": round(rate, 2),
@@ -541,6 +545,22 @@ def close_position(wallet, position, price, rate, reason):
     print(f"[SELL PAPER] {position['symbol']} {reason} pnl={pnl:.0f} IDR")
 
 
+def atr_trailing_distance(candles, peak):
+    """V22: 2.2x ATR(14) on completed 1m candles, clamped to 0.8%-2.5%."""
+    if not candles or peak <= 0:
+        return peak * TRAIL_DISTANCE_PCT
+    sample = candles[-15:]
+    true_ranges = []
+    previous_close = float(sample[0][4])
+    for row in sample[1:]:
+        high, low, close = float(row[2]), float(row[3]), float(row[4])
+        true_ranges.append(max(high - low, abs(high - previous_close), abs(low - previous_close)))
+        previous_close = close
+    atr = sum(true_ranges) / len(true_ranges) if true_ranges else peak * TRAIL_DISTANCE_PCT
+    raw = atr * TRAIL_ATR_MULTIPLIER
+    return min(max(raw, peak * TRAIL_MIN_DISTANCE_PCT), peak * TRAIL_MAX_DISTANCE_PCT)
+
+
 def recent_exit_trigger(position, current_price):
     """Evaluate completed 1m candles in order; SL wins if both barriers hit in one candle."""
     symbol = position["symbol"]
@@ -567,7 +587,7 @@ def recent_exit_trigger(position, current_price):
         completed = candles[:-1] if candles else []
         relevant = [row for row in completed if int(row[0]) >= start_ms]
         position["last_risk_check_at"] = now()
-        for row in relevant:
+        for candle_index, row in enumerate(relevant):
             candle_high = float(row[2])
             candle_low = float(row[3])
             candle_close = float(row[4])
@@ -579,7 +599,8 @@ def recent_exit_trigger(position, current_price):
             stop = max(base_stop, last_stop)
             trailing_active = peak_return >= TRAIL_ACTIVATE_PCT
             if trailing_active:
-                stop = max(stop, entry * (1 + TRAIL_LOCK_PCT), peak * (1 - TRAIL_DISTANCE_PCT))
+                trail_distance = atr_trailing_distance(relevant[:candle_index], peak)
+                stop = max(stop, entry * (1 + TRAIL_LOCK_PCT), peak - trail_distance)
             if candle_low <= stop:
                 position["peak_price_usdt"] = peak
                 position["active_stop_loss_usdt"] = stop
@@ -1183,7 +1204,7 @@ def apply_ai_predictions(signals, wallet, market_learning=None):
         signal["ai_rank_score"] = round(sum(value * weight for value, weight in available) / weight_total, 4) if weight_total else None
 
 def entry_quality_reasons(signal):
-    """V17 entry gate: multi-timeframe structure + a confirmed 5m trigger."""
+    """V22: strict multi-timeframe confirmation, anti-FOMO and strategy-specific volume gates."""
     reasons = []
     if signal.get("market_risk_off", False):
         reasons.append("BTC risk-off: tren 1H dan 15m sama-sama bearish")
@@ -1205,7 +1226,22 @@ def entry_quality_reasons(signal):
         reasons.append("Volume 15m belum mendukung")
     if float(signal.get("return_15m_pct", 0)) > MAX_ENTRY_RET15_PCT:
         reasons.append("Harga terlalu jauh naik dalam 15 menit")
-    return reasons
+    if signal.get("trend_15m") != "BULLISH":
+        reasons.append("Tren 15m belum bullish")
+    if signal.get("trend_1h") == "BEARISH":
+        reasons.append("Konfirmasi tren 1h belum aman")
+    if float(signal.get("rsi_5m", 50)) > 72:
+        reasons.append("RSI 5m terlalu panas; hindari mengejar candle")
+    strategy = str(signal.get("strategy", "")).upper()
+    rvol = float(signal.get("rvol", 0))
+    if strategy == "MOMENTUM" and rvol < 1.5:
+        reasons.append("RVOL momentum di bawah 1.5")
+    if strategy in ("EARLY_REBOUND", "ACCUMULATION"):
+        if not signal.get("rebound_confirmed", False):
+            reasons.append("Rebound belum terkonfirmasi")
+        if rvol < MIN_REBOUND_RVOL:
+            reasons.append("RVOL rebound belum cukup")
+    return list(dict.fromkeys(reasons))
 
 
 def entry_quality_ok(signal):
@@ -1250,7 +1286,7 @@ def apply_momentum_timeout(wallet, signals, rate, price_map):
             net_value = quantity * float(price) * rate * (1 - COST)
             net_pnl_pct = ((net_value / entry_cost) - 1) * 100 if entry_cost else 0.0
             # This is a structural invalidation, not a timer-based weak-momentum exit.
-            if net_pnl_pct <= -2.0:
+            if net_pnl_pct <= V22_STRUCTURE_EXIT_MIN_PNL_PCT:
                 close_position(wallet, position, float(price), rate, "MTF_STRUCTURE_INVALIDATION")
                 closed_symbols.add(position["symbol"])
                 continue
@@ -1266,9 +1302,7 @@ def apply_momentum_timeout(wallet, signals, rate, price_map):
 
 def open_positions(wallet, signals, rate, price_map, closed_symbols):
     opened = {position["symbol"] for position in wallet["positions"]}
-    # V21: no position-count or deployment cap. Split all available cash evenly
-    # across every eligible new symbol in this scan; the last allocation absorbs
-    # any rounding remainder. Existing positions and their risk controls are untouched.
+    # V22: maximum 8 simultaneous positions; target 12.5% of initial equity per slot.
     candidates = sorted(
         [signal for signal in signals
          if signal.get("symbol") not in opened
@@ -1283,10 +1317,13 @@ def open_positions(wallet, signals, rate, price_map, closed_symbols):
         reverse=True,
     )
     for index, signal in enumerate(candidates):
+        if len(wallet["positions"]) >= MAX_POS:
+            print(f"[SKIP BUY] position cap reached ({MAX_POS})")
+            break
         symbol = signal["symbol"]
-        remaining_candidates = len(candidates) - index
         available_cash = max(0.0, float(wallet.get("cash_idr", 0)))
-        allocation = available_cash / max(1, remaining_candidates)
+        slot_budget = float(wallet.get("initial_cash_idr", 0)) * SLOT_ALLOCATION_PCT
+        allocation = min(available_cash, slot_budget)
         if allocation < 25000:
             print(f"[SKIP BUY] {symbol}: remaining cash below minimum paper order; available={available_cash:.0f} IDR")
             break
@@ -1358,8 +1395,8 @@ def main():
         wallet.setdefault("trades", [])
         wallet.setdefault("equity_history", [])
         wallet.setdefault("cash_idr", wallet.get("initial_cash_idr", 0))
-        wallet["agent_version"] = "21.0"
-        print("[INFO] V21 upgrade: existing wallet, positions, cash, trade history and AI learning preserved.")
+        wallet["agent_version"] = "22.0"
+        print("[INFO] V22 upgrade: wallet, positions, cash, trade history and AI learning preserved.")
 
     if fresh_wallet:
         price_map, closed_symbols = {}, set()
@@ -1425,6 +1462,11 @@ def main():
             "reentry_cooldown_minutes": REENTRY_COOLDOWN_MINUTES,
             "trailing_stop_activation_pct": TRAIL_ACTIVATE_PCT * 100,
             "trailing_stop_distance_pct": TRAIL_DISTANCE_PCT * 100,
+            "trailing_stop_atr_multiplier": TRAIL_ATR_MULTIPLIER,
+            "trailing_stop_min_distance_pct": TRAIL_MIN_DISTANCE_PCT * 100,
+            "trailing_stop_max_distance_pct": TRAIL_MAX_DISTANCE_PCT * 100,
+            "max_open_positions": MAX_POS,
+            "structure_exit_min_pnl_pct": V22_STRUCTURE_EXIT_MIN_PNL_PCT,
             "max_entry_return_15m_pct": MAX_ENTRY_RET15_PCT,
             "max_entry_return_30m_pct": MAX_ENTRY_RET30_PCT,
             "max_entry_change_24h_pct": MAX_ENTRY_CHANGE24_PCT,
@@ -1435,7 +1477,7 @@ def main():
             "history_1h_candles": KLINES_1H_LIMIT,
             "closed_candles_only": True,
             "scan_interval_minutes": 5,
-            "strategy_version": "V21_EXPANDED_AI_UNLIMITED_CASH",
+            "strategy_version": "V22_AI_MOMENTUM_SCALPING",
             "ai_model": "distance_weighted_nearest_patterns_15m_30m_60m",
             "ai_entry_gate_enabled": AI_MARKET_GATE_ENABLED,
             "ai_probability_role": "bearish_veto_only_when_medium_or_high_confidence_and_15m_30m_agree",
