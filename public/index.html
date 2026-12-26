@@ -64,9 +64,9 @@ async function getJSON(p){
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),120000);
  try{
   const url=new URL(p,document.baseURI);
-  // Cache data besar selama 5 menit, sejalan dengan jadwal scan.
-  url.searchParams.set('v',Math.floor(Date.now()/300000));
-  const r=await fetch(url.href,{cache:'default',signal:controller.signal});
+  // Selalu ambil snapshot terbaru; cache bucket 5 menit dapat menyajikan data scan sebelumnya.
+  url.searchParams.set('v',Date.now().toString());
+  const r=await fetch(url.href,{cache:'no-store',signal:controller.signal});
   if(!r.ok)throw Error(p+' HTTP '+r.status);
   const type=r.headers.get('content-type')||'';
   if(type.includes('text/html'))throw Error(p+' mengembalikan HTML, bukan JSON (periksa lokasi file Pages)');
