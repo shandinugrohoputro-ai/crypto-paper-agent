@@ -8,7 +8,7 @@
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,Arial}
 .wrap{max-width:1180px;margin:auto;padding:26px 18px 48px}.top{display:flex;justify-content:space-between;gap:16px;align-items:center;margin-bottom:22px}
 h1{font-size:clamp(24px,4vw,34px);margin:0;letter-spacing:-.04em}.sub,.stamp{color:var(--muted)}.stamp{font-size:12px;text-align:right}
-.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:17px;box-shadow:0 4px 16px #17203308}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:13px}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:17px;box-shadow:0 4px 16px #17203308}
 .metric-label{font-size:12px;color:var(--muted);font-weight:650}.metric{font-size:clamp(20px,3vw,28px);font-weight:750;letter-spacing:-.03em;margin-top:7px;overflow-wrap:anywhere}
 .positive{color:var(--green)}.negative{color:var(--red)}.section{margin-top:22px}.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
 h2{font-size:18px;margin:0}.pill{display:inline-block;border-radius:999px;padding:4px 9px;font-size:11px;font-weight:750;background:#eaf1ff;color:var(--blue);white-space:nowrap}.pill.strong{background:#e8f7ef;color:var(--green)}
@@ -25,11 +25,12 @@ h2{font-size:18px;margin:0}.pill{display:inline-block;border-radius:999px;paddin
 <section class="grid">
 <article class="card"><div class="metric-label">Total Equity <span style="font-weight:400">(harga live)</span></div><div class="metric" id="equity">—</div></article>
 <article class="card"><div class="metric-label">Total PnL <span style="font-weight:400">(net estimasi)</span></div><div class="metric" id="pnl">—</div><div class="metric-label" id="pnlPct"></div><div class="metric-label">Gabungan PnL terealisasi + posisi aktif, setelah estimasi biaya jual.</div></article>
+<article class="card"><div class="metric-label">PNL Today <span style="font-weight:400">(realisasi hari ini + posisi aktif)</span></div><div class="metric" id="pnlToday">—</div><div class="metric-label" id="pnlTodayDetail">WIB · menunggu data</div></article>
 <article class="card"><div class="metric-label">Saldo Cash</div><div class="metric" id="cash">—</div></article>
 <article class="card"><div class="metric-label">Win Rate</div><div class="metric" id="winrate">—</div><div class="metric-label" id="tradeCount"></div></article>
 </section>
 <section class="section card"><div class="section-head"><h2>Posisi Aktif</h2><span class="pill" id="positionCount">0 posisi</span></div>
-<div class="table-wrap"><table class="table"><thead><tr><th>Pair</th><th>Entry USDT</th><th>Harga Binance Live</th><th>Qty</th><th>Modal Masuk (IDR)</th><th>Unrealized PnL (net)</th><th>Momentum</th><th>SL</th><th>TP</th></tr></thead><tbody id="positions"></tbody></table></div></section>
+<div class="table-wrap"><table class="table"><thead><tr><th>Pair</th><th>Waktu Entry</th><th>Entry USDT</th><th>Harga Binance Live</th><th>Qty</th><th>Modal Masuk (IDR)</th><th>Unrealized PnL (net)</th><th>Momentum</th><th>SL</th><th>TP</th></tr></thead><tbody id="positions"></tbody></table></div></section>
 <section class="section card"><div class="section-head"><h2>Grafik Multi-Timeframe Binance</h2><span class="pill">Candle selesai · 5m / 15m / 1H</span></div><div class="chart-tools"><select id="chartSymbol" aria-label="Pilih koin"><option>Memuat pair…</option></select><button type="button" class="active" data-tf="5m">5m</button><button type="button" data-tf="15m">15m</button><button type="button" data-tf="1h">1H</button></div><div class="chart-frame"><canvas id="priceChart" width="1100" height="380"></canvas></div><div class="chart-legend"><span style="color:#2563eb">EMA 20</span><span style="color:#d97706">EMA 50</span><span style="color:#8b5cf6">EMA 200</span><span style="color:#0a9b70">Bullish candle</span><span style="color:#d94841">Bearish candle</span></div><p class="sub" id="chartSummary">Pilih koin untuk melihat struktur tren, volume, dan EMA.</p></section>
 <section class="section card"><div class="section-head"><h2>Sinyal Terbaru</h2><span class="pill" id="signalTime">—</span></div>
 <div class="table-wrap"><table class="table"><thead><tr><th>Pair</th><th>Keputusan V19</th><th>Skor MTF</th><th>Tren 1H / 15m</th><th>Harga Live IDR</th><th>RSI 15m</th><th>AI 15/30/60m</th></tr></thead><tbody id="signals"></tbody></table></div></section>
@@ -136,19 +137,19 @@ function renderLiveValues(){
  if(!walletData||!signalData)return;
  const w=walletData,x=w.last_run||{},rate=Number(x.usd_idr||w.initial_usd_idr||16000),cost=Number(signalData.assumptions?.cost_per_side_pct??0.5)/100;
  const positions=w.positions||[];
- let marketValue=0,positionHtml='';
+ let marketValue=0,positionHtml='',openUnrealizedPnl=0;
  for(const p of positions){
   const live=livePrices[p.symbol]||Number(p.last_price_usdt||p.market_entry_price_usdt||p.entry_price_usdt);
   const entry=Number(p.entry_price_usdt||0),qty=Number(p.quantity||0);
   const pnlIdr=qty*live*rate*(1-cost)-Number(p.entry_total_idr||qty*entry*rate);
   const pnlPct=Number(p.entry_total_idr||qty*entry*rate)?(pnlIdr/Number(p.entry_total_idr||qty*entry*rate))*100:0;
-  marketValue+=qty*live*rate*(1-cost);
-  positionHtml+=`<tr><td><b>${p.symbol}</b></td><td>${number(entry,8)}</td><td>${number(live,8)}</td><td>${number(qty,6)}</td><td>${money(p.allocation_idr??p.entry_total_idr)}</td><td class="${cls(pnlIdr)}">${money(pnlIdr)} (${pnlPct>=0?'+':''}${number(pnlPct)}%)</td><td>${p.momentum_state||'MENUNGGU DATA'}${p.momentum_weak_since?' <small>· '+wibDateTime(p.momentum_weak_since)+'</small>':''}</td><td>${number(p.active_stop_loss_usdt??p.stop_loss_usdt,8)}${p.trailing_active?' <small style="color:#0a7">TRAIL</small>':''}</td><td>${signalData.assumptions?.fixed_take_profit_enabled===false?"TRAIL ONLY":number(p.take_profit_usdt,8)}</td></tr>`;
+  marketValue+=qty*live*rate*(1-cost);\n  openUnrealizedPnl+=pnlIdr;
+  positionHtml+=`<tr><td><b>${p.symbol}</b></td><td>${wibDateTime(p.opened_at)}</td><td>${number(entry,8)}</td><td>${number(live,8)}</td><td>${number(qty,6)}</td><td>${money(p.allocation_idr??p.entry_total_idr)}</td><td class="${cls(pnlIdr)}">${money(pnlIdr)} (${pnlPct>=0?'+':''}${number(pnlPct)}%)</td><td>${p.momentum_state||'MENUNGGU DATA'}${p.momentum_weak_since?' <small>· '+wibDateTime(p.momentum_weak_since)+'</small>':''}</td><td>${number(p.active_stop_loss_usdt??p.stop_loss_usdt,8)}${p.trailing_active?' <small style="color:#0a7">TRAIL</small>':''}</td><td>${signalData.assumptions?.fixed_take_profit_enabled===false?"TRAIL ONLY":number(p.take_profit_usdt,8)}</td></tr>`;
  }
- document.getElementById('positions').innerHTML=positions.length?positionHtml:empty(9,'Belum ada posisi aktif.');
+ document.getElementById('positions').innerHTML=positions.length?positionHtml:empty(10,'Belum ada posisi aktif.');
  const cash=Number(w.cash_idr??x.cash_idr??0),equity=cash+marketValue;
  const initial=Number(w.initial_cash_idr||x.initial_cash_idr||x.equity_idr-(x.total_pnl_idr||0)||0);
- const pnl=equity-initial,pct=initial?100*pnl/initial:0;
+ const pnl=equity-initial,pct=initial?100*pnl/initial:0;\n const todayKey=dateKeyWib(new Date());\n const realizedToday=(w.trades||[]).filter(t=>dateKeyWib(t.closed_at)===todayKey).reduce((sum,t)=>sum+Number(t.pnl_idr||0),0);\n const pnlToday=realizedToday+openUnrealizedPnl;\n const todayEl=document.getElementById('pnlToday');todayEl.textContent=money(pnlToday);todayEl.className='metric '+cls(pnlToday);\n document.getElementById('pnlTodayDetail').textContent='Realisasi '+money(realizedToday)+' · Aktif '+money(openUnrealizedPnl)+' · '+todayKey+' WIB';
  document.getElementById('equity').textContent=money(equity);
  const pe=document.getElementById('pnl');pe.textContent=money(pnl);pe.className='metric '+cls(pnl);
  const ppe=document.getElementById('pnlPct');ppe.textContent=(pct>=0?'+':'')+number(pct)+'%';ppe.className='metric-label '+cls(pct);
