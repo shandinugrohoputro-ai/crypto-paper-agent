@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-26T08:31:45+07:00",
+  "updated_at": "2026-12-26T08:35:17+07:00",
   "agent_version": "18.0",
   "method": "adaptive_per_coin_trade_learning",
   "learning_description": "Win rate, average return and net PnL calculated from completed paper trades only.",
@@ -1070,58 +1070,6 @@
       "ai_bullish_rate_15m_pct": 25.0,
       "ai_avg_forward_net_15m_pct": -0.127
     },
-    "BABYUSDT": {
-      "closed_trades": 0,
-      "wins": 0,
-      "losses": 0,
-      "win_rate_pct": 0,
-      "net_pnl_idr": 0,
-      "avg_pnl_pct": 0,
-      "profit_factor": null,
-      "last_closed_at": null,
-      "ai_samples_15m": 27,
-      "ai_bullish_rate_15m_pct": 14.8,
-      "ai_avg_forward_net_15m_pct": -0.467
-    },
-    "PROMUSDT": {
-      "closed_trades": 0,
-      "wins": 0,
-      "losses": 0,
-      "win_rate_pct": 0,
-      "net_pnl_idr": 0,
-      "avg_pnl_pct": 0,
-      "profit_factor": null,
-      "last_closed_at": null,
-      "ai_samples_15m": 13,
-      "ai_bullish_rate_15m_pct": 7.7,
-      "ai_avg_forward_net_15m_pct": -0.31
-    },
-    "DIAUSDT": {
-      "closed_trades": 0,
-      "wins": 0,
-      "losses": 0,
-      "win_rate_pct": 0,
-      "net_pnl_idr": 0,
-      "avg_pnl_pct": 0,
-      "profit_factor": null,
-      "last_closed_at": null,
-      "ai_samples_15m": 18,
-      "ai_bullish_rate_15m_pct": 5.6,
-      "ai_avg_forward_net_15m_pct": -0.775
-    },
-    "HMSTRUSDT": {
-      "closed_trades": 0,
-      "wins": 0,
-      "losses": 0,
-      "win_rate_pct": 0,
-      "net_pnl_idr": 0,
-      "avg_pnl_pct": 0,
-      "profit_factor": null,
-      "last_closed_at": null,
-      "ai_samples_15m": 4,
-      "ai_bullish_rate_15m_pct": 0.0,
-      "ai_avg_forward_net_15m_pct": -1.21
-    },
     "SNDKBUSDT": {
       "closed_trades": 0,
       "wins": 0,
@@ -1133,6 +1081,396 @@
       "last_closed_at": null,
       "ai_samples_15m": 14,
       "ai_bullish_rate_15m_pct": 0.0,
+      "ai_avg_forward_net_15m_pct": -0.312
+    },
+    "ZROUSDT": {
+      "closed_trades": 0,
+      "wins": 0,
+      "losses": 0,
+      "win_rate_pct": 0,
+      "net_pnl_idr": 0,
+      "avg_pnl_pct": 0,
+      "profit_factor": null,
+      "last_closed_at": null,
+      "ai_samples_15m": 10,
+      "ai_bullish_rate_15m_pct": 0.0,
+      "ai_avg_forward_net_15m_pct": -0.439
+    },
+    "SNXXBUSDT": {
+      "closed_trades": 0,
+      "wins": 0,
+      "losses": 0,
+      "win_rate_pct": 0,
+      "net_pnl_idr": 0,
+      "avg_pnl_pct": 0,
+      "profit_factor": null,
+      "last_closed_at": null,
+      "ai_samples_15m": 16,
+      "ai_bullish_rate_15m_pct": 0.0,
+      "ai_avg_forward_net_15m_pct": -0.299
+    },
+    "POWRUSDT": {
+      "closed_trades": 0,
+      "wins": 0,
+      "losses": 0,
+      "win_rate_pct": 0,
+      "net_pnl_idr": 0,
+      "avg_pnl_pct": 0,
+      "profit_factor": null,
+      "last_closed_at": null,
+      "ai_samples_15m": 14,
+      "ai_bullish_rate_15m_pct": 0.0,
+      "ai_avg_forward_net_15m_pct": -1.219
+    },
+    "INTCBUSDT": {
+      "closed_trades": 0,
+      "wins": 0,
+      "losses": 0,
+      "win_rate_pct": 0,
+      "net_pnl_idr": 0,
+      "avg_pnl_pct": 0,
+      "profit_factor": null,
+      "last_closed_at": null,
+      "ai_samples_15m": 2,
+      "ai_bullish_rate_15m_pct": 0.0,
+      "ai_avg_forward_net_15m_pct": -0.388
+    },
+    "BONKUSDT": {
+      "closed_trades": 0,
+      "wins": 0,
+      "losses": 0,
+      "win_rate_pct": 0,
+      "net_pnl_idr": 0,
+      "avg_pnl_pct": 0,
+      "profit_factor": null,
+      "last_closed_at": null,
+      "ai_samples_15m": 8,
+      "ai_bullish_rate_15m_pct": 37.5,
+      "ai_avg_forward_net_15m_pct": -0.112
+    },
+    "INJUSDT": {
+      "closed_trades": 0,
+      "wins": 0,
+      "losses": 0,
+      "win_rate_pct": 0,
+      "net_pnl_idr": 0,
+      "avg_pnl_pct": 0,
+      "profit_factor": null,
+      "last_closed_at": null,
+      "ai_samples_15m": 18,
+      "ai_bullish_rate_15m_pct": 22.2,
+      "ai_avg_forward_net_15m_pct": -0.185
+    },
+    "MAGICUSDT": {
+      "closed_trades": 0,
+      "wins": 0,
+      "losses": 0,
+      "win_rate_pct": 0,
+      "net_pnl_idr": 0,
+      "avg_pnl_pct": 0,
+      "profit_factor": null,
+      "last_closed_at": null,
+      "ai_samples_15m": 2,
+      "ai_bullish_rate_15m_pct": 0.0,
+      "ai_avg_forward_net_15m_pct": -0.739
+    },
+    "AUCTIONUSDT": {
+      "closed_trades": 0,
+      "wins": 0,
+      "losses": 0,
+      "win_rate_pct": 0,
+      "net_pnl_idr": 0,
+      "avg_pnl_pct": 0,
+      "profit_factor": null,
+      "last_closed_at": null,
+      "ai_samples_15m": 1,
+      "ai_bullish_rate_15m_pct": 0.0,
+      "ai_avg_forward_net_15m_pct": -1.478
+    },
+    "HOMEUSDT": {
+      "closed_trades": 0,
+      "wins": 0,
+      "losses": 0,
+      "win_rate_pct": 0,
+      "net_pnl_idr": 0,
+      "avg_pnl_pct": 0,
+      "profit_factor": null,
+      "last_closed_at": null,
+      "ai_samples_15m": 10,
+      "ai_bullish_rate_15m_pct": 60.0,
+      "ai_avg_forward_net_15m_pct": 0.678
+    },
+    "RVNUSDT": {
+      "closed_trades": 0,
+      "wins": 0,
+      "losses": 0,
+      "win_rate_pct": 0,
+      "net_pnl_idr": 0,
+      "avg_pnl_pct": 0,
+      "profit_factor": null,
+      "last_closed_at": null,
+      "ai_samples_15m": 6,
+      "ai_bullish_rate_15m_pct": 16.7,
+      "ai_avg_forward_net_15m_pct": -0.502
+    },
+    "CRVUSDT": {
+      "closed_trades": 0,
+      "wins": 0,
+      "losses": 0,
+      "win_rate_pct": 0,
+      "net_pnl_idr": 0,
+      "avg_pnl_pct": 0,
+      "profit_factor": null,
+      "last_closed_at": null,
+      "ai_samples_15m": 16,
+      "ai_bullish_rate_15m_pct": 18.8,
+      "ai_avg_forward_net_15m_pct": -0.347
+    },
+    "CELOUSDT": {
+      "closed_trades": 0,
+      "wins": 0,
+      "losses": 0,
+      "win_rate_pct": 0,
+      "net_pnl_idr": 0,
+      "avg_pnl_pct": 0,
+      "profit_factor": null,
+      "last_closed_at": null,
+      "ai_samples_15m": 7,
+      "ai_bullish_rate_15m_pct": 14.3,
+      "ai_avg_forward_net_15m_pct": -0.568
+    },
+    "KAVAUSDT": {
+      "closed_trades": 0,
+      "wins": 0,
+      "losses": 0,
+      "win_rate_pct": 0,
+      "net_pnl_idr": 0,
+      "avg_pnl_pct": 0,
+      "profit_factor": null,
+      "last_closed_at": null,
+      "ai_samples_15m": 18,
+      "ai_bullish_rate_15m_pct": 11.1,
+      "ai_avg_forward_net_15m_pct": -0.379
+    },
+    "MEUSDT": {
+      "closed_trades": 0,
+      "wins": 0,
+      "losses": 0,
+      "win_rate_pct": 0,
+      "net_pnl_idr": 0,
+      "avg_pnl_pct": 0,
+      "profit_factor": null,
+      "last_closed_at": null,
+      "ai_samples_15m": 1,
+      "ai_bullish_rate_15m_pct": 100.0,
+      "ai_avg_forward_net_15m_pct": 6.417
+    },
+    "DOTUSDT": {
+      "closed_trades": 0,
+      "wins": 0,
+      "losses": 0,
+      "win_rate_pct": 0,
+      "net_pnl_idr": 0,
+      "avg_pnl_pct": 0,
+      "profit_factor": null,
+      "last_closed_at": null,
+      "ai_samples_15m": 17,
+      "ai_bullish_rate_15m_pct": 23.5,
+      "ai_avg_forward_net_15m_pct": -0.349
+    },
+    "ETHFIUSDT": {
+      "closed_trades": 0,
+      "wins": 0,
+      "losses": 0,
+      "win_rate_pct": 0,
+      "net_pnl_idr": 0,
+      "avg_pnl_pct": 0,
+      "profit_factor": null,
+      "last_closed_at": null,
+      "ai_samples_15m": 21,
+      "ai_bullish_rate_15m_pct": 19.0,
+      "ai_avg_forward_net_15m_pct": -0.324
+    },
+    "XLMUSDT": {
+      "closed_trades": 0,
+      "wins": 0,
+      "losses": 0,
+      "win_rate_pct": 0,
+      "net_pnl_idr": 0,
+      "avg_pnl_pct": 0,
+      "profit_factor": null,
+      "last_closed_at": null,
+      "ai_samples_15m": 17,
+      "ai_bullish_rate_15m_pct": 11.8,
+      "ai_avg_forward_net_15m_pct": -0.375
+    },
+    "KORUBUSDT": {
+      "closed_trades": 0,
+      "wins": 0,
+      "losses": 0,
+      "win_rate_pct": 0,
+      "net_pnl_idr": 0,
+      "avg_pnl_pct": 0,
+      "profit_factor": null,
+      "last_closed_at": null,
+      "ai_samples_15m": 9,
+      "ai_bullish_rate_15m_pct": 11.1,
+      "ai_avg_forward_net_15m_pct": -0.418
+    },
+    "SHELLUSDT": {
+      "closed_trades": 0,
+      "wins": 0,
+      "losses": 0,
+      "win_rate_pct": 0,
+      "net_pnl_idr": 0,
+      "avg_pnl_pct": 0,
+      "profit_factor": null,
+      "last_closed_at": null,
+      "ai_samples_15m": 5,
+      "ai_bullish_rate_15m_pct": 0.0,
+      "ai_avg_forward_net_15m_pct": -0.382
+    },
+    "TIAUSDT": {
+      "closed_trades": 0,
+      "wins": 0,
+      "losses": 0,
+      "win_rate_pct": 0,
+      "net_pnl_idr": 0,
+      "avg_pnl_pct": 0,
+      "profit_factor": null,
+      "last_closed_at": null,
+      "ai_samples_15m": 17,
+      "ai_bullish_rate_15m_pct": 11.8,
+      "ai_avg_forward_net_15m_pct": -0.342
+    },
+    "MMTUSDT": {
+      "closed_trades": 0,
+      "wins": 0,
+      "losses": 0,
+      "win_rate_pct": 0,
+      "net_pnl_idr": 0,
+      "avg_pnl_pct": 0,
+      "profit_factor": null,
+      "last_closed_at": null,
+      "ai_samples_15m": 15,
+      "ai_bullish_rate_15m_pct": 13.3,
+      "ai_avg_forward_net_15m_pct": -0.57
+    },
+    "ARPAUSDT": {
+      "closed_trades": 0,
+      "wins": 0,
+      "losses": 0,
+      "win_rate_pct": 0,
+      "net_pnl_idr": 0,
+      "avg_pnl_pct": 0,
+      "profit_factor": null,
+      "last_closed_at": null,
+      "ai_samples_15m": 13,
+      "ai_bullish_rate_15m_pct": 15.4,
+      "ai_avg_forward_net_15m_pct": -0.383
+    },
+    "WBETHUSDT": {
+      "closed_trades": 0,
+      "wins": 0,
+      "losses": 0,
+      "win_rate_pct": 0,
+      "net_pnl_idr": 0,
+      "avg_pnl_pct": 0,
+      "profit_factor": null,
+      "last_closed_at": null,
+      "ai_samples_15m": 1,
+      "ai_bullish_rate_15m_pct": 100.0,
+      "ai_avg_forward_net_15m_pct": 0.001
+    },
+    "MEGAUSDT": {
+      "closed_trades": 0,
+      "wins": 0,
+      "losses": 0,
+      "win_rate_pct": 0,
+      "net_pnl_idr": 0,
+      "avg_pnl_pct": 0,
+      "profit_factor": null,
+      "last_closed_at": null,
+      "ai_samples_15m": 12,
+      "ai_bullish_rate_15m_pct": 33.3,
+      "ai_avg_forward_net_15m_pct": -0.274
+    },
+    "STXUSDT": {
+      "closed_trades": 0,
+      "wins": 0,
+      "losses": 0,
+      "win_rate_pct": 0,
+      "net_pnl_idr": 0,
+      "avg_pnl_pct": 0,
+      "profit_factor": null,
+      "last_closed_at": null,
+      "ai_samples_15m": 7,
+      "ai_bullish_rate_15m_pct": 57.1,
+      "ai_avg_forward_net_15m_pct": 0.035
+    },
+    "BARDUSDT": {
+      "closed_trades": 0,
+      "wins": 0,
+      "losses": 0,
+      "win_rate_pct": 0,
+      "net_pnl_idr": 0,
+      "avg_pnl_pct": 0,
+      "profit_factor": null,
+      "last_closed_at": null,
+      "ai_samples_15m": 10,
+      "ai_bullish_rate_15m_pct": 20.0,
+      "ai_avg_forward_net_15m_pct": -0.31
+    },
+    "RENDERUSDT": {
+      "closed_trades": 0,
+      "wins": 0,
+      "losses": 0,
+      "win_rate_pct": 0,
+      "net_pnl_idr": 0,
+      "avg_pnl_pct": 0,
+      "profit_factor": null,
+      "last_closed_at": null,
+      "ai_samples_15m": 17,
+      "ai_bullish_rate_15m_pct": 29.4,
+      "ai_avg_forward_net_15m_pct": -0.138
+    },
+    "ATUSDT": {
+      "closed_trades": 0,
+      "wins": 0,
+      "losses": 0,
+      "win_rate_pct": 0,
+      "net_pnl_idr": 0,
+      "avg_pnl_pct": 0,
+      "profit_factor": null,
+      "last_closed_at": null,
+      "ai_samples_15m": 12,
+      "ai_bullish_rate_15m_pct": 50.0,
+      "ai_avg_forward_net_15m_pct": 0.351
+    },
+    "FORMUSDT": {
+      "closed_trades": 0,
+      "wins": 0,
+      "losses": 0,
+      "win_rate_pct": 0,
+      "net_pnl_idr": 0,
+      "avg_pnl_pct": 0,
+      "profit_factor": null,
+      "last_closed_at": null,
+      "ai_samples_15m": 12,
+      "ai_bullish_rate_15m_pct": 41.7,
+      "ai_avg_forward_net_15m_pct": -0.307
+    },
+    "CETUSUSDT": {
+      "closed_trades": 0,
+      "wins": 0,
+      "losses": 0,
+      "win_rate_pct": 0,
+      "net_pnl_idr": 0,
+      "avg_pnl_pct": 0,
+      "profit_factor": null,
+      "last_closed_at": null,
+      "ai_samples_15m": 5,
+      "ai_bullish_rate_15m_pct": 20.0,
       "ai_avg_forward_net_15m_pct": -0.312
     },
     "LISTAUSDT": {
@@ -1148,136 +1486,6 @@
       "ai_bullish_rate_15m_pct": 26.7,
       "ai_avg_forward_net_15m_pct": -0.281
     },
-    "SOXLBUSDT": {
-      "closed_trades": 0,
-      "wins": 0,
-      "losses": 0,
-      "win_rate_pct": 0,
-      "net_pnl_idr": 0,
-      "avg_pnl_pct": 0,
-      "profit_factor": null,
-      "last_closed_at": null,
-      "ai_samples_15m": 4,
-      "ai_bullish_rate_15m_pct": 0.0,
-      "ai_avg_forward_net_15m_pct": -0.378
-    },
-    "STXUSDT": {
-      "closed_trades": 0,
-      "wins": 0,
-      "losses": 0,
-      "win_rate_pct": 0,
-      "net_pnl_idr": 0,
-      "avg_pnl_pct": 0,
-      "profit_factor": null,
-      "last_closed_at": null,
-      "ai_samples_15m": 7,
-      "ai_bullish_rate_15m_pct": 57.1,
-      "ai_avg_forward_net_15m_pct": 0.035
-    },
-    "BEAMXUSDT": {
-      "closed_trades": 0,
-      "wins": 0,
-      "losses": 0,
-      "win_rate_pct": 0,
-      "net_pnl_idr": 0,
-      "avg_pnl_pct": 0,
-      "profit_factor": null,
-      "last_closed_at": null,
-      "ai_samples_15m": 4,
-      "ai_bullish_rate_15m_pct": 0.0,
-      "ai_avg_forward_net_15m_pct": -0.388
-    },
-    "SHELLUSDT": {
-      "closed_trades": 0,
-      "wins": 0,
-      "losses": 0,
-      "win_rate_pct": 0,
-      "net_pnl_idr": 0,
-      "avg_pnl_pct": 0,
-      "profit_factor": null,
-      "last_closed_at": null,
-      "ai_samples_15m": 5,
-      "ai_bullish_rate_15m_pct": 0.0,
-      "ai_avg_forward_net_15m_pct": -0.382
-    },
-    "BONKUSDT": {
-      "closed_trades": 0,
-      "wins": 0,
-      "losses": 0,
-      "win_rate_pct": 0,
-      "net_pnl_idr": 0,
-      "avg_pnl_pct": 0,
-      "profit_factor": null,
-      "last_closed_at": null,
-      "ai_samples_15m": 8,
-      "ai_bullish_rate_15m_pct": 37.5,
-      "ai_avg_forward_net_15m_pct": -0.112
-    },
-    "SOMIUSDT": {
-      "closed_trades": 0,
-      "wins": 0,
-      "losses": 0,
-      "win_rate_pct": 0,
-      "net_pnl_idr": 0,
-      "avg_pnl_pct": 0,
-      "profit_factor": null,
-      "last_closed_at": null,
-      "ai_samples_15m": 4,
-      "ai_bullish_rate_15m_pct": 0.0,
-      "ai_avg_forward_net_15m_pct": -0.834
-    },
-    "ALLOUSDT": {
-      "closed_trades": 0,
-      "wins": 0,
-      "losses": 0,
-      "win_rate_pct": 0,
-      "net_pnl_idr": 0,
-      "avg_pnl_pct": 0,
-      "profit_factor": null,
-      "last_closed_at": null,
-      "ai_samples_15m": 20,
-      "ai_bullish_rate_15m_pct": 45.0,
-      "ai_avg_forward_net_15m_pct": -0.036
-    },
-    "USUALUSDT": {
-      "closed_trades": 0,
-      "wins": 0,
-      "losses": 0,
-      "win_rate_pct": 0,
-      "net_pnl_idr": 0,
-      "avg_pnl_pct": 0,
-      "profit_factor": null,
-      "last_closed_at": null,
-      "ai_samples_15m": 19,
-      "ai_bullish_rate_15m_pct": 26.3,
-      "ai_avg_forward_net_15m_pct": -0.355
-    },
-    "RENDERUSDT": {
-      "closed_trades": 0,
-      "wins": 0,
-      "losses": 0,
-      "win_rate_pct": 0,
-      "net_pnl_idr": 0,
-      "avg_pnl_pct": 0,
-      "profit_factor": null,
-      "last_closed_at": null,
-      "ai_samples_15m": 17,
-      "ai_bullish_rate_15m_pct": 29.4,
-      "ai_avg_forward_net_15m_pct": -0.138
-    },
-    "AEROUSDT": {
-      "closed_trades": 0,
-      "wins": 0,
-      "losses": 0,
-      "win_rate_pct": 0,
-      "net_pnl_idr": 0,
-      "avg_pnl_pct": 0,
-      "profit_factor": null,
-      "last_closed_at": null,
-      "ai_samples_15m": 15,
-      "ai_bullish_rate_15m_pct": 26.7,
-      "ai_avg_forward_net_15m_pct": -0.338
-    },
     "MORPHOUSDT": {
       "closed_trades": 0,
       "wins": 0,
@@ -1290,227 +1498,6 @@
       "ai_samples_15m": 22,
       "ai_bullish_rate_15m_pct": 40.9,
       "ai_avg_forward_net_15m_pct": -0.084
-    },
-    "ARPAUSDT": {
-      "closed_trades": 0,
-      "wins": 0,
-      "losses": 0,
-      "win_rate_pct": 0,
-      "net_pnl_idr": 0,
-      "avg_pnl_pct": 0,
-      "profit_factor": null,
-      "last_closed_at": null,
-      "ai_samples_15m": 13,
-      "ai_bullish_rate_15m_pct": 15.4,
-      "ai_avg_forward_net_15m_pct": -0.383
-    },
-    "BANKUSDT": {
-      "closed_trades": 0,
-      "wins": 0,
-      "losses": 0,
-      "win_rate_pct": 0,
-      "net_pnl_idr": 0,
-      "avg_pnl_pct": 0,
-      "profit_factor": null,
-      "last_closed_at": null,
-      "ai_samples_15m": 3,
-      "ai_bullish_rate_15m_pct": 33.3,
-      "ai_avg_forward_net_15m_pct": -0.55
-    },
-    "INTCBUSDT": {
-      "closed_trades": 0,
-      "wins": 0,
-      "losses": 0,
-      "win_rate_pct": 0,
-      "net_pnl_idr": 0,
-      "avg_pnl_pct": 0,
-      "profit_factor": null,
-      "last_closed_at": null,
-      "ai_samples_15m": 2,
-      "ai_bullish_rate_15m_pct": 0.0,
-      "ai_avg_forward_net_15m_pct": -0.388
-    },
-    "CETUSUSDT": {
-      "closed_trades": 0,
-      "wins": 0,
-      "losses": 0,
-      "win_rate_pct": 0,
-      "net_pnl_idr": 0,
-      "avg_pnl_pct": 0,
-      "profit_factor": null,
-      "last_closed_at": null,
-      "ai_samples_15m": 5,
-      "ai_bullish_rate_15m_pct": 20.0,
-      "ai_avg_forward_net_15m_pct": -0.312
-    },
-    "ATUSDT": {
-      "closed_trades": 0,
-      "wins": 0,
-      "losses": 0,
-      "win_rate_pct": 0,
-      "net_pnl_idr": 0,
-      "avg_pnl_pct": 0,
-      "profit_factor": null,
-      "last_closed_at": null,
-      "ai_samples_15m": 12,
-      "ai_bullish_rate_15m_pct": 50.0,
-      "ai_avg_forward_net_15m_pct": 0.351
-    },
-    "XLMUSDT": {
-      "closed_trades": 0,
-      "wins": 0,
-      "losses": 0,
-      "win_rate_pct": 0,
-      "net_pnl_idr": 0,
-      "avg_pnl_pct": 0,
-      "profit_factor": null,
-      "last_closed_at": null,
-      "ai_samples_15m": 17,
-      "ai_bullish_rate_15m_pct": 11.8,
-      "ai_avg_forward_net_15m_pct": -0.375
-    },
-    "EIGENUSDT": {
-      "closed_trades": 0,
-      "wins": 0,
-      "losses": 0,
-      "win_rate_pct": 0,
-      "net_pnl_idr": 0,
-      "avg_pnl_pct": 0,
-      "profit_factor": null,
-      "last_closed_at": null,
-      "ai_samples_15m": 16,
-      "ai_bullish_rate_15m_pct": 12.5,
-      "ai_avg_forward_net_15m_pct": -0.213
-    },
-    "CELOUSDT": {
-      "closed_trades": 0,
-      "wins": 0,
-      "losses": 0,
-      "win_rate_pct": 0,
-      "net_pnl_idr": 0,
-      "avg_pnl_pct": 0,
-      "profit_factor": null,
-      "last_closed_at": null,
-      "ai_samples_15m": 7,
-      "ai_bullish_rate_15m_pct": 14.3,
-      "ai_avg_forward_net_15m_pct": -0.568
-    },
-    "ONDOUSDT": {
-      "closed_trades": 0,
-      "wins": 0,
-      "losses": 0,
-      "win_rate_pct": 0,
-      "net_pnl_idr": 0,
-      "avg_pnl_pct": 0,
-      "profit_factor": null,
-      "last_closed_at": null,
-      "ai_samples_15m": 9,
-      "ai_bullish_rate_15m_pct": 44.4,
-      "ai_avg_forward_net_15m_pct": -0.207
-    },
-    "SEIUSDT": {
-      "closed_trades": 0,
-      "wins": 0,
-      "losses": 0,
-      "win_rate_pct": 0,
-      "net_pnl_idr": 0,
-      "avg_pnl_pct": 0,
-      "profit_factor": null,
-      "last_closed_at": null,
-      "ai_samples_15m": 12,
-      "ai_bullish_rate_15m_pct": 16.7,
-      "ai_avg_forward_net_15m_pct": -0.235
-    },
-    "PIXELUSDT": {
-      "closed_trades": 0,
-      "wins": 0,
-      "losses": 0,
-      "win_rate_pct": 0,
-      "net_pnl_idr": 0,
-      "avg_pnl_pct": 0,
-      "profit_factor": null,
-      "last_closed_at": null,
-      "ai_samples_15m": 4,
-      "ai_bullish_rate_15m_pct": 25.0,
-      "ai_avg_forward_net_15m_pct": -0.395
-    },
-    "MAGICUSDT": {
-      "closed_trades": 0,
-      "wins": 0,
-      "losses": 0,
-      "win_rate_pct": 0,
-      "net_pnl_idr": 0,
-      "avg_pnl_pct": 0,
-      "profit_factor": null,
-      "last_closed_at": null,
-      "ai_samples_15m": 2,
-      "ai_bullish_rate_15m_pct": 0.0,
-      "ai_avg_forward_net_15m_pct": -0.739
-    },
-    "PENDLEUSDT": {
-      "closed_trades": 0,
-      "wins": 0,
-      "losses": 0,
-      "win_rate_pct": 0,
-      "net_pnl_idr": 0,
-      "avg_pnl_pct": 0,
-      "profit_factor": null,
-      "last_closed_at": null,
-      "ai_samples_15m": 8,
-      "ai_bullish_rate_15m_pct": 50.0,
-      "ai_avg_forward_net_15m_pct": -0.001
-    },
-    "DOGEUSDT": {
-      "closed_trades": 0,
-      "wins": 0,
-      "losses": 0,
-      "win_rate_pct": 0,
-      "net_pnl_idr": 0,
-      "avg_pnl_pct": 0,
-      "profit_factor": null,
-      "last_closed_at": null,
-      "ai_samples_15m": 21,
-      "ai_bullish_rate_15m_pct": 9.5,
-      "ai_avg_forward_net_15m_pct": -0.285
-    },
-    "EDENUSDT": {
-      "closed_trades": 0,
-      "wins": 0,
-      "losses": 0,
-      "win_rate_pct": 0,
-      "net_pnl_idr": 0,
-      "avg_pnl_pct": 0,
-      "profit_factor": null,
-      "last_closed_at": null,
-      "ai_samples_15m": 22,
-      "ai_bullish_rate_15m_pct": 27.3,
-      "ai_avg_forward_net_15m_pct": -0.373
-    },
-    "INJUSDT": {
-      "closed_trades": 0,
-      "wins": 0,
-      "losses": 0,
-      "win_rate_pct": 0,
-      "net_pnl_idr": 0,
-      "avg_pnl_pct": 0,
-      "profit_factor": null,
-      "last_closed_at": null,
-      "ai_samples_15m": 18,
-      "ai_bullish_rate_15m_pct": 22.2,
-      "ai_avg_forward_net_15m_pct": -0.185
-    },
-    "MEUSDT": {
-      "closed_trades": 0,
-      "wins": 0,
-      "losses": 0,
-      "win_rate_pct": 0,
-      "net_pnl_idr": 0,
-      "avg_pnl_pct": 0,
-      "profit_factor": null,
-      "last_closed_at": null,
-      "ai_samples_15m": 1,
-      "ai_bullish_rate_15m_pct": 100.0,
-      "ai_avg_forward_net_15m_pct": 6.417
     },
     "ALGOUSDT": {
       "closed_trades": 0,
@@ -1525,7 +1512,7 @@
       "ai_bullish_rate_15m_pct": 21.4,
       "ai_avg_forward_net_15m_pct": -0.389
     },
-    "WBETHUSDT": {
+    "DIAUSDT": {
       "closed_trades": 0,
       "wins": 0,
       "losses": 0,
@@ -1534,24 +1521,11 @@
       "avg_pnl_pct": 0,
       "profit_factor": null,
       "last_closed_at": null,
-      "ai_samples_15m": 1,
-      "ai_bullish_rate_15m_pct": 100.0,
-      "ai_avg_forward_net_15m_pct": 0.001
+      "ai_samples_15m": 18,
+      "ai_bullish_rate_15m_pct": 5.6,
+      "ai_avg_forward_net_15m_pct": -0.775
     },
-    "牛来USDT": {
-      "closed_trades": 0,
-      "wins": 0,
-      "losses": 0,
-      "win_rate_pct": 0,
-      "net_pnl_idr": 0,
-      "avg_pnl_pct": 0,
-      "profit_factor": null,
-      "last_closed_at": null,
-      "ai_samples_15m": 19,
-      "ai_bullish_rate_15m_pct": 26.3,
-      "ai_avg_forward_net_15m_pct": -0.416
-    },
-    "ETHFIUSDT": {
+    "DOGEUSDT": {
       "closed_trades": 0,
       "wins": 0,
       "losses": 0,
@@ -1561,10 +1535,10 @@
       "profit_factor": null,
       "last_closed_at": null,
       "ai_samples_15m": 21,
-      "ai_bullish_rate_15m_pct": 19.0,
-      "ai_avg_forward_net_15m_pct": -0.324
+      "ai_bullish_rate_15m_pct": 9.5,
+      "ai_avg_forward_net_15m_pct": -0.285
     },
-    "AUCTIONUSDT": {
+    "HMSTRUSDT": {
       "closed_trades": 0,
       "wins": 0,
       "losses": 0,
@@ -1573,48 +1547,9 @@
       "avg_pnl_pct": 0,
       "profit_factor": null,
       "last_closed_at": null,
-      "ai_samples_15m": 1,
+      "ai_samples_15m": 4,
       "ai_bullish_rate_15m_pct": 0.0,
-      "ai_avg_forward_net_15m_pct": -1.478
-    },
-    "MMTUSDT": {
-      "closed_trades": 0,
-      "wins": 0,
-      "losses": 0,
-      "win_rate_pct": 0,
-      "net_pnl_idr": 0,
-      "avg_pnl_pct": 0,
-      "profit_factor": null,
-      "last_closed_at": null,
-      "ai_samples_15m": 15,
-      "ai_bullish_rate_15m_pct": 13.3,
-      "ai_avg_forward_net_15m_pct": -0.57
-    },
-    "RVNUSDT": {
-      "closed_trades": 0,
-      "wins": 0,
-      "losses": 0,
-      "win_rate_pct": 0,
-      "net_pnl_idr": 0,
-      "avg_pnl_pct": 0,
-      "profit_factor": null,
-      "last_closed_at": null,
-      "ai_samples_15m": 6,
-      "ai_bullish_rate_15m_pct": 16.7,
-      "ai_avg_forward_net_15m_pct": -0.502
-    },
-    "ZROUSDT": {
-      "closed_trades": 0,
-      "wins": 0,
-      "losses": 0,
-      "win_rate_pct": 0,
-      "net_pnl_idr": 0,
-      "avg_pnl_pct": 0,
-      "profit_factor": null,
-      "last_closed_at": null,
-      "ai_samples_15m": 10,
-      "ai_bullish_rate_15m_pct": 0.0,
-      "ai_avg_forward_net_15m_pct": -0.439
+      "ai_avg_forward_net_15m_pct": -1.21
     },
     "BNCBUSDT": {
       "closed_trades": 0,
@@ -1629,7 +1564,7 @@
       "ai_bullish_rate_15m_pct": 0.0,
       "ai_avg_forward_net_15m_pct": -0.716
     },
-    "POWRUSDT": {
+    "SPCXBUSDT": {
       "closed_trades": 0,
       "wins": 0,
       "losses": 0,
@@ -1638,11 +1573,11 @@
       "avg_pnl_pct": 0,
       "profit_factor": null,
       "last_closed_at": null,
-      "ai_samples_15m": 14,
+      "ai_samples_15m": 5,
       "ai_bullish_rate_15m_pct": 0.0,
-      "ai_avg_forward_net_15m_pct": -1.219
+      "ai_avg_forward_net_15m_pct": -0.313
     },
-    "SNXXBUSDT": {
+    "SOXLBUSDT": {
       "closed_trades": 0,
       "wins": 0,
       "losses": 0,
@@ -1651,35 +1586,9 @@
       "avg_pnl_pct": 0,
       "profit_factor": null,
       "last_closed_at": null,
-      "ai_samples_15m": 16,
+      "ai_samples_15m": 4,
       "ai_bullish_rate_15m_pct": 0.0,
-      "ai_avg_forward_net_15m_pct": -0.299
-    },
-    "TIAUSDT": {
-      "closed_trades": 0,
-      "wins": 0,
-      "losses": 0,
-      "win_rate_pct": 0,
-      "net_pnl_idr": 0,
-      "avg_pnl_pct": 0,
-      "profit_factor": null,
-      "last_closed_at": null,
-      "ai_samples_15m": 17,
-      "ai_bullish_rate_15m_pct": 11.8,
-      "ai_avg_forward_net_15m_pct": -0.342
-    },
-    "SKYUSDT": {
-      "closed_trades": 0,
-      "wins": 0,
-      "losses": 0,
-      "win_rate_pct": 0,
-      "net_pnl_idr": 0,
-      "avg_pnl_pct": 0,
-      "profit_factor": null,
-      "last_closed_at": null,
-      "ai_samples_15m": 18,
-      "ai_bullish_rate_15m_pct": 5.6,
-      "ai_avg_forward_net_15m_pct": -0.414
+      "ai_avg_forward_net_15m_pct": -0.378
     },
     "ARBUSDT": {
       "closed_trades": 0,
@@ -1694,7 +1603,7 @@
       "ai_bullish_rate_15m_pct": 17.6,
       "ai_avg_forward_net_15m_pct": -0.259
     },
-    "MEGAUSDT": {
+    "PENDLEUSDT": {
       "closed_trades": 0,
       "wins": 0,
       "losses": 0,
@@ -1703,11 +1612,11 @@
       "avg_pnl_pct": 0,
       "profit_factor": null,
       "last_closed_at": null,
-      "ai_samples_15m": 12,
-      "ai_bullish_rate_15m_pct": 33.3,
-      "ai_avg_forward_net_15m_pct": -0.274
+      "ai_samples_15m": 8,
+      "ai_bullish_rate_15m_pct": 50.0,
+      "ai_avg_forward_net_15m_pct": -0.001
     },
-    "DOTUSDT": {
+    "USUALUSDT": {
       "closed_trades": 0,
       "wins": 0,
       "losses": 0,
@@ -1716,9 +1625,74 @@
       "avg_pnl_pct": 0,
       "profit_factor": null,
       "last_closed_at": null,
-      "ai_samples_15m": 17,
-      "ai_bullish_rate_15m_pct": 23.5,
-      "ai_avg_forward_net_15m_pct": -0.349
+      "ai_samples_15m": 19,
+      "ai_bullish_rate_15m_pct": 26.3,
+      "ai_avg_forward_net_15m_pct": -0.355
+    },
+    "ALLOUSDT": {
+      "closed_trades": 0,
+      "wins": 0,
+      "losses": 0,
+      "win_rate_pct": 0,
+      "net_pnl_idr": 0,
+      "avg_pnl_pct": 0,
+      "profit_factor": null,
+      "last_closed_at": null,
+      "ai_samples_15m": 20,
+      "ai_bullish_rate_15m_pct": 45.0,
+      "ai_avg_forward_net_15m_pct": -0.036
+    },
+    "PIXELUSDT": {
+      "closed_trades": 0,
+      "wins": 0,
+      "losses": 0,
+      "win_rate_pct": 0,
+      "net_pnl_idr": 0,
+      "avg_pnl_pct": 0,
+      "profit_factor": null,
+      "last_closed_at": null,
+      "ai_samples_15m": 4,
+      "ai_bullish_rate_15m_pct": 25.0,
+      "ai_avg_forward_net_15m_pct": -0.395
+    },
+    "ONDOUSDT": {
+      "closed_trades": 0,
+      "wins": 0,
+      "losses": 0,
+      "win_rate_pct": 0,
+      "net_pnl_idr": 0,
+      "avg_pnl_pct": 0,
+      "profit_factor": null,
+      "last_closed_at": null,
+      "ai_samples_15m": 9,
+      "ai_bullish_rate_15m_pct": 44.4,
+      "ai_avg_forward_net_15m_pct": -0.207
+    },
+    "BEAMXUSDT": {
+      "closed_trades": 0,
+      "wins": 0,
+      "losses": 0,
+      "win_rate_pct": 0,
+      "net_pnl_idr": 0,
+      "avg_pnl_pct": 0,
+      "profit_factor": null,
+      "last_closed_at": null,
+      "ai_samples_15m": 4,
+      "ai_bullish_rate_15m_pct": 0.0,
+      "ai_avg_forward_net_15m_pct": -0.388
+    },
+    "BANKUSDT": {
+      "closed_trades": 0,
+      "wins": 0,
+      "losses": 0,
+      "win_rate_pct": 0,
+      "net_pnl_idr": 0,
+      "avg_pnl_pct": 0,
+      "profit_factor": null,
+      "last_closed_at": null,
+      "ai_samples_15m": 3,
+      "ai_bullish_rate_15m_pct": 33.3,
+      "ai_avg_forward_net_15m_pct": -0.55
     },
     "TOWNSUSDT": {
       "closed_trades": 0,
@@ -1733,20 +1707,7 @@
       "ai_bullish_rate_15m_pct": 33.3,
       "ai_avg_forward_net_15m_pct": -1.185
     },
-    "BARDUSDT": {
-      "closed_trades": 0,
-      "wins": 0,
-      "losses": 0,
-      "win_rate_pct": 0,
-      "net_pnl_idr": 0,
-      "avg_pnl_pct": 0,
-      "profit_factor": null,
-      "last_closed_at": null,
-      "ai_samples_15m": 10,
-      "ai_bullish_rate_15m_pct": 20.0,
-      "ai_avg_forward_net_15m_pct": -0.31
-    },
-    "KAVAUSDT": {
+    "SKYUSDT": {
       "closed_trades": 0,
       "wins": 0,
       "losses": 0,
@@ -1756,10 +1717,10 @@
       "profit_factor": null,
       "last_closed_at": null,
       "ai_samples_15m": 18,
-      "ai_bullish_rate_15m_pct": 11.1,
-      "ai_avg_forward_net_15m_pct": -0.379
+      "ai_bullish_rate_15m_pct": 5.6,
+      "ai_avg_forward_net_15m_pct": -0.414
     },
-    "FORMUSDT": {
+    "AEROUSDT": {
       "closed_trades": 0,
       "wins": 0,
       "losses": 0,
@@ -1768,11 +1729,11 @@
       "avg_pnl_pct": 0,
       "profit_factor": null,
       "last_closed_at": null,
-      "ai_samples_15m": 12,
-      "ai_bullish_rate_15m_pct": 41.7,
-      "ai_avg_forward_net_15m_pct": -0.307
+      "ai_samples_15m": 15,
+      "ai_bullish_rate_15m_pct": 26.7,
+      "ai_avg_forward_net_15m_pct": -0.338
     },
-    "TRXUSDT": {
+    "SOMIUSDT": {
       "closed_trades": 0,
       "wins": 0,
       "losses": 0,
@@ -1781,9 +1742,9 @@
       "avg_pnl_pct": 0,
       "profit_factor": null,
       "last_closed_at": null,
-      "ai_samples_15m": 24,
+      "ai_samples_15m": 4,
       "ai_bullish_rate_15m_pct": 0.0,
-      "ai_avg_forward_net_15m_pct": -0.304
+      "ai_avg_forward_net_15m_pct": -0.834
     },
     "ANTBUSDT": {
       "closed_trades": 0,
@@ -1798,7 +1759,7 @@
       "ai_bullish_rate_15m_pct": 0.0,
       "ai_avg_forward_net_15m_pct": -0.282
     },
-    "KORUBUSDT": {
+    "EDENUSDT": {
       "closed_trades": 0,
       "wins": 0,
       "losses": 0,
@@ -1807,11 +1768,11 @@
       "avg_pnl_pct": 0,
       "profit_factor": null,
       "last_closed_at": null,
-      "ai_samples_15m": 9,
-      "ai_bullish_rate_15m_pct": 11.1,
-      "ai_avg_forward_net_15m_pct": -0.418
+      "ai_samples_15m": 22,
+      "ai_bullish_rate_15m_pct": 27.3,
+      "ai_avg_forward_net_15m_pct": -0.373
     },
-    "HOMEUSDT": {
+    "BABYUSDT": {
       "closed_trades": 0,
       "wins": 0,
       "losses": 0,
@@ -1820,11 +1781,63 @@
       "avg_pnl_pct": 0,
       "profit_factor": null,
       "last_closed_at": null,
-      "ai_samples_15m": 10,
-      "ai_bullish_rate_15m_pct": 60.0,
-      "ai_avg_forward_net_15m_pct": 0.678
+      "ai_samples_15m": 27,
+      "ai_bullish_rate_15m_pct": 14.8,
+      "ai_avg_forward_net_15m_pct": -0.467
     },
-    "CRVUSDT": {
+    "牛来USDT": {
+      "closed_trades": 0,
+      "wins": 0,
+      "losses": 0,
+      "win_rate_pct": 0,
+      "net_pnl_idr": 0,
+      "avg_pnl_pct": 0,
+      "profit_factor": null,
+      "last_closed_at": null,
+      "ai_samples_15m": 19,
+      "ai_bullish_rate_15m_pct": 26.3,
+      "ai_avg_forward_net_15m_pct": -0.416
+    },
+    "TRXUSDT": {
+      "closed_trades": 0,
+      "wins": 0,
+      "losses": 0,
+      "win_rate_pct": 0,
+      "net_pnl_idr": 0,
+      "avg_pnl_pct": 0,
+      "profit_factor": null,
+      "last_closed_at": null,
+      "ai_samples_15m": 24,
+      "ai_bullish_rate_15m_pct": 0.0,
+      "ai_avg_forward_net_15m_pct": -0.304
+    },
+    "PROMUSDT": {
+      "closed_trades": 0,
+      "wins": 0,
+      "losses": 0,
+      "win_rate_pct": 0,
+      "net_pnl_idr": 0,
+      "avg_pnl_pct": 0,
+      "profit_factor": null,
+      "last_closed_at": null,
+      "ai_samples_15m": 13,
+      "ai_bullish_rate_15m_pct": 7.7,
+      "ai_avg_forward_net_15m_pct": -0.31
+    },
+    "SEIUSDT": {
+      "closed_trades": 0,
+      "wins": 0,
+      "losses": 0,
+      "win_rate_pct": 0,
+      "net_pnl_idr": 0,
+      "avg_pnl_pct": 0,
+      "profit_factor": null,
+      "last_closed_at": null,
+      "ai_samples_15m": 12,
+      "ai_bullish_rate_15m_pct": 16.7,
+      "ai_avg_forward_net_15m_pct": -0.235
+    },
+    "EIGENUSDT": {
       "closed_trades": 0,
       "wins": 0,
       "losses": 0,
@@ -1834,21 +1847,8 @@
       "profit_factor": null,
       "last_closed_at": null,
       "ai_samples_15m": 16,
-      "ai_bullish_rate_15m_pct": 18.8,
-      "ai_avg_forward_net_15m_pct": -0.347
-    },
-    "SPCXBUSDT": {
-      "closed_trades": 0,
-      "wins": 0,
-      "losses": 0,
-      "win_rate_pct": 0,
-      "net_pnl_idr": 0,
-      "avg_pnl_pct": 0,
-      "profit_factor": null,
-      "last_closed_at": null,
-      "ai_samples_15m": 5,
-      "ai_bullish_rate_15m_pct": 0.0,
-      "ai_avg_forward_net_15m_pct": -0.313
+      "ai_bullish_rate_15m_pct": 12.5,
+      "ai_avg_forward_net_15m_pct": -0.213
     }
   },
   "minimum_closed_trades_for_symbol_filter": 10,
@@ -1880,7 +1880,7 @@
         "Lanjutkan pengamatan; jangan menaikkan risiko hanya karena hasil harian positif."
       ],
       "day_wib": "2026-12-26",
-      "updated_at": "2026-12-26T08:31:45+07:00"
+      "updated_at": "2026-12-26T08:35:17+07:00"
     }
   ],
   "market_learning": {
@@ -1888,15 +1888,15 @@
     "method": "non_overlapping_forward_return_pattern_learning",
     "tracked_symbols_limit": 20,
     "tracked_symbols": [
-      "牛来USDT",
       "LTCUSDT",
       "TAOUSDT",
       "PENDLEUSDT",
-      "ETCUSDT",
+      "RENDERUSDT",
+      "牛来USDT",
       "ZROUSDT",
       "SHIBUSDT",
-      "RENDERUSDT",
       "AEROUSDT",
+      "GUSDT",
       "SKYUSDT",
       "NEARUSDT",
       "REDUSDT",
@@ -1905,9 +1905,9 @@
       "FETUSDT",
       "LINKUSDT",
       "ASTERUSDT",
-      "FORMUSDT",
-      "ARBUSDT",
-      "HBARUSDT"
+      "POWRUSDT",
+      "ETCUSDT",
+      "FORMUSDT"
     ],
     "pending": [
       {
@@ -124922,8 +124922,8 @@
         "cost_model": "V17_FEE_SLIPPAGE"
       }
     ],
-    "newly_labelled_this_scan": 40,
-    "last_collection_at": "2026-12-26T08:31:43+07:00",
+    "newly_labelled_this_scan": 0,
+    "last_collection_at": "2026-12-26T08:35:15+07:00",
     "label_rule": "15m/30m/60m forward net return after fee+slippage; bullish means net return > 0%; non-overlapping observation cadence",
     "cost_model": {
       "fee_per_side_pct": 0.1,
@@ -124934,15 +124934,15 @@
   "ai_learning_summary": {
     "tracked_symbols_limit": 20,
     "tracked_symbols": [
-      "牛来USDT",
       "LTCUSDT",
       "TAOUSDT",
       "PENDLEUSDT",
-      "ETCUSDT",
+      "RENDERUSDT",
+      "牛来USDT",
       "ZROUSDT",
       "SHIBUSDT",
-      "RENDERUSDT",
       "AEROUSDT",
+      "GUSDT",
       "SKYUSDT",
       "NEARUSDT",
       "REDUSDT",
@@ -124951,13 +124951,13 @@
       "FETUSDT",
       "LINKUSDT",
       "ASTERUSDT",
-      "FORMUSDT",
-      "ARBUSDT",
-      "HBARUSDT"
+      "POWRUSDT",
+      "ETCUSDT",
+      "FORMUSDT"
     ],
     "labelled_samples": 3321,
     "pending_observations": 60,
-    "newly_labelled_this_scan": 40,
+    "newly_labelled_this_scan": 0,
     "model": "distance_weighted_nearest_patterns",
     "per_coin_min_samples": 8,
     "global_min_samples": 60
