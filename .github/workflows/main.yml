@@ -1,4 +1,4 @@
-name: Crypto Paper Agent V18
+name: Crypto Paper Agent V19
 
 on:
   push:
@@ -40,7 +40,17 @@ jobs:
       FIXED_TP_ENABLED: "false"
       SLOT_ALLOCATION_PCT: "3.0"
       MAX_DEPLOYMENT_PCT: "30.0"
-      COST_PER_SIDE: "0.005"
+      FEE_PER_SIDE_PCT: "0.10"
+      SLIPPAGE_PER_SIDE_PCT: "0.05"
+      AI_MARKET_GATE_ENABLED: "true"
+      AI_MARKET_MIN_CONFIDENCE: "MEDIUM"
+      AI_MARKET_MAX_PROB_15M: "0.42"
+      AI_MARKET_MAX_PROB_30M: "0.45"
+      MIN_CLOSED_TRADES_FOR_COIN_GATE: "15"
+      COIN_MIN_PROFIT_FACTOR: "0.85"
+      GLOBAL_EXPECTANCY_LOOKBACK: "30"
+      GLOBAL_MIN_PROFIT_FACTOR: "0.85"
+      GLOBAL_MIN_EXPECTANCY_PCT: "-0.10"
       MAX_ENTRY_RET15_PCT: "3"
       MAX_ENTRY_RET30_PCT: "6"
       MAX_ENTRY_CHANGE24_PCT: "35"
@@ -66,9 +76,9 @@ jobs:
           pip install requests
       - name: Validate Python syntax
         run: python -m py_compile scripts/sim_bot.py scripts/v17_engine.py scripts/test_v7.py
-      - name: Run V17 multi-timeframe and legacy AI learning tests
+      - name: Run V19 profit-factor, expectancy and AI entry-gate tests
         run: python -m unittest discover -s scripts -p "test_*.py" -v
-      - name: Full market scan, V18 trailing-profit protection, exposure caps and BTC risk-off paper risk manager
+      - name: Full market scan, V19 expectancy/AI entry filters, V18 trailing protection and paper risk manager
         run: python scripts/sim_bot.py
       - name: Publish dashboard data
         run: |
