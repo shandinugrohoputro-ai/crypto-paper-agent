@@ -55,15 +55,15 @@
       "v17_score": 89,
       "entry_trend_15m": "BULLISH",
       "entry_trend_1h": "NEUTRAL",
-      "last_price_usdt": 0.02692,
+      "last_price_usdt": 0.02684,
       "momentum_state": "TREND TERJAGA - HOLD",
       "last_momentum_strong_at": "2026-12-26T23:17:32+07:00",
       "momentum_weak_since": null,
       "negative_since": null,
-      "last_risk_check_at": "2026-12-26T23:55:27+07:00",
-      "last_risk_low_1m": 0.02692,
+      "last_risk_check_at": "2026-12-27T00:00:48+07:00",
+      "last_risk_low_1m": 0.02683,
       "last_risk_high_1m": 0.02692,
-      "unrealized_pnl_pct": 0.036,
+      "unrealized_pnl_pct": -0.261,
       "structure_break_count": 0
     },
     {
@@ -114,15 +114,15 @@
       "v17_score": 89,
       "entry_trend_15m": "BULLISH",
       "entry_trend_1h": "NEUTRAL",
-      "last_price_usdt": 0.733,
+      "last_price_usdt": 0.73,
       "momentum_state": "TREND TERJAGA - HOLD",
       "last_momentum_strong_at": "2026-12-26T23:51:36+07:00",
       "momentum_weak_since": null,
       "negative_since": null,
-      "last_risk_check_at": "2026-12-26T23:55:27+07:00",
-      "last_risk_low_1m": 0.732,
+      "last_risk_check_at": "2026-12-27T00:00:48+07:00",
+      "last_risk_low_1m": 0.73,
       "last_risk_high_1m": 0.734,
-      "unrealized_pnl_pct": -0.286,
+      "unrealized_pnl_pct": -0.694,
       "structure_break_count": 0
     }
   ],
@@ -9891,21 +9891,28 @@
       "cash_idr": 1483799864.27,
       "total_pnl_idr": -38319828.45,
       "total_pnl_pct": -1.89
+    },
+    {
+      "timestamp": "2026-12-27T00:01:47+07:00",
+      "equity_idr": 1987761546.93,
+      "cash_idr": 1483799864.27,
+      "total_pnl_idr": -39416201.27,
+      "total_pnl_pct": -1.944
     }
   ],
   "created_at": "2026-12-25T10:33:51+07:00",
-  "updated_at": "2026-12-26T23:56:25+07:00",
+  "updated_at": "2026-12-27T00:01:47+07:00",
   "last_run": {
-    "equity_idr": 1988857919.75,
+    "equity_idr": 1987761546.93,
     "cash_idr": 1483799864.27,
-    "total_pnl_idr": -38319828.45,
-    "total_pnl_pct": -1.89,
+    "total_pnl_idr": -39416201.27,
+    "total_pnl_pct": -1.944,
     "closed_pnl_idr": -36583446.82,
     "closed_trades": 166,
     "win_rate_pct": 50.6,
     "open_positions": 2,
     "max_open_positions": 8,
-    "updated_at": "2026-12-26T23:56:25+07:00",
+    "updated_at": "2026-12-27T00:01:47+07:00",
     "usd_idr": 18430.88,
     "initial_cash_usd": 110000
   }
