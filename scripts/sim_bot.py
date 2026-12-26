@@ -314,6 +314,7 @@ def analyze(ticker, rate):
 
     ret15 = price / close[-4] - 1
     ret30 = price / close[-7] - 1
+    ret1h = price / close[-13] - 1 if len(close) >= 13 else 0.0
     breakout = price > max(high[-21:-1])
 
     # Short-term range and location relative to the recent 24h low.
@@ -475,6 +476,7 @@ def analyze(ticker, rate):
         "price_usdt": price,
         "price_idr": price * rate,
         "change_24h_pct": ticker["change24"],
+        "return_1h_pct": round(ret1h * 100, 3),
         "change_7d_pct": round(change_7d_pct, 3),
         "change_30d_pct": round(change_30d_pct, 3),
         "trend_1h": trend_1h,
@@ -996,7 +998,7 @@ LEARNING_FEATURE_KEYS = (
     "rsi_15m", "trend_15m_bullish", "trend_1h_bullish", "ema20_distance_15m_pct",
     "macd_hist_5m_pct", "support_distance_15m_pct", "v17_score",
     "buy_pressure_change_pct", "return_15m_pct", "return_30m_pct",
-    "change_24h_pct", "change_7d_pct", "change_30d_pct",
+    "change_24h_pct", "return_1h_pct", "change_7d_pct", "change_30d_pct",
     "distance_from_24h_low_pct", "range_12_candles_pct",
     "quote_volume_build_ratio", "trend_bullish", "rebound_confirmed", "is_breakout",
 )
@@ -1018,6 +1020,7 @@ def learning_features(signal):
         "return_15m_pct": signal.get("return_15m_pct", 0),
         "return_30m_pct": signal.get("return_30m_pct", 0),
         "change_24h_pct": signal.get("change_24h_pct", 0),
+        "return_1h_pct": signal.get("return_1h_pct", 0),
         "change_7d_pct": signal.get("change_7d_pct", 0),
         "change_30d_pct": signal.get("change_30d_pct", 0),
         "distance_from_24h_low_pct": signal.get("distance_from_24h_low_pct", 0),
@@ -1038,7 +1041,7 @@ def learning_features(signal):
 
 
 def collect_learning_observations(signals):
-    """Create forward-labelled market examples for the 20 leading symbols; not wallet trades."""
+    """Track general leaders plus the top 10 24h and 1h gainers; labels are forward net returns."""
     previous = load(LEARNING, {})
     if not isinstance(previous, dict):
         previous = {}
@@ -1062,6 +1065,7 @@ def collect_learning_observations(signals):
             samples.append({
                 "sample_id": item["sample_id"], "symbol": item["symbol"],
                 "asset_class": "CRYPTO", "horizon_minutes": horizon,
+                "ranking_type": item.get("ranking_type", "GENERAL"),
                 "observed_at": item["observed_at"], "labelled_at": now(),
                 "features": item["features"], "forward_return_gross_pct": round(gross, 4),
                 "forward_return_net_pct": round(net, 4), "label_bullish": int(net > 0.0),
@@ -1069,48 +1073,64 @@ def collect_learning_observations(signals):
             added += 1
         elif elapsed <= horizon + 25:
             kept.append(item)
-    # Re-label retained raw observations with the current fee+slippage model.
-    # This preserves samples while making historical labels consistent with V16.
     for sample in samples:
         if "forward_return_gross_pct" in sample:
             net = float(sample["forward_return_gross_pct"]) - 2 * COST * 100
             sample["forward_return_net_pct"] = round(net, 4)
             sample["label_bullish"] = int(net > 0.0)
-            sample["cost_model"] = "V17_FEE_SLIPPAGE"
-    selected = sorted(signals, key=lambda x: (float(x.get("score", 0)), float(x.get("rvol", 0))), reverse=True)[:LEARNING_SYMBOL_LIMIT]
+            sample["cost_model"] = "V22_FEE_SLIPPAGE"
+
+    selected_general = sorted(
+        signals, key=lambda x: (float(x.get("score", 0)), float(x.get("rvol", 0))), reverse=True
+    )[:LEARNING_SYMBOL_LIMIT]
+    top_24h = sorted(signals, key=lambda x: float(x.get("change_24h_pct", -999)), reverse=True)[:10]
+    top_1h = sorted(signals, key=lambda x: float(x.get("return_1h_pct", -999)), reverse=True)[:10]
+    ranked = {}
+    for signal in selected_general:
+        ranked[(signal.get("symbol"), "GENERAL")] = signal
+    for signal in top_24h:
+        ranked[(signal.get("symbol"), "GAIN_24H")] = signal
+    for signal in top_1h:
+        ranked[(signal.get("symbol"), "GAIN_1H")] = signal
+
     bucket = int(stamp.timestamp() // 300)
-    for signal in selected:
-        symbol, price = signal.get("symbol"), float(signal.get("price_usdt") or 0)
-        if not symbol or price <= 0 or any(x.get("symbol") == symbol and x.get("bucket") == bucket for x in kept):
+    for (symbol, ranking_type), signal in ranked.items():
+        price = float(signal.get("price_usdt") or 0)
+        if not symbol or price <= 0 or any(
+            x.get("symbol") == symbol and x.get("bucket") == bucket
+            and x.get("ranking_type", "GENERAL") == ranking_type for x in kept
+        ):
             continue
-        # Avoid overlapping labels: 15m samples every 15m, 30m every 30m.
         for horizon, cadence in ((15, 3), (30, 6), (60, 12)):
             if bucket % cadence != 0:
                 continue
             kept.append({
-                "sample_id": f"{symbol}:{bucket}:{horizon}", "symbol": symbol, "bucket": bucket,
+                "sample_id": f"{symbol}:{ranking_type}:{bucket}:{horizon}",
+                "symbol": symbol, "bucket": bucket, "ranking_type": ranking_type,
                 "observed_at": stamp.isoformat(timespec="seconds"), "entry_price": price,
                 "horizon_minutes": horizon, "features": learning_features(signal),
             })
     market = {
-        "schema_version": 3, "method": "non_overlapping_forward_return_pattern_learning",
+        "schema_version": 4, "method": "forward_net_return_pattern_learning_with_gainer_cohorts",
         "tracked_symbols_limit": LEARNING_SYMBOL_LIMIT,
-        "tracked_symbols": [x.get("symbol") for x in selected],
-        "pending": kept[-2000:], "samples": samples[-LEARNING_MAX_SAMPLES:],
+        "tracked_symbols": [x.get("symbol") for x in selected_general],
+        "top_gainers_24h": [x.get("symbol") for x in top_24h],
+        "top_gainers_1h": [x.get("symbol") for x in top_1h],
+        "pending": kept[-3000:], "samples": samples[-LEARNING_MAX_SAMPLES:],
         "newly_labelled_this_scan": added, "last_collection_at": now(),
-        "label_rule": "15m/30m/60m forward net return after fee+slippage; bullish means net return > 0%; non-overlapping observation cadence",
+        "label_rule": "15m/30m/60m forward net return after fee+slippage; bullish means net return > 0%; separate GENERAL, GAIN_24H and GAIN_1H cohorts",
         "cost_model": {"fee_per_side_pct": FEE_PER_SIDE * 100, "slippage_per_side_pct": SLIPPAGE_PER_SIDE * 100, "round_trip_pct": 2 * COST * 100},
     }
     previous["market_learning"] = market
     save(LEARNING, previous)
     return market
 
-
 def _learning_vector(features):
     scales = {
         "momentum_score": 35, "rebound_score": 35, "rsi_5m": 25, "rvol": 2,
         "buy_pressure_pct": 20, "buy_pressure_change_pct": 8,
         "return_15m_pct": 2, "return_30m_pct": 4, "change_24h_pct": 15,
+        "return_1h_pct": 5,
         "change_7d_pct": 20, "change_30d_pct": 35, "distance_from_24h_low_pct": 10,
         "range_12_candles_pct": 5, "quote_volume_build_ratio": 1.5,
         "trend_bullish": 1, "rebound_confirmed": 1, "is_breakout": 1,
@@ -1121,10 +1141,11 @@ def _learning_vector(features):
     return [max(-3, min(3, float(features.get(k, 0) or 0) / scales[k])) for k in LEARNING_FEATURE_KEYS]
 
 
-def predict_pattern_probability(samples, signal, horizon=15):
+def predict_pattern_probability(samples, signal, horizon=15, ranking_type=None):
     symbol = signal.get("symbol")
-    own = [x for x in samples if x.get("symbol") == symbol and int(x.get("horizon_minutes", 15)) == horizon]
-    pool = [x for x in samples if int(x.get("horizon_minutes", 15)) == horizon]
+    cohort = [x for x in samples if ranking_type is None or x.get("ranking_type", "GENERAL") == ranking_type]
+    own = [x for x in cohort if x.get("symbol") == symbol and int(x.get("horizon_minutes", 15)) == horizon]
+    pool = [x for x in cohort if int(x.get("horizon_minutes", 15)) == horizon]
     if len(own) >= LEARNING_MIN_COIN_SAMPLES and len({x.get("label_bullish") for x in own}) > 1:
         training, source = own, "PER_COIN"
     elif len(pool) >= LEARNING_MIN_GLOBAL_SAMPLES and len({x.get("symbol") for x in pool}) >= 10 and len({x.get("label_bullish") for x in pool}) > 1:
@@ -1189,6 +1210,12 @@ def apply_ai_predictions(signals, wallet, market_learning=None):
         prediction = predict_pattern_probability(samples, signal, 15)
         prediction_30m = predict_pattern_probability(samples, signal, 30)
         prediction_60m = predict_pattern_probability(samples, signal, 60)
+        gain24 = predict_pattern_probability(samples, signal, 15, "GAIN_24H")
+        gain1h = predict_pattern_probability(samples, signal, 15, "GAIN_1H")
+        signal["ai_gain24h_probability_15m"] = gain24["probability"]
+        signal["ai_gain24h_samples"] = gain24["samples"]
+        signal["ai_gain1h_probability_15m"] = gain1h["probability"]
+        signal["ai_gain1h_samples"] = gain1h["samples"]
         signal["ai_model_status"] = prediction["status"]
         signal["ai_training_samples"] = prediction["samples"]
         signal["ai_win_probability"] = prediction["probability"]
