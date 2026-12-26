@@ -38,7 +38,7 @@ h2{font-size:18px;margin:0}.pill{display:inline-block;border-radius:999px;paddin
 <p class="sub" id="aiStatus">AI learning memakai hasil forward net dari observasi pasar; data pending belum dihitung sebagai win atau loss.</p>
 <div class="chart-tools" style="margin:10px 0"><label>Dari <input type="date" id="aiDateFrom" value="2026-12-25"></label><label>Sampai <input type="date" id="aiDateTo" value="2026-12-26"></label><button type="button" id="downloadAiCsv">Download CSV AI Learning</button></div>
 <div class="sub" id="aiDateSummary"></div>
-<p class="sub">Geser tabel ke kanan untuk melihat seluruh 13 kolom. Observasi AI mencakup seluruh universe scan; transaksi paper tetap dihitung terpisah.</p><div class="table-wrap"><table class="table learning-table"><thead><tr><th>Pair</th><th>Trade selesai</th><th>Win</th><th>Loss</th><th>Win rate</th><th>Avg win</th><th>Avg loss</th><th>Expectancy</th><th>Profit factor</th><th>Net PnL IDR</th><th>AI sampel 15m</th><th>AI bullish 15m</th><th>Status</th></tr></thead><tbody id="coinLearning"></tbody></table></div></section>
+<p class="sub">Keterangan: BELUM ADA TRADE = belum ada transaksi ditutup; N/A = metrik belum bisa dihitung. AI Sampel dan AI Bullish berasal dari observasi pasar, bukan transaksi paper. Geser tabel ke kanan untuk melihat seluruh 13 kolom.</p><div class="table-wrap"><table class="table learning-table"><thead><tr><th>Pair</th><th>Trade selesai</th><th>Win</th><th>Loss</th><th>Win rate</th><th>Avg win</th><th>Avg loss</th><th>Expectancy</th><th>Profit factor</th><th>Net PnL IDR</th><th>AI sampel 15m</th><th>AI bullish 15m</th><th>Status</th></tr></thead><tbody id="coinLearning"></tbody></table></div></section>
 <section class="section card"><div class="section-head"><h2>Riwayat Trade Terakhir</h2><span class="pill">Trade ditutup</span></div>
 <div class="chart-tools" style="margin:10px 0"><label>Dari <input type="date" id="tradeDateFrom" value="2026-12-25"></label><label>Sampai <input type="date" id="tradeDateTo" value="2026-12-26"></label><button type="button" id="downloadTradesCsv">Download CSV Trade</button></div>
 <div class="sub" id="tradeDateSummary"></div>
@@ -182,10 +182,12 @@ function renderLearningData(ld,sd){
    const exp=v.expectancy_pct==null?(v.avg_pnl_pct==null?null:Number(v.avg_pnl_pct)):Number(v.expectancy_pct);
    const grossProfit=Number(v.gross_profit_idr||0),grossLoss=Number(v.gross_loss_idr||0);
    const pf=v.profit_factor==null?(grossLoss>0?grossProfit/grossLoss:(grossProfit>0?'inf':null)):v.profit_factor;
-   const pfText=pf==='inf'?'∞':(pf==null?'—':number(Number(pf),2));
-   const net=v.net_pnl_idr==null?0:Number(v.net_pnl_idr),samples=Number(v.ai_samples_15m||0),aiRate=v.ai_bullish_rate_15m_pct;
-   const status=count>=15&&pf!=null&&pf!=='inf'&&Number(pf)<0.85&&exp!=null&&exp<0?'ENTRY DIBLOKIR — PF/expectancy negatif':(count<15?(samples?'OBSERVASI AI · BELAJAR':'Belum cukup data'):'Dipantau');
-   return '<tr><td><b>'+symbol+'</b></td><td>'+count+'</td><td class="positive">'+wins+'</td><td class="negative">'+losses+'</td><td class="'+cls(wr-50)+'">'+(count?number(wr)+'%':'—')+'</td><td class="'+(avgWin==null?'':cls(avgWin))+'">'+(avgWin==null?'—':number(avgWin)+'%')+'</td><td class="'+(avgLoss==null?'':cls(avgLoss))+'">'+(avgLoss==null?'—':number(avgLoss)+'%')+'</td><td class="'+(exp==null?'':cls(exp))+'">'+(exp==null?'—':number(exp)+'%')+'</td><td>'+pfText+'</td><td class="'+cls(net)+'">'+money(net)+'</td><td>'+samples+'</td><td class="'+(aiRate==null?'':cls(Number(aiRate)-50))+'">'+(aiRate==null?'—':number(Number(aiRate))+'%')+'</td><td>'+status+'</td></tr>';
+   const noTrades=count===0,pfText=noTrades?'N/A':(pf==='inf'?'∞':(pf==null?'N/A':number(Number(pf),2)));
+   const net=noTrades?0:(v.net_pnl_idr==null?null:Number(v.net_pnl_idr));
+   const samples=Number(v.ai_samples_15m||0),aiRate=v.ai_bullish_rate_15m_pct;
+   const status=noTrades?(samples>0?'BELAJAR AI · BELUM ADA TRADE':'BELUM ADA DATA'):(count>=15&&pf!=null&&pf!=='inf'&&Number(pf)<0.85&&exp!=null&&exp<0?'ENTRY DIBLOKIR — PF/expectancy negatif':(count<15?'DATA TRADE MASIH SEDIKIT':'DIPANTAU'));
+   const metric=(value,formatter)=>noTrades?'BELUM ADA TRADE':(value==null?'N/A':formatter(value));
+   return '<tr><td><b>'+symbol+'</b></td><td>'+count+'</td><td class="positive">'+wins+'</td><td class="negative">'+losses+'</td><td class="'+(noTrades?'':cls(wr-50))+'">'+metric(wr,x=>number(x)+'%')+'</td><td class="'+(avgWin==null||noTrades?'':cls(avgWin))+'">'+metric(avgWin,x=>number(x)+'%')+'</td><td class="'+(avgLoss==null||noTrades?'':cls(avgLoss))+'">'+metric(avgLoss,x=>number(x)+'%')+'</td><td class="'+(exp==null||noTrades?'':cls(exp))+'">'+metric(exp,x=>number(x)+'%')+'</td><td>'+pfText+'</td><td class="'+(net==null?'':cls(net))+'">'+(net==null?'N/A':money(net))+'</td><td>'+samples+'</td><td class="'+(aiRate==null?'':cls(Number(aiRate)-50))+'">'+(aiRate==null?'N/A':number(Number(aiRate))+'%')+'</td><td>'+status+'</td></tr>';
   }).join(''):empty(13,'Belum ada sampel observasi AI atau trade selesai pada data ini.');
 
  renderHistoryPanels();
