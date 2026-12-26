@@ -57,15 +57,17 @@ const wibDateTime=value=>{
 const wibTime=value=>new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Jakarta',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(value)+' WIB';
 const cls=n=>Number(n)>=0?'positive':'negative';
 async function getJSON(p){
- const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),120000);
  try{
-  const url=new URL(p,document.baseURI);url.searchParams.set('v',Date.now());
-  const r=await fetch(url.href,{cache:'no-store',signal:controller.signal});
+  const url=new URL(p,document.baseURI);
+  // Cache data besar selama 5 menit, sejalan dengan jadwal scan.
+  url.searchParams.set('v',Math.floor(Date.now()/300000));
+  const r=await fetch(url.href,{cache:'default',signal:controller.signal});
   if(!r.ok)throw Error(p+' HTTP '+r.status);
   const type=r.headers.get('content-type')||'';
   if(type.includes('text/html'))throw Error(p+' mengembalikan HTML, bukan JSON (periksa lokasi file Pages)');
   return await r.json();
- }catch(e){if(e.name==='AbortError')throw Error(p+' timeout setelah 15 detik');throw e}
+ }catch(e){if(e.name==='AbortError')throw Error(p+' timeout setelah 120 detik');throw e}
  finally{clearTimeout(timer)}
 }
 const empty=(n,s)=>`<tr><td class="empty" colspan="${n}">${s}</td></tr>`;
@@ -93,7 +95,7 @@ async function drawPriceChart(){
  if(!chartData){
   document.getElementById("chartSummary").textContent="Memuat data grafik hanya saat diminta…";
   if(!chartLoadPromise)chartLoadPromise=getJSON("./data/charts.json").then(data=>{chartData=data;}).finally(()=>{chartLoadPromise=null;});
-  try{await chartLoadPromise}catch(e){document.getElementById("chartSummary").textContent="Grafik gagal dimuat: "+e.message;return}
+  try{await chartLoadPromise}catch(e){document.getElementById("chartSummary").textContent="Grafik gagal dimuat: "+e.message+" · mencoba ulang otomatis 30 detik lagi";setTimeout(()=>{if(!chartData)drawPriceChart()},30000);return}
  }
  const rows=chartData?.[symbol]?.[activeTf]||[];const ctx=canvas.getContext("2d");
  const dpr=window.devicePixelRatio||1,w=canvas.clientWidth||1000,h=340;canvas.width=w*dpr;canvas.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
@@ -233,7 +235,7 @@ async function render(){try{
 function loadLearningData(){
  if(learningData||learningLoadPromise)return learningLoadPromise;
  document.getElementById('aiStatus').textContent='Memuat data AI Learning…';
- learningLoadPromise=getJSON('./data/learning.json').then(ld=>{learningData=ld;renderLearningData(ld,signalData);renderHistoryPanels();}).catch(e=>{document.getElementById('aiStatus').textContent='AI Learning gagal dimuat: '+e.message;}).finally(()=>{learningLoadPromise=null;});
+ learningLoadPromise=getJSON('./data/learning.json').then(ld=>{learningData=ld;renderLearningData(ld,signalData);renderHistoryPanels();}).catch(e=>{document.getElementById('aiStatus').textContent='AI Learning gagal dimuat: '+e.message+' · mencoba ulang otomatis 30 detik lagi';setTimeout(()=>{if(!learningData)loadLearningData()},30000);}).finally(()=>{learningLoadPromise=null;});
  return learningLoadPromise;
 }
 const aiSection=document.getElementById('coinLearning')?.closest('section');
