@@ -52,11 +52,11 @@ class V17StrategyTests(unittest.TestCase):
         self.assertIn("ABCUSDT",closed)
         self.assertEqual(wallet["trades"][-1]["exit_reason"],"MTF_STRUCTURE_INVALIDATION")
 
-    def test_learning_filter_only_after_ten_bad_closed_trades(self):
+    def test_learning_filter_only_after_fifteen_bad_closed_trades(self):
         wallet={"trades":[{"symbol":"ABCUSDT","pnl_idr":-100,"pnl_pct":-1.0,"closed_at":"2026-12-25T10:00:00+07:00"} for _ in range(10)]}
         signal=self.strong_signal();sim_bot.apply_symbol_learning([signal],wallet)
         self.assertTrue(signal["learning_blocked"]);self.assertFalse(sim_bot.entry_quality_ok(signal))
-        early={"trades":wallet["trades"][:9]};signal2=self.strong_signal();sim_bot.apply_symbol_learning([signal2],early)
+        early={"trades":wallet["trades"][:14]};signal2=self.strong_signal();sim_bot.apply_symbol_learning([signal2],early)
         self.assertFalse(signal2["learning_blocked"]);self.assertTrue(sim_bot.entry_quality_ok(signal2))
 
     def test_coin_learning_reports_closed_trade_win_rate(self):
