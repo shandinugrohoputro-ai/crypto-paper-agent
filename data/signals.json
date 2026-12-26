@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-26T22:51:22+07:00",
+  "generated_at": "2026-12-26T22:53:21+07:00",
   "agent_version": "21.0",
   "currency": "IDR",
   "usd_idr": 18430.88,
@@ -2937,7 +2937,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:50:43+07:00",
+      "analyzed_at": "2026-12-26T22:52:49+07:00",
       "coin_learning": {
         "closed_trades": 1,
         "win_rate_pct": 0.0,
@@ -5806,7 +5806,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:50:42+07:00",
+      "analyzed_at": "2026-12-26T22:52:48+07:00",
       "coin_learning": {
         "closed_trades": 1,
         "win_rate_pct": 0.0,
@@ -5847,7 +5847,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 0.0902,
       "price_idr": 1662.4650844736,
-      "change_24h_pct": 1.121,
+      "change_24h_pct": 0.782,
       "change_7d_pct": -18.371,
       "change_30d_pct": 7.895,
       "trend_1h": "NEUTRAL",
@@ -8677,7 +8677,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:51:17+07:00",
+      "analyzed_at": "2026-12-26T22:53:17+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -8693,9 +8693,9 @@
       "ai_confidence": "LOW",
       "ai_model_source": "PER_COIN",
       "ai_neighbours": 25,
-      "ai_bullish_probability_30m": 0.1565,
-      "ai_bullish_probability_60m": 0.1098,
-      "ai_rank_score": 0.1958,
+      "ai_bullish_probability_30m": 0.1566,
+      "ai_bullish_probability_60m": 0.11,
+      "ai_rank_score": 0.1959,
       "ai_market_risk_blocked": false,
       "global_expectancy_blocked": false,
       "global_trade_expectancy_pct": 0.023,
@@ -8718,7 +8718,7 @@
       "status": "KANDIDAT REBOUND",
       "price_usdt": 4.039,
       "price_idr": 74442.31126595198,
-      "change_24h_pct": -3.512,
+      "change_24h_pct": -3.627,
       "change_7d_pct": 6.926,
       "change_30d_pct": -18.791,
       "trend_1h": "NEUTRAL",
@@ -11546,7 +11546,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:51:14+07:00",
+      "analyzed_at": "2026-12-26T22:53:15+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -11562,7 +11562,7 @@
       "ai_confidence": "LOW",
       "ai_model_source": "PER_COIN",
       "ai_neighbours": 25,
-      "ai_bullish_probability_30m": 0.3318,
+      "ai_bullish_probability_30m": 0.3319,
       "ai_bullish_probability_60m": 0.2099,
       "ai_rank_score": 0.22,
       "ai_market_risk_blocked": false,
@@ -11588,7 +11588,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 0.1422,
       "price_idr": 2620.8706764095996,
-      "change_24h_pct": 2.527,
+      "change_24h_pct": 2.232,
       "change_7d_pct": 4.959,
       "change_30d_pct": -20.068,
       "trend_1h": "BULLISH",
@@ -14414,7 +14414,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:51:09+07:00",
+      "analyzed_at": "2026-12-26T22:53:10+07:00",
       "coin_learning": {
         "closed_trades": 2,
         "win_rate_pct": 100.0,
@@ -14430,8 +14430,8 @@
       "ai_confidence": "LOW",
       "ai_model_source": "PER_COIN",
       "ai_neighbours": 25,
-      "ai_bullish_probability_30m": 0.4282,
-      "ai_bullish_probability_60m": 0.3254,
+      "ai_bullish_probability_30m": 0.4283,
+      "ai_bullish_probability_60m": 0.3252,
       "ai_rank_score": 0.296,
       "ai_market_risk_blocked": false,
       "global_expectancy_blocked": false,
@@ -17286,7 +17286,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:50:38+07:00",
+      "analyzed_at": "2026-12-26T22:52:44+07:00",
       "coin_learning": {
         "closed_trades": 2,
         "win_rate_pct": 50.0,
@@ -17327,7 +17327,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 0.1025,
       "price_idr": 1889.1648687199997,
-      "change_24h_pct": 0.391,
+      "change_24h_pct": 0.684,
       "change_7d_pct": 7.203,
       "change_30d_pct": -13.504,
       "trend_1h": "BULLISH",
@@ -20158,7 +20158,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:50:56+07:00",
+      "analyzed_at": "2026-12-26T22:52:59+07:00",
       "coin_learning": {
         "closed_trades": 1,
         "win_rate_pct": 0.0,
@@ -20174,9 +20174,9 @@
       "ai_confidence": "LOW",
       "ai_model_source": "PER_COIN",
       "ai_neighbours": 25,
-      "ai_bullish_probability_30m": 0.4907,
+      "ai_bullish_probability_30m": 0.4908,
       "ai_bullish_probability_60m": 0.2821,
-      "ai_rank_score": 0.3295,
+      "ai_rank_score": 0.3296,
       "ai_market_risk_blocked": false,
       "global_expectancy_blocked": false,
       "global_trade_expectancy_pct": 0.023,
@@ -20199,7 +20199,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 466.6,
       "price_idr": 8599847.0999488,
-      "change_24h_pct": 0.517,
+      "change_24h_pct": 0.409,
       "change_7d_pct": 2.17,
       "change_30d_pct": -15.498,
       "trend_1h": "BULLISH",
@@ -23025,7 +23025,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:50:36+07:00",
+      "analyzed_at": "2026-12-26T22:52:42+07:00",
       "coin_learning": {
         "closed_trades": 4,
         "win_rate_pct": 50.0,
@@ -23069,7 +23069,7 @@
       "status": "WATCH",
       "price_usdt": 47.9,
       "price_idr": 882838.9971871999,
-      "change_24h_pct": 0.863,
+      "change_24h_pct": 0.736,
       "change_7d_pct": 2.023,
       "change_30d_pct": -1.582,
       "trend_1h": "BULLISH",
@@ -25894,7 +25894,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:50:58+07:00",
+      "analyzed_at": "2026-12-26T22:53:01+07:00",
       "coin_learning": {
         "closed_trades": 1,
         "win_rate_pct": 100.0,
@@ -25935,7 +25935,7 @@
       "status": "WATCH",
       "price_usdt": 186.0,
       "price_idr": 3428143.0788479997,
-      "change_24h_pct": 0.541,
+      "change_24h_pct": 0.432,
       "change_7d_pct": 0.0,
       "change_30d_pct": -10.635,
       "trend_1h": "BULLISH",
@@ -28760,7 +28760,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:50:47+07:00",
+      "analyzed_at": "2026-12-26T22:52:52+07:00",
       "coin_learning": {
         "closed_trades": 2,
         "win_rate_pct": 50.0,
@@ -28801,7 +28801,7 @@
       "status": "WATCH - JANGAN KEJAR",
       "price_usdt": 0.005058,
       "price_idr": 93.22337469254398,
-      "change_24h_pct": 38.935,
+      "change_24h_pct": 38.521,
       "change_7d_pct": 34.118,
       "change_30d_pct": -14.168,
       "trend_1h": "BULLISH",
@@ -28828,7 +28828,7 @@
         "Harga mulai pulih terhadap EMA9",
         "Struktur higher low mulai terbentuk",
         "Konteks 1h tidak terlalu lemah",
-        "Kenaikan 24h 38.94% terlalu tinggi untuk entry otomatis"
+        "Kenaikan 24h 38.52% terlalu tinggi untuk entry otomatis"
       ],
       "trend_15m": "NEUTRAL",
       "trend_5m": "NEUTRAL",
@@ -31628,7 +31628,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:50:43+07:00",
+      "analyzed_at": "2026-12-26T22:52:48+07:00",
       "coin_learning": {
         "closed_trades": 1,
         "win_rate_pct": 0.0,
@@ -31669,7 +31669,7 @@
       "status": "WATCH",
       "price_usdt": 0.009031,
       "price_idr": 166.449248091808,
-      "change_24h_pct": 5.235,
+      "change_24h_pct": 5.171,
       "change_7d_pct": 1.342,
       "change_30d_pct": -5.757,
       "trend_1h": "BULLISH",
@@ -34495,7 +34495,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:50:51+07:00",
+      "analyzed_at": "2026-12-26T22:52:55+07:00",
       "coin_learning": {
         "closed_trades": 4,
         "win_rate_pct": 75.0,
@@ -34535,7 +34535,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 42.06,
       "price_idr": 775202.67686208,
-      "change_24h_pct": 0.454,
+      "change_24h_pct": 0.262,
       "change_7d_pct": -2.069,
       "change_30d_pct": -3.195,
       "trend_1h": "NEUTRAL",
@@ -37360,7 +37360,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:50:42+07:00",
+      "analyzed_at": "2026-12-26T22:52:47+07:00",
       "coin_learning": {
         "closed_trades": 2,
         "win_rate_pct": 0.0,
@@ -37403,7 +37403,7 @@
       "status": "WATCH",
       "price_usdt": 178.5,
       "price_idr": 3289911.5030879998,
-      "change_24h_pct": 6.127,
+      "change_24h_pct": 6.116,
       "change_7d_pct": -0.448,
       "change_30d_pct": -2.521,
       "trend_1h": "BULLISH",
@@ -40230,7 +40230,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:50:39+07:00",
+      "analyzed_at": "2026-12-26T22:52:45+07:00",
       "coin_learning": {
         "closed_trades": 4,
         "win_rate_pct": 75.0,
@@ -40271,7 +40271,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 0.731,
       "price_idr": 13472.970917407998,
-      "change_24h_pct": -0.814,
+      "change_24h_pct": -1.083,
       "change_7d_pct": -3.937,
       "change_30d_pct": -23.591,
       "trend_1h": "NEUTRAL",
@@ -43096,7 +43096,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:50:54+07:00",
+      "analyzed_at": "2026-12-26T22:52:58+07:00",
       "coin_learning": {
         "closed_trades": 2,
         "win_rate_pct": 0.0,
@@ -43107,8 +43107,8 @@
       "learning_blocked": false,
       "ai_model_status": "READY",
       "ai_training_samples": 3482,
-      "ai_win_probability": 0.1224,
-      "ai_bullish_probability_15m": 0.1224,
+      "ai_win_probability": 0.1223,
+      "ai_bullish_probability_15m": 0.1223,
       "ai_confidence": "HIGH",
       "ai_model_source": "CROSS_COIN",
       "ai_neighbours": 25,
@@ -43139,7 +43139,7 @@
       "status": "KANDIDAT REBOUND",
       "price_usdt": 1574.87,
       "price_idr": 29026234.895620156,
-      "change_24h_pct": 0.329,
+      "change_24h_pct": 0.252,
       "change_7d_pct": 1.074,
       "change_30d_pct": -6.839,
       "trend_1h": "BULLISH",
@@ -45966,7 +45966,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:50:34+07:00",
+      "analyzed_at": "2026-12-26T22:52:40+07:00",
       "coin_learning": {
         "closed_trades": 3,
         "win_rate_pct": 66.67,
@@ -45983,7 +45983,7 @@
       "ai_model_source": "PER_COIN",
       "ai_neighbours": 24,
       "ai_bullish_probability_30m": 0.189,
-      "ai_bullish_probability_60m": 0.3457,
+      "ai_bullish_probability_60m": 0.3456,
       "ai_rank_score": 0.1448,
       "ai_market_risk_blocked": false,
       "global_expectancy_blocked": false,
@@ -46009,7 +46009,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 804.6,
       "price_idr": 14829483.4475328,
-      "change_24h_pct": 1.334,
+      "change_24h_pct": 1.22,
       "change_7d_pct": 21.229,
       "change_30d_pct": 14.91,
       "trend_1h": "BULLISH",
@@ -48833,7 +48833,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:50:35+07:00",
+      "analyzed_at": "2026-12-26T22:52:41+07:00",
       "coin_learning": {
         "closed_trades": 3,
         "win_rate_pct": 66.67,
@@ -48876,7 +48876,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 0.001095,
       "price_idr": 20.18181006096,
-      "change_24h_pct": 3.403,
+      "change_24h_pct": 3.302,
       "change_7d_pct": 5.078,
       "change_30d_pct": -17.116,
       "trend_1h": "BULLISH",
@@ -51700,7 +51700,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:50:59+07:00",
+      "analyzed_at": "2026-12-26T22:53:02+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -51744,7 +51744,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 0.1297,
       "price_idr": 2390.4847168096,
-      "change_24h_pct": 1.486,
+      "change_24h_pct": 1.564,
       "change_7d_pct": 3.926,
       "change_30d_pct": 28.416,
       "trend_1h": "NEUTRAL",
@@ -54574,7 +54574,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:50:40+07:00",
+      "analyzed_at": "2026-12-26T22:52:45+07:00",
       "coin_learning": {
         "closed_trades": 2,
         "win_rate_pct": 0.0,
@@ -54616,7 +54616,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 0.01978,
       "price_idr": 364.56274247103994,
-      "change_24h_pct": 2.909,
+      "change_24h_pct": 2.854,
       "change_7d_pct": 8.951,
       "change_30d_pct": -26.245,
       "trend_1h": "BULLISH",
@@ -57440,7 +57440,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:50:53+07:00",
+      "analyzed_at": "2026-12-26T22:52:56+07:00",
       "coin_learning": {
         "closed_trades": 3,
         "win_rate_pct": 66.67,
@@ -57484,7 +57484,7 @@
       "status": "WATCH - JANGAN KEJAR",
       "price_usdt": 0.0209,
       "price_idr": 385.20532445119994,
-      "change_24h_pct": 16.854,
+      "change_24h_pct": 20.787,
       "change_7d_pct": 13.441,
       "change_30d_pct": -1.402,
       "trend_1h": "BULLISH",
@@ -60314,7 +60314,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:50:46+07:00",
+      "analyzed_at": "2026-12-26T22:52:51+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -60325,14 +60325,14 @@
       "learning_blocked": false,
       "ai_model_status": "READY",
       "ai_training_samples": 8,
-      "ai_win_probability": 0.135,
-      "ai_bullish_probability_15m": 0.135,
+      "ai_win_probability": 0.1346,
+      "ai_bullish_probability_15m": 0.1346,
       "ai_confidence": "LOW",
       "ai_model_source": "PER_COIN",
       "ai_neighbours": 8,
-      "ai_bullish_probability_30m": 0.3332,
-      "ai_bullish_probability_60m": 0.1898,
-      "ai_rank_score": 0.2054,
+      "ai_bullish_probability_30m": 0.3621,
+      "ai_bullish_probability_60m": 0.1902,
+      "ai_rank_score": 0.214,
       "ai_market_risk_blocked": false,
       "global_expectancy_blocked": false,
       "global_trade_expectancy_pct": 0.023,
@@ -60357,7 +60357,7 @@
       "status": "WATCH",
       "price_usdt": 49358.11,
       "price_idr": 909713242.9113884,
-      "change_24h_pct": 0.102,
+      "change_24h_pct": 0.025,
       "change_7d_pct": 4.334,
       "change_30d_pct": -18.488,
       "trend_1h": "NEUTRAL",
@@ -63180,7 +63180,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:50:34+07:00",
+      "analyzed_at": "2026-12-26T22:52:40+07:00",
       "coin_learning": {
         "closed_trades": 2,
         "win_rate_pct": 50.0,
@@ -63221,7 +63221,7 @@
       "status": "KANDIDAT REBOUND",
       "price_usdt": 0.4109,
       "price_idr": 7573.247263971199,
-      "change_24h_pct": 1.207,
+      "change_24h_pct": 1.108,
       "change_7d_pct": 2.252,
       "change_30d_pct": 3.416,
       "trend_1h": "NEUTRAL",
@@ -66048,7 +66048,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:51:01+07:00",
+      "analyzed_at": "2026-12-26T22:53:03+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -66091,7 +66091,7 @@
       "status": "WATCH",
       "price_usdt": 0.113,
       "price_idr": 2082.689074784,
-      "change_24h_pct": 3.758,
+      "change_24h_pct": 3.846,
       "change_7d_pct": 35.275,
       "change_30d_pct": 29.251,
       "trend_1h": "BULLISH",
@@ -68913,7 +68913,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:50:53+07:00",
+      "analyzed_at": "2026-12-26T22:52:57+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -68924,8 +68924,8 @@
       "learning_blocked": false,
       "ai_model_status": "READY",
       "ai_training_samples": 3482,
-      "ai_win_probability": 0.3212,
-      "ai_bullish_probability_15m": 0.3212,
+      "ai_win_probability": 0.3213,
+      "ai_bullish_probability_15m": 0.3213,
       "ai_confidence": "HIGH",
       "ai_model_source": "CROSS_COIN",
       "ai_neighbours": 25,
@@ -68955,7 +68955,7 @@
       "status": "WATCH",
       "price_usdt": 0.1087,
       "price_idr": 2003.4363046816,
-      "change_24h_pct": 2.451,
+      "change_24h_pct": 2.54,
       "change_7d_pct": 1.701,
       "change_30d_pct": 35.006,
       "trend_1h": "NEUTRAL",
@@ -71780,7 +71780,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:50:55+07:00",
+      "analyzed_at": "2026-12-26T22:52:59+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -71820,7 +71820,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 0.0796,
       "price_idr": 1467.0977907328,
-      "change_24h_pct": 2.574,
+      "change_24h_pct": 2.703,
       "change_7d_pct": -0.861,
       "change_30d_pct": 21.752,
       "trend_1h": "BULLISH",
@@ -74645,7 +74645,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:51:12+07:00",
+      "analyzed_at": "2026-12-26T22:53:13+07:00",
       "coin_learning": {
         "closed_trades": 1,
         "win_rate_pct": 100.0,
@@ -74688,7 +74688,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 0.258,
       "price_idr": 4755.166206143999,
-      "change_24h_pct": -0.84,
+      "change_24h_pct": -1.093,
       "change_7d_pct": -16.707,
       "change_30d_pct": 87.895,
       "trend_1h": "BULLISH",
@@ -77513,7 +77513,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:51:13+07:00",
+      "analyzed_at": "2026-12-26T22:53:13+07:00",
       "coin_learning": {
         "closed_trades": 1,
         "win_rate_pct": 0.0,
@@ -77530,7 +77530,7 @@
       "ai_model_source": "PER_COIN",
       "ai_neighbours": 25,
       "ai_bullish_probability_30m": 0.1847,
-      "ai_bullish_probability_60m": 0.3087,
+      "ai_bullish_probability_60m": 0.3088,
       "ai_rank_score": 0.2755,
       "ai_market_risk_blocked": false,
       "global_expectancy_blocked": false,
@@ -77555,7 +77555,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 0.0714,
       "price_idr": 1315.9646012352,
-      "change_24h_pct": 3.329,
+      "change_24h_pct": 3.473,
       "change_7d_pct": -5.812,
       "change_30d_pct": -29.615,
       "trend_1h": "NEUTRAL",
@@ -80382,7 +80382,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:51:10+07:00",
+      "analyzed_at": "2026-12-26T22:53:11+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -80398,9 +80398,9 @@
       "ai_confidence": "HIGH",
       "ai_model_source": "CROSS_COIN",
       "ai_neighbours": 25,
-      "ai_bullish_probability_30m": 0.1679,
-      "ai_bullish_probability_60m": 0.3171,
-      "ai_rank_score": 0.1762,
+      "ai_bullish_probability_30m": 0.1678,
+      "ai_bullish_probability_60m": 0.317,
+      "ai_rank_score": 0.1761,
       "ai_market_risk_blocked": true,
       "global_expectancy_blocked": false,
       "global_trade_expectancy_pct": 0.023,
@@ -80427,7 +80427,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 0.04391,
       "price_idr": 809.2997988828798,
-      "change_24h_pct": 0.966,
+      "change_24h_pct": 0.873,
       "change_7d_pct": -10.778,
       "change_30d_pct": -4.095,
       "trend_1h": "NEUTRAL",
@@ -83255,7 +83255,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:51:06+07:00",
+      "analyzed_at": "2026-12-26T22:53:08+07:00",
       "coin_learning": {
         "closed_trades": 1,
         "win_rate_pct": 0.0,
@@ -83297,7 +83297,7 @@
       "status": "WATCH",
       "price_usdt": 0.003338,
       "price_idr": 61.52226665158399,
-      "change_24h_pct": 1.706,
+      "change_24h_pct": 1.339,
       "change_7d_pct": -1.641,
       "change_30d_pct": 11.442,
       "trend_1h": "NEUTRAL",
@@ -86121,7 +86121,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:51:12+07:00",
+      "analyzed_at": "2026-12-26T22:53:13+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -86164,7 +86164,7 @@
       "status": "SETUP KUAT",
       "price_usdt": 0.00832,
       "price_idr": 153.34489470975998,
-      "change_24h_pct": 6.186,
+      "change_24h_pct": 5.148,
       "change_7d_pct": 1.882,
       "change_30d_pct": -28.332,
       "trend_1h": "NEUTRAL",
@@ -88993,7 +88993,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:51:07+07:00",
+      "analyzed_at": "2026-12-26T22:53:08+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -89004,14 +89004,14 @@
       "learning_blocked": false,
       "ai_model_status": "READY",
       "ai_training_samples": 3482,
-      "ai_win_probability": 0.3429,
-      "ai_bullish_probability_15m": 0.3429,
+      "ai_win_probability": 0.3139,
+      "ai_bullish_probability_15m": 0.3139,
       "ai_confidence": "HIGH",
       "ai_model_source": "CROSS_COIN",
       "ai_neighbours": 25,
       "ai_bullish_probability_30m": 0.212,
-      "ai_bullish_probability_60m": 0.3023,
-      "ai_rank_score": 0.2955,
+      "ai_bullish_probability_60m": 0.3024,
+      "ai_rank_score": 0.281,
       "ai_market_risk_blocked": true,
       "global_expectancy_blocked": false,
       "global_trade_expectancy_pct": 0.023,
@@ -89034,7 +89034,7 @@
       "status": "KANDIDAT REBOUND",
       "price_usdt": 29.99,
       "price_idr": 552741.99427232,
-      "change_24h_pct": -0.133,
+      "change_24h_pct": -0.266,
       "change_7d_pct": 2.57,
       "change_30d_pct": -16.397,
       "trend_1h": "NEUTRAL",
@@ -91863,7 +91863,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:51:07+07:00",
+      "analyzed_at": "2026-12-26T22:53:09+07:00",
       "coin_learning": {
         "closed_trades": 1,
         "win_rate_pct": 100.0,
@@ -91879,7 +91879,7 @@
       "ai_confidence": "LOW",
       "ai_model_source": "PER_COIN",
       "ai_neighbours": 25,
-      "ai_bullish_probability_30m": 0.2653,
+      "ai_bullish_probability_30m": 0.2652,
       "ai_bullish_probability_60m": 0.4922,
       "ai_rank_score": 0.2151,
       "ai_market_risk_blocked": false,
@@ -91906,7 +91906,7 @@
       "status": "WATCH",
       "price_usdt": 0.0519,
       "price_idr": 956.5625042592,
-      "change_24h_pct": 8.787,
+      "change_24h_pct": 8.316,
       "change_7d_pct": 1.002,
       "change_30d_pct": -9.515,
       "trend_1h": "NEUTRAL",
@@ -94733,7 +94733,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:50:39+07:00",
+      "analyzed_at": "2026-12-26T22:52:45+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -94749,7 +94749,7 @@
       "ai_confidence": "LOW",
       "ai_model_source": "PER_COIN",
       "ai_neighbours": 22,
-      "ai_bullish_probability_30m": 0.3892,
+      "ai_bullish_probability_30m": 0.3893,
       "ai_bullish_probability_60m": 0.2856,
       "ai_rank_score": 0.4,
       "ai_market_risk_blocked": false,
@@ -97601,7 +97601,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:51:16+07:00",
+      "analyzed_at": "2026-12-26T22:53:16+07:00",
       "coin_learning": {
         "closed_trades": 2,
         "win_rate_pct": 50.0,
@@ -97642,7 +97642,7 @@
       "status": "SETUP KUAT",
       "price_usdt": 4.446,
       "price_idr": 81943.67811052798,
-      "change_24h_pct": 0.725,
+      "change_24h_pct": 0.452,
       "change_7d_pct": -0.562,
       "change_30d_pct": -4.015,
       "trend_1h": "BEARISH",
@@ -100475,7 +100475,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:50:41+07:00",
+      "analyzed_at": "2026-12-26T22:52:46+07:00",
       "coin_learning": {
         "closed_trades": 1,
         "win_rate_pct": 100.0,
@@ -100517,7 +100517,7 @@
       "status": "SETUP REBOUND",
       "price_usdt": 0.00393,
       "price_idr": 72.43334569824,
-      "change_24h_pct": 4.244,
+      "change_24h_pct": 4.509,
       "change_7d_pct": 2.375,
       "change_30d_pct": -24.07,
       "trend_1h": "NEUTRAL",
@@ -103347,7 +103347,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:50:49+07:00",
+      "analyzed_at": "2026-12-26T22:52:53+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -103363,9 +103363,9 @@
       "ai_confidence": "HIGH",
       "ai_model_source": "CROSS_COIN",
       "ai_neighbours": 25,
-      "ai_bullish_probability_30m": 0.1957,
-      "ai_bullish_probability_60m": 0.2422,
-      "ai_rank_score": 0.2047,
+      "ai_bullish_probability_30m": 0.1955,
+      "ai_bullish_probability_60m": 0.2421,
+      "ai_rank_score": 0.2046,
       "ai_market_risk_blocked": true,
       "global_expectancy_blocked": false,
       "global_trade_expectancy_pct": 0.023,
@@ -103390,7 +103390,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 0.8058,
       "price_idr": 14851.600499654398,
-      "change_24h_pct": -0.383,
+      "change_24h_pct": -0.494,
       "change_7d_pct": 0.776,
       "change_30d_pct": -15.279,
       "trend_1h": "NEUTRAL",
@@ -106217,7 +106217,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:50:35+07:00",
+      "analyzed_at": "2026-12-26T22:52:42+07:00",
       "coin_learning": {
         "closed_trades": 1,
         "win_rate_pct": 100.0,
@@ -106228,14 +106228,14 @@
       "learning_blocked": false,
       "ai_model_status": "READY",
       "ai_training_samples": 23,
-      "ai_win_probability": 0.1861,
-      "ai_bullish_probability_15m": 0.1861,
+      "ai_win_probability": 0.1862,
+      "ai_bullish_probability_15m": 0.1862,
       "ai_confidence": "LOW",
       "ai_model_source": "PER_COIN",
       "ai_neighbours": 23,
       "ai_bullish_probability_30m": 0.1031,
-      "ai_bullish_probability_60m": 0.2552,
-      "ai_rank_score": 0.175,
+      "ai_bullish_probability_60m": 0.2553,
+      "ai_rank_score": 0.1751,
       "ai_market_risk_blocked": false,
       "global_expectancy_blocked": false,
       "global_trade_expectancy_pct": 0.023,
@@ -106261,7 +106261,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 5.144,
       "price_idr": 94808.430094592,
-      "change_24h_pct": -0.387,
+      "change_24h_pct": -0.541,
       "change_7d_pct": 2.188,
       "change_30d_pct": -17.035,
       "trend_1h": "NEUTRAL",
@@ -109089,7 +109089,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:50:47+07:00",
+      "analyzed_at": "2026-12-26T22:52:51+07:00",
       "coin_learning": {
         "closed_trades": 1,
         "win_rate_pct": 100.0,
@@ -109133,7 +109133,7 @@
       "status": "WATCH",
       "price_usdt": 0.04693,
       "price_idr": 864.9610467222399,
-      "change_24h_pct": -0.149,
+      "change_24h_pct": -0.106,
       "change_7d_pct": -2.59,
       "change_30d_pct": -12.716,
       "trend_1h": "NEUTRAL",
@@ -111958,7 +111958,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:50:55+07:00",
+      "analyzed_at": "2026-12-26T22:52:58+07:00",
       "coin_learning": {
         "closed_trades": 1,
         "win_rate_pct": 0.0,
@@ -112000,7 +112000,7 @@
       "status": "WATCH",
       "price_usdt": 0.636,
       "price_idr": 11722.037624448,
-      "change_24h_pct": 0.474,
+      "change_24h_pct": 0.315,
       "change_7d_pct": 0.475,
       "change_30d_pct": 7.64,
       "trend_1h": "NEUTRAL",
@@ -114820,7 +114820,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:50:52+07:00",
+      "analyzed_at": "2026-12-26T22:52:56+07:00",
       "coin_learning": {
         "closed_trades": 1,
         "win_rate_pct": 100.0,
@@ -114836,8 +114836,8 @@
       "ai_confidence": "LOW",
       "ai_model_source": "PER_COIN",
       "ai_neighbours": 9,
-      "ai_bullish_probability_30m": 0.3335,
-      "ai_bullish_probability_60m": 0.4762,
+      "ai_bullish_probability_30m": 0.3334,
+      "ai_bullish_probability_60m": 0.4763,
       "ai_rank_score": 0.2416,
       "ai_market_risk_blocked": false,
       "global_expectancy_blocked": false,
@@ -114862,7 +114862,7 @@
       "status": "KANDIDAT REBOUND",
       "price_usdt": 0.02673,
       "price_idr": 492.65733600863996,
-      "change_24h_pct": -0.632,
+      "change_24h_pct": -0.484,
       "change_7d_pct": -11.638,
       "change_30d_pct": 5.045,
       "trend_1h": "BEARISH",
@@ -117691,7 +117691,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:51:19+07:00",
+      "analyzed_at": "2026-12-26T22:53:19+07:00",
       "coin_learning": {
         "closed_trades": 1,
         "win_rate_pct": 0.0,
@@ -117735,7 +117735,7 @@
       "status": "SETUP KUAT",
       "price_usdt": 0.000661,
       "price_idr": 12.182809543647998,
-      "change_24h_pct": 4.43,
+      "change_24h_pct": 4.245,
       "change_7d_pct": 5.977,
       "change_30d_pct": -25.959,
       "trend_1h": "NEUTRAL",
@@ -120566,7 +120566,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:50:54+07:00",
+      "analyzed_at": "2026-12-26T22:52:57+07:00",
       "coin_learning": {
         "closed_trades": 5,
         "win_rate_pct": 80.0,
@@ -120607,7 +120607,7 @@
       "status": "WATCH",
       "price_usdt": 0.0684,
       "price_idr": 1260.6719709312,
-      "change_24h_pct": 2.09,
+      "change_24h_pct": 1.786,
       "change_7d_pct": 0.878,
       "change_30d_pct": -14.516,
       "trend_1h": "BULLISH",
@@ -123431,7 +123431,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:51:03+07:00",
+      "analyzed_at": "2026-12-26T22:53:05+07:00",
       "coin_learning": {
         "closed_trades": 1,
         "win_rate_pct": 100.0,
@@ -123447,8 +123447,8 @@
       "ai_confidence": "LOW",
       "ai_model_source": "PER_COIN",
       "ai_neighbours": 25,
-      "ai_bullish_probability_30m": 0.0623,
-      "ai_bullish_probability_60m": 0.3161,
+      "ai_bullish_probability_30m": 0.0624,
+      "ai_bullish_probability_60m": 0.3162,
       "ai_rank_score": 0.166,
       "ai_market_risk_blocked": false,
       "global_expectancy_blocked": false,
@@ -123473,7 +123473,7 @@
       "status": "KANDIDAT REBOUND",
       "price_usdt": 2.078,
       "price_idr": 38299.36192390399,
-      "change_24h_pct": 1.913,
+      "change_24h_pct": 1.962,
       "change_7d_pct": 3.447,
       "change_30d_pct": -18.529,
       "trend_1h": "NEUTRAL",
@@ -126301,7 +126301,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:50:56+07:00",
+      "analyzed_at": "2026-12-26T22:53:00+07:00",
       "coin_learning": {
         "closed_trades": 1,
         "win_rate_pct": 100.0,
@@ -126347,7 +126347,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 0.00243,
       "price_idr": 44.78703054624,
-      "change_24h_pct": 3.404,
+      "change_24h_pct": 4.255,
       "change_7d_pct": 0.83,
       "change_30d_pct": -17.347,
       "trend_1h": "NEUTRAL",
@@ -129172,7 +129172,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:50:58+07:00",
+      "analyzed_at": "2026-12-26T22:53:01+07:00",
       "coin_learning": {
         "closed_trades": 1,
         "win_rate_pct": 100.0,
@@ -129183,13 +129183,13 @@
       "learning_blocked": false,
       "ai_model_status": "READY",
       "ai_training_samples": 23,
-      "ai_win_probability": 0.4305,
-      "ai_bullish_probability_15m": 0.4305,
+      "ai_win_probability": 0.4304,
+      "ai_bullish_probability_15m": 0.4304,
       "ai_confidence": "LOW",
       "ai_model_source": "PER_COIN",
       "ai_neighbours": 23,
       "ai_bullish_probability_30m": 0.2955,
-      "ai_bullish_probability_60m": 0.3223,
+      "ai_bullish_probability_60m": 0.3226,
       "ai_rank_score": 0.3684,
       "ai_market_risk_blocked": false,
       "global_expectancy_blocked": false,
@@ -129217,7 +129217,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 0.06006,
       "price_idr": 1106.95845868608,
-      "change_24h_pct": -2.449,
+      "change_24h_pct": -2.188,
       "change_7d_pct": 31.937,
       "change_30d_pct": 99.901,
       "trend_1h": "NEUTRAL",
@@ -132042,7 +132042,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:50:38+07:00",
+      "analyzed_at": "2026-12-26T22:52:44+07:00",
       "coin_learning": {
         "closed_trades": 2,
         "win_rate_pct": 50.0,
@@ -132053,14 +132053,14 @@
       "learning_blocked": false,
       "ai_model_status": "READY",
       "ai_training_samples": 29,
-      "ai_win_probability": 0.394,
-      "ai_bullish_probability_15m": 0.394,
+      "ai_win_probability": 0.3939,
+      "ai_bullish_probability_15m": 0.3939,
       "ai_confidence": "LOW",
       "ai_model_source": "PER_COIN",
       "ai_neighbours": 25,
-      "ai_bullish_probability_30m": 0.519,
-      "ai_bullish_probability_60m": 0.316,
-      "ai_rank_score": 0.4159,
+      "ai_bullish_probability_30m": 0.5189,
+      "ai_bullish_probability_60m": 0.3161,
+      "ai_rank_score": 0.4158,
       "ai_market_risk_blocked": false,
       "global_expectancy_blocked": false,
       "global_trade_expectancy_pct": 0.023,
@@ -132085,7 +132085,7 @@
       "status": "WATCH",
       "price_usdt": 0.2441,
       "price_idr": 4498.9770190688,
-      "change_24h_pct": 0.205,
+      "change_24h_pct": 0.0,
       "change_7d_pct": -4.17,
       "change_30d_pct": -28.855,
       "trend_1h": "NEUTRAL",
@@ -134910,7 +134910,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:51:10+07:00",
+      "analyzed_at": "2026-12-26T22:53:11+07:00",
       "coin_learning": {
         "closed_trades": 1,
         "win_rate_pct": 0.0,
@@ -134927,7 +134927,7 @@
       "ai_model_source": "PER_COIN",
       "ai_neighbours": 25,
       "ai_bullish_probability_30m": 0.2941,
-      "ai_bullish_probability_60m": 0.3564,
+      "ai_bullish_probability_60m": 0.3565,
       "ai_rank_score": 0.2857,
       "ai_market_risk_blocked": false,
       "global_expectancy_blocked": false,
@@ -137778,7 +137778,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:51:03+07:00",
+      "analyzed_at": "2026-12-26T22:53:05+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -137823,7 +137823,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 7.829,
       "price_idr": 144295.334216672,
-      "change_24h_pct": 0.026,
+      "change_24h_pct": -0.14,
       "change_7d_pct": -1.694,
       "change_30d_pct": -14.811,
       "trend_1h": "BEARISH",
@@ -140649,7 +140649,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:50:45+07:00",
+      "analyzed_at": "2026-12-26T22:52:50+07:00",
       "coin_learning": {
         "closed_trades": 1,
         "win_rate_pct": 0.0,
@@ -140694,7 +140694,7 @@
       "status": "WATCH",
       "price_usdt": 0.0535,
       "price_idr": 986.0519070879999,
-      "change_24h_pct": -3.27,
+      "change_24h_pct": -3.287,
       "change_7d_pct": -31.901,
       "change_30d_pct": 29.902,
       "trend_1h": "BEARISH",
@@ -143518,7 +143518,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:51:01+07:00",
+      "analyzed_at": "2026-12-26T22:53:04+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -143561,7 +143561,7 @@
       "status": "WATCH",
       "price_usdt": 0.01575,
       "price_idr": 290.28630909599997,
-      "change_24h_pct": -5.576,
+      "change_24h_pct": -5.745,
       "change_7d_pct": 14.576,
       "change_30d_pct": -11.683,
       "trend_1h": "BEARISH",
@@ -146387,7 +146387,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:51:04+07:00",
+      "analyzed_at": "2026-12-26T22:53:06+07:00",
       "coin_learning": {
         "closed_trades": 1,
         "win_rate_pct": 0.0,
@@ -146404,7 +146404,7 @@
       "ai_model_source": "PER_COIN",
       "ai_neighbours": 25,
       "ai_bullish_probability_30m": 0.3535,
-      "ai_bullish_probability_60m": 0.563,
+      "ai_bullish_probability_60m": 0.5629,
       "ai_rank_score": 0.3971,
       "ai_market_risk_blocked": false,
       "global_expectancy_blocked": false,
@@ -146430,7 +146430,7 @@
       "status": "WATCH",
       "price_usdt": 0.3448,
       "price_idr": 6354.9663096064,
-      "change_24h_pct": -1.034,
+      "change_24h_pct": -1.232,
       "change_7d_pct": -8.331,
       "change_30d_pct": -10.708,
       "trend_1h": "BEARISH",
@@ -149256,7 +149256,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:51:04+07:00",
+      "analyzed_at": "2026-12-26T22:53:06+07:00",
       "coin_learning": {
         "closed_trades": 1,
         "win_rate_pct": 0.0,
@@ -149299,7 +149299,7 @@
       "status": "WATCH",
       "price_usdt": 0.04931,
       "price_idr": 908.82653343008,
-      "change_24h_pct": -1.222,
+      "change_24h_pct": -1.261,
       "change_7d_pct": -1.163,
       "change_30d_pct": -13.051,
       "trend_1h": "BEARISH",
@@ -152122,7 +152122,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:50:36+07:00",
+      "analyzed_at": "2026-12-26T22:52:43+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -152165,7 +152165,7 @@
       "status": "WATCH",
       "price_usdt": 0.0643,
       "price_idr": 1185.1053761823998,
-      "change_24h_pct": -0.618,
+      "change_24h_pct": -0.464,
       "change_7d_pct": 0.155,
       "change_30d_pct": -7.725,
       "trend_1h": "NEUTRAL",
@@ -154988,7 +154988,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:51:14+07:00",
+      "analyzed_at": "2026-12-26T22:53:15+07:00",
       "coin_learning": {
         "closed_trades": 1,
         "win_rate_pct": 100.0,
@@ -155005,8 +155005,8 @@
       "ai_model_source": "PER_COIN",
       "ai_neighbours": 25,
       "ai_bullish_probability_30m": 0.1422,
-      "ai_bullish_probability_60m": 0.2061,
-      "ai_rank_score": 0.1968,
+      "ai_bullish_probability_60m": 0.238,
+      "ai_rank_score": 0.2032,
       "ai_market_risk_blocked": false,
       "global_expectancy_blocked": false,
       "global_trade_expectancy_pct": 0.023,
@@ -155030,7 +155030,7 @@
       "status": "KANDIDAT REBOUND",
       "price_usdt": 0.01201,
       "price_idr": 221.35482998367996,
-      "change_24h_pct": 2.387,
+      "change_24h_pct": 2.558,
       "change_7d_pct": 11.266,
       "change_30d_pct": -21.174,
       "trend_1h": "NEUTRAL",
@@ -157858,7 +157858,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:50:49+07:00",
+      "analyzed_at": "2026-12-26T22:52:54+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -157874,7 +157874,7 @@
       "ai_confidence": "LOW",
       "ai_model_source": "PER_COIN",
       "ai_neighbours": 9,
-      "ai_bullish_probability_30m": 0.3062,
+      "ai_bullish_probability_30m": 0.3061,
       "ai_bullish_probability_60m": 0.31,
       "ai_rank_score": 0.3391,
       "ai_market_risk_blocked": false,
@@ -157901,7 +157901,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 1.3469,
       "price_idr": 24824.547918819197,
-      "change_24h_pct": -0.03,
+      "change_24h_pct": -0.399,
       "change_7d_pct": 3.856,
       "change_30d_pct": 3.069,
       "trend_1h": "NEUTRAL",
@@ -160727,7 +160727,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:51:09+07:00",
+      "analyzed_at": "2026-12-26T22:53:11+07:00",
       "coin_learning": {
         "closed_trades": 4,
         "win_rate_pct": 50.0,
@@ -160744,8 +160744,8 @@
       "ai_model_source": "PER_COIN",
       "ai_neighbours": 25,
       "ai_bullish_probability_30m": 0.2632,
-      "ai_bullish_probability_60m": 0.2393,
-      "ai_rank_score": 0.2095,
+      "ai_bullish_probability_60m": 0.2391,
+      "ai_rank_score": 0.2094,
       "ai_market_risk_blocked": false,
       "global_expectancy_blocked": false,
       "global_trade_expectancy_pct": 0.023,
@@ -160772,7 +160772,7 @@
       "status": "WATCH",
       "price_usdt": 0.0565,
       "price_idr": 1041.344537392,
-      "change_24h_pct": -0.493,
+      "change_24h_pct": -0.791,
       "change_7d_pct": -5.968,
       "change_30d_pct": -26.357,
       "trend_1h": "NEUTRAL",
@@ -163595,7 +163595,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:51:13+07:00",
+      "analyzed_at": "2026-12-26T22:53:14+07:00",
       "coin_learning": {
         "closed_trades": 2,
         "win_rate_pct": 50.0,
@@ -163612,7 +163612,7 @@
       "ai_model_source": "PER_COIN",
       "ai_neighbours": 25,
       "ai_bullish_probability_30m": 0.0555,
-      "ai_bullish_probability_60m": 0.3397,
+      "ai_bullish_probability_60m": 0.3396,
       "ai_rank_score": 0.1473,
       "ai_market_risk_blocked": false,
       "global_expectancy_blocked": false,
@@ -163638,7 +163638,7 @@
       "status": "KANDIDAT REBOUND",
       "price_usdt": 0.0815,
       "price_idr": 1502.1164565919998,
-      "change_24h_pct": -3.092,
+      "change_24h_pct": -3.664,
       "change_7d_pct": -0.852,
       "change_30d_pct": 2.904,
       "trend_1h": "NEUTRAL",
@@ -166464,7 +166464,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:51:15+07:00",
+      "analyzed_at": "2026-12-26T22:53:16+07:00",
       "coin_learning": {
         "closed_trades": 1,
         "win_rate_pct": 0.0,
@@ -166475,14 +166475,14 @@
       "learning_blocked": false,
       "ai_model_status": "READY",
       "ai_training_samples": 29,
-      "ai_win_probability": 0.0693,
-      "ai_bullish_probability_15m": 0.0693,
+      "ai_win_probability": 0.0694,
+      "ai_bullish_probability_15m": 0.0694,
       "ai_confidence": "LOW",
       "ai_model_source": "PER_COIN",
       "ai_neighbours": 25,
-      "ai_bullish_probability_30m": 0.1069,
-      "ai_bullish_probability_60m": 0.2461,
-      "ai_rank_score": 0.1159,
+      "ai_bullish_probability_30m": 0.107,
+      "ai_bullish_probability_60m": 0.2465,
+      "ai_rank_score": 0.1161,
       "ai_market_risk_blocked": false,
       "global_expectancy_blocked": false,
       "global_trade_expectancy_pct": 0.023,
@@ -166507,7 +166507,7 @@
       "status": "WATCH",
       "price_usdt": 0.00352,
       "price_idr": 64.87668622336,
-      "change_24h_pct": 5.373,
+      "change_24h_pct": 4.762,
       "change_7d_pct": 2.616,
       "change_30d_pct": -8.549,
       "trend_1h": "NEUTRAL",
@@ -169330,7 +169330,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:51:01+07:00",
+      "analyzed_at": "2026-12-26T22:53:03+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -169346,8 +169346,8 @@
       "ai_confidence": "LOW",
       "ai_model_source": "PER_COIN",
       "ai_neighbours": 10,
-      "ai_bullish_probability_30m": 0.3094,
-      "ai_bullish_probability_60m": 0.3258,
+      "ai_bullish_probability_30m": 0.3091,
+      "ai_bullish_probability_60m": 0.3259,
       "ai_rank_score": 0.1992,
       "ai_market_risk_blocked": false,
       "global_expectancy_blocked": false,
@@ -169373,7 +169373,7 @@
       "status": "WATCH",
       "price_usdt": 0.01859,
       "price_idr": 342.62999911711995,
-      "change_24h_pct": 3.502,
+      "change_24h_pct": 3.387,
       "change_7d_pct": 7.635,
       "change_30d_pct": -15.158,
       "trend_1h": "NEUTRAL",
@@ -172192,7 +172192,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:50:50+07:00",
+      "analyzed_at": "2026-12-26T22:52:54+07:00",
       "coin_learning": {
         "closed_trades": 2,
         "win_rate_pct": 100.0,
@@ -172235,7 +172235,7 @@
       "status": "SETUP KUAT",
       "price_usdt": 0.4004,
       "price_idr": 7379.723057907199,
-      "change_24h_pct": 0.0,
+      "change_24h_pct": -0.1,
       "change_7d_pct": -2.299,
       "change_30d_pct": -18.949,
       "trend_1h": "BEARISH",
@@ -175065,7 +175065,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:51:13+07:00",
+      "analyzed_at": "2026-12-26T22:53:14+07:00",
       "coin_learning": {
         "closed_trades": 1,
         "win_rate_pct": 100.0,
@@ -175109,7 +175109,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 0.626,
       "price_idr": 11537.728856767999,
-      "change_24h_pct": 0.16,
+      "change_24h_pct": -0.16,
       "change_7d_pct": -14.011,
       "change_30d_pct": -42.357,
       "trend_1h": "BEARISH",
@@ -177935,7 +177935,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:51:02+07:00",
+      "analyzed_at": "2026-12-26T22:53:04+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -177952,8 +177952,8 @@
       "ai_model_source": "PER_COIN",
       "ai_neighbours": 22,
       "ai_bullish_probability_30m": 0.1605,
-      "ai_bullish_probability_60m": 0.4298,
-      "ai_rank_score": 0.1907,
+      "ai_bullish_probability_60m": 0.43,
+      "ai_rank_score": 0.1908,
       "ai_market_risk_blocked": false,
       "global_expectancy_blocked": false,
       "global_trade_expectancy_pct": 0.023,
@@ -177979,7 +177979,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 0.4401,
       "price_idr": 8111.428865596799,
-      "change_24h_pct": -1.588,
+      "change_24h_pct": -1.654,
       "change_7d_pct": -5.169,
       "change_30d_pct": -19.551,
       "trend_1h": "BEARISH",
@@ -180805,7 +180805,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:51:05+07:00",
+      "analyzed_at": "2026-12-26T22:53:07+07:00",
       "coin_learning": {
         "closed_trades": 1,
         "win_rate_pct": 100.0,
@@ -180822,7 +180822,7 @@
       "ai_model_source": "PER_COIN",
       "ai_neighbours": 25,
       "ai_bullish_probability_30m": 0.1309,
-      "ai_bullish_probability_60m": 0.2025,
+      "ai_bullish_probability_60m": 0.2024,
       "ai_rank_score": 0.1512,
       "ai_market_risk_blocked": false,
       "global_expectancy_blocked": false,
@@ -180851,7 +180851,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 0.543,
       "price_idr": 10007.966085024,
-      "change_24h_pct": -3.209,
+      "change_24h_pct": -3.381,
       "change_7d_pct": -8.291,
       "change_30d_pct": -19.104,
       "trend_1h": "BEARISH",
@@ -183681,7 +183681,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:51:00+07:00",
+      "analyzed_at": "2026-12-26T22:53:02+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -183697,8 +183697,8 @@
       "ai_confidence": "LOW",
       "ai_model_source": "PER_COIN",
       "ai_neighbours": 25,
-      "ai_bullish_probability_30m": 0.3131,
-      "ai_bullish_probability_60m": 0.2261,
+      "ai_bullish_probability_30m": 0.313,
+      "ai_bullish_probability_60m": 0.226,
       "ai_rank_score": 0.245,
       "ai_market_risk_blocked": false,
       "global_expectancy_blocked": false,
@@ -183727,7 +183727,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 0.0798,
       "price_idr": 1470.7839660863997,
-      "change_24h_pct": -0.125,
+      "change_24h_pct": -0.375,
       "change_7d_pct": -10.826,
       "change_30d_pct": -31.298,
       "trend_1h": "BEARISH",
@@ -186551,7 +186551,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:50:57+07:00",
+      "analyzed_at": "2026-12-26T22:53:00+07:00",
       "coin_learning": {
         "closed_trades": 1,
         "win_rate_pct": 0.0,
@@ -186562,14 +186562,14 @@
       "learning_blocked": false,
       "ai_model_status": "READY",
       "ai_training_samples": 32,
-      "ai_win_probability": 0.1997,
-      "ai_bullish_probability_15m": 0.1997,
+      "ai_win_probability": 0.1998,
+      "ai_bullish_probability_15m": 0.1998,
       "ai_confidence": "LOW",
       "ai_model_source": "PER_COIN",
       "ai_neighbours": 25,
-      "ai_bullish_probability_30m": 0.1946,
+      "ai_bullish_probability_30m": 0.1947,
       "ai_bullish_probability_60m": 0.2489,
-      "ai_rank_score": 0.208,
+      "ai_rank_score": 0.2081,
       "ai_market_risk_blocked": false,
       "global_expectancy_blocked": false,
       "global_trade_expectancy_pct": 0.023,
@@ -186596,7 +186596,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 94.46,
       "price_idr": 1740980.6195052797,
-      "change_24h_pct": -0.053,
+      "change_24h_pct": -0.011,
       "change_7d_pct": -1.617,
       "change_30d_pct": 1.072,
       "trend_1h": "BEARISH",
@@ -189422,7 +189422,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:50:48+07:00",
+      "analyzed_at": "2026-12-26T22:52:52+07:00",
       "coin_learning": {
         "closed_trades": 2,
         "win_rate_pct": 100.0,
@@ -189467,7 +189467,7 @@
       "status": "WATCH",
       "price_usdt": 0.00136,
       "price_idr": 25.06599240448,
-      "change_24h_pct": 5.426,
+      "change_24h_pct": 4.651,
       "change_7d_pct": 10.833,
       "change_30d_pct": -13.636,
       "trend_1h": "NEUTRAL",
@@ -192293,7 +192293,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:50:52+07:00",
+      "analyzed_at": "2026-12-26T22:52:55+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -192304,14 +192304,14 @@
       "learning_blocked": false,
       "ai_model_status": "READY",
       "ai_training_samples": 12,
-      "ai_win_probability": 0.3583,
-      "ai_bullish_probability_15m": 0.3583,
+      "ai_win_probability": 0.3585,
+      "ai_bullish_probability_15m": 0.3585,
       "ai_confidence": "LOW",
       "ai_model_source": "PER_COIN",
       "ai_neighbours": 12,
       "ai_bullish_probability_30m": 0.2788,
-      "ai_bullish_probability_60m": 0.4062,
-      "ai_rank_score": 0.344,
+      "ai_bullish_probability_60m": 0.4064,
+      "ai_rank_score": 0.3442,
       "ai_market_risk_blocked": false,
       "global_expectancy_blocked": false,
       "global_trade_expectancy_pct": 0.023,
@@ -192336,7 +192336,7 @@
       "status": "WATCH",
       "price_usdt": 119.04,
       "price_idr": 2194011.57046272,
-      "change_24h_pct": -0.159,
+      "change_24h_pct": -0.402,
       "change_7d_pct": -2.678,
       "change_30d_pct": -21.066,
       "trend_1h": "BEARISH",
@@ -195160,7 +195160,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:51:11+07:00",
+      "analyzed_at": "2026-12-26T22:53:12+07:00",
       "coin_learning": {
         "closed_trades": 1,
         "win_rate_pct": 0.0,
@@ -195177,8 +195177,8 @@
       "ai_model_source": "PER_COIN",
       "ai_neighbours": 25,
       "ai_bullish_probability_30m": 0.066,
-      "ai_bullish_probability_60m": 0.3795,
-      "ai_rank_score": 0.1632,
+      "ai_bullish_probability_60m": 0.3794,
+      "ai_rank_score": 0.1631,
       "ai_market_risk_blocked": false,
       "global_expectancy_blocked": false,
       "global_trade_expectancy_pct": 0.023,
@@ -198027,7 +198027,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:51:18+07:00",
+      "analyzed_at": "2026-12-26T22:53:18+07:00",
       "coin_learning": {
         "closed_trades": 1,
         "win_rate_pct": 0.0,
@@ -198072,7 +198072,7 @@
       "status": "WATCH",
       "price_usdt": 0.1162,
       "price_idr": 2141.6678804415997,
-      "change_24h_pct": -1.358,
+      "change_24h_pct": -1.442,
       "change_7d_pct": -2.759,
       "change_30d_pct": -8.136,
       "trend_1h": "BEARISH",
@@ -200894,7 +200894,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:50:48+07:00",
+      "analyzed_at": "2026-12-26T22:52:52+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -200938,7 +200938,7 @@
       "status": "KANDIDAT REBOUND",
       "price_usdt": 0.2566,
       "price_idr": 4729.3629786688,
-      "change_24h_pct": 0.156,
+      "change_24h_pct": 0.117,
       "change_7d_pct": 0.273,
       "change_30d_pct": 5.977,
       "trend_1h": "NEUTRAL",
@@ -203763,7 +203763,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:50:45+07:00",
+      "analyzed_at": "2026-12-26T22:52:50+07:00",
       "coin_learning": {
         "closed_trades": 3,
         "win_rate_pct": 33.33,
@@ -203807,7 +203807,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 0.003065,
       "price_idr": 56.490637293919995,
-      "change_24h_pct": -0.584,
+      "change_24h_pct": -0.552,
       "change_7d_pct": 7.684,
       "change_30d_pct": 19.357,
       "trend_1h": "NEUTRAL",
@@ -206631,7 +206631,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:50:50+07:00",
+      "analyzed_at": "2026-12-26T22:52:54+07:00",
       "coin_learning": {
         "closed_trades": 1,
         "win_rate_pct": 0.0,
@@ -206674,7 +206674,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 2.212,
       "price_idr": 40769.099410816,
-      "change_24h_pct": 0.0,
+      "change_24h_pct": 0.045,
       "change_7d_pct": -6.479,
       "change_30d_pct": -27.566,
       "trend_1h": "NEUTRAL",
@@ -209496,7 +209496,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:50:37+07:00",
+      "analyzed_at": "2026-12-26T22:52:43+07:00",
       "coin_learning": {
         "closed_trades": 3,
         "win_rate_pct": 66.67,
@@ -209540,7 +209540,7 @@
       "status": "KANDIDAT REBOUND",
       "price_usdt": 0.00784,
       "price_idr": 144.49807386112,
-      "change_24h_pct": -13.436,
+      "change_24h_pct": -13.149,
       "change_7d_pct": 146.372,
       "change_30d_pct": 83.765,
       "trend_1h": "NEUTRAL",
@@ -212369,7 +212369,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:50:44+07:00",
+      "analyzed_at": "2026-12-26T22:52:49+07:00",
       "coin_learning": {
         "closed_trades": 1,
         "win_rate_pct": 0.0,
@@ -212386,8 +212386,8 @@
       "ai_model_source": "PER_COIN",
       "ai_neighbours": 25,
       "ai_bullish_probability_30m": 0.3892,
-      "ai_bullish_probability_60m": 0.345,
-      "ai_rank_score": 0.3647,
+      "ai_bullish_probability_60m": 0.3452,
+      "ai_rank_score": 0.3648,
       "ai_market_risk_blocked": false,
       "global_expectancy_blocked": false,
       "global_trade_expectancy_pct": 0.023,
@@ -212411,7 +212411,7 @@
       "status": "SETUP KUAT",
       "price_usdt": 0.0478,
       "price_idr": 880.9959095104,
-      "change_24h_pct": -21.85,
+      "change_24h_pct": -21.316,
       "change_7d_pct": 33.782,
       "change_30d_pct": 31.967,
       "trend_1h": "NEUTRAL",
@@ -215240,7 +215240,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:50:37+07:00",
+      "analyzed_at": "2026-12-26T22:52:43+07:00",
       "coin_learning": {
         "closed_trades": 2,
         "win_rate_pct": 50.0,
@@ -215251,14 +215251,14 @@
       "learning_blocked": false,
       "ai_model_status": "READY",
       "ai_training_samples": 37,
-      "ai_win_probability": 0.4996,
-      "ai_bullish_probability_15m": 0.4996,
+      "ai_win_probability": 0.4995,
+      "ai_bullish_probability_15m": 0.4995,
       "ai_confidence": "LOW",
       "ai_model_source": "PER_COIN",
       "ai_neighbours": 25,
-      "ai_bullish_probability_30m": 0.6971,
-      "ai_bullish_probability_60m": 0.2431,
-      "ai_rank_score": 0.5076,
+      "ai_bullish_probability_30m": 0.697,
+      "ai_bullish_probability_60m": 0.243,
+      "ai_rank_score": 0.5074,
       "ai_market_risk_blocked": false,
       "global_expectancy_blocked": false,
       "global_trade_expectancy_pct": 0.023,
@@ -215282,7 +215282,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 0.002012,
       "price_idr": 37.082924057216,
-      "change_24h_pct": -0.198,
+      "change_24h_pct": -0.149,
       "change_7d_pct": -0.295,
       "change_30d_pct": -11.941,
       "trend_1h": "NEUTRAL",
@@ -218106,7 +218106,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:51:15+07:00",
+      "analyzed_at": "2026-12-26T22:53:15+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -218151,7 +218151,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 157.29,
       "price_idr": 2898992.6068387195,
-      "change_24h_pct": -0.108,
+      "change_24h_pct": -0.222,
       "change_7d_pct": 2.656,
       "change_30d_pct": 87.554,
       "trend_1h": "NEUTRAL",
@@ -220973,7 +220973,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:51:19+07:00",
+      "analyzed_at": "2026-12-26T22:53:19+07:00",
       "coin_learning": {
         "closed_trades": 1,
         "win_rate_pct": 0.0,
@@ -221019,7 +221019,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 0.03217,
       "price_idr": 592.9213056265598,
-      "change_24h_pct": 11.918,
+      "change_24h_pct": 11.334,
       "change_7d_pct": 7.781,
       "change_30d_pct": -22.331,
       "trend_1h": "NEUTRAL",
@@ -223845,7 +223845,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:50:44+07:00",
+      "analyzed_at": "2026-12-26T22:52:49+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -223856,14 +223856,14 @@
       "learning_blocked": false,
       "ai_model_status": "READY",
       "ai_training_samples": 9,
-      "ai_win_probability": 0.3412,
-      "ai_bullish_probability_15m": 0.3412,
+      "ai_win_probability": 0.3413,
+      "ai_bullish_probability_15m": 0.3413,
       "ai_confidence": "LOW",
       "ai_model_source": "PER_COIN",
       "ai_neighbours": 9,
-      "ai_bullish_probability_30m": 0.3135,
-      "ai_bullish_probability_60m": 0.2905,
-      "ai_rank_score": 0.3227,
+      "ai_bullish_probability_30m": 0.3133,
+      "ai_bullish_probability_60m": 0.2907,
+      "ai_rank_score": 0.3228,
       "ai_market_risk_blocked": false,
       "global_expectancy_blocked": false,
       "global_trade_expectancy_pct": 0.023,
@@ -223890,7 +223890,7 @@
       "status": "WATCH",
       "price_usdt": 0.01348,
       "price_idr": 248.44821883263998,
-      "change_24h_pct": 2.588,
+      "change_24h_pct": 2.586,
       "change_7d_pct": 1.798,
       "change_30d_pct": -22.608,
       "trend_1h": "NEUTRAL",
@@ -226709,7 +226709,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:50:54+07:00",
+      "analyzed_at": "2026-12-26T22:52:58+07:00",
       "coin_learning": {
         "closed_trades": 1,
         "win_rate_pct": 100.0,
@@ -226752,7 +226752,7 @@
       "status": "KANDIDAT REBOUND",
       "price_usdt": 0.3499,
       "price_idr": 6448.9637811232,
-      "change_24h_pct": -1.074,
+      "change_24h_pct": -1.437,
       "change_7d_pct": -9.299,
       "change_30d_pct": -20.762,
       "trend_1h": "BEARISH",
@@ -229580,7 +229580,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:51:16+07:00",
+      "analyzed_at": "2026-12-26T22:53:17+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -229591,14 +229591,14 @@
       "learning_blocked": false,
       "ai_model_status": "READY",
       "ai_training_samples": 35,
-      "ai_win_probability": 0.1879,
-      "ai_bullish_probability_15m": 0.1879,
+      "ai_win_probability": 0.188,
+      "ai_bullish_probability_15m": 0.188,
       "ai_confidence": "LOW",
       "ai_model_source": "PER_COIN",
       "ai_neighbours": 25,
       "ai_bullish_probability_30m": 0.1109,
-      "ai_bullish_probability_60m": 0.2821,
-      "ai_rank_score": 0.1836,
+      "ai_bullish_probability_60m": 0.2822,
+      "ai_rank_score": 0.1837,
       "ai_market_risk_blocked": false,
       "global_expectancy_blocked": false,
       "global_trade_expectancy_pct": 0.023,
@@ -229626,7 +229626,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 0.1461,
       "price_idr": 2692.7510958047997,
-      "change_24h_pct": -6.154,
+      "change_24h_pct": -5.848,
       "change_7d_pct": -29.032,
       "change_30d_pct": -25.116,
       "trend_1h": "BEARISH",
@@ -232453,7 +232453,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:51:07+07:00",
+      "analyzed_at": "2026-12-26T22:53:09+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -232499,7 +232499,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 0.001028,
       "price_idr": 18.946941317504,
-      "change_24h_pct": -1.438,
+      "change_24h_pct": -1.244,
       "change_7d_pct": 15.778,
       "change_30d_pct": 19.02,
       "trend_1h": "BEARISH",
@@ -235325,7 +235325,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:51:00+07:00",
+      "analyzed_at": "2026-12-26T22:53:03+07:00",
       "coin_learning": {
         "closed_trades": 2,
         "win_rate_pct": 100.0,
@@ -235341,9 +235341,9 @@
       "ai_confidence": "LOW",
       "ai_model_source": "PER_COIN",
       "ai_neighbours": 25,
-      "ai_bullish_probability_30m": 0.4776,
+      "ai_bullish_probability_30m": 0.4777,
       "ai_bullish_probability_60m": 0.4428,
-      "ai_rank_score": 0.4264,
+      "ai_rank_score": 0.4265,
       "ai_market_risk_blocked": false,
       "global_expectancy_blocked": false,
       "global_trade_expectancy_pct": 0.023,
@@ -235370,7 +235370,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 0.0409,
       "price_idr": 753.8228598111999,
-      "change_24h_pct": -1.208,
+      "change_24h_pct": -2.85,
       "change_7d_pct": -4.255,
       "change_30d_pct": 42.606,
       "trend_1h": "BEARISH",
@@ -238198,7 +238198,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:51:11+07:00",
+      "analyzed_at": "2026-12-26T22:53:12+07:00",
       "coin_learning": {
         "closed_trades": 1,
         "win_rate_pct": 0.0,
@@ -238209,14 +238209,14 @@
       "learning_blocked": false,
       "ai_model_status": "READY",
       "ai_training_samples": 38,
-      "ai_win_probability": 0.1903,
-      "ai_bullish_probability_15m": 0.1903,
+      "ai_win_probability": 0.1901,
+      "ai_bullish_probability_15m": 0.1901,
       "ai_confidence": "LOW",
       "ai_model_source": "PER_COIN",
       "ai_neighbours": 25,
-      "ai_bullish_probability_30m": 0.2732,
+      "ai_bullish_probability_30m": 0.2728,
       "ai_bullish_probability_60m": 0.1201,
-      "ai_rank_score": 0.2011,
+      "ai_rank_score": 0.2009,
       "ai_market_risk_blocked": false,
       "global_expectancy_blocked": false,
       "global_trade_expectancy_pct": 0.023,
@@ -238244,7 +238244,7 @@
       "status": "WATCH",
       "price_usdt": 0.1062,
       "price_idr": 1957.3591127615998,
-      "change_24h_pct": 0.283,
+      "change_24h_pct": 0.0,
       "change_7d_pct": -2.557,
       "change_30d_pct": -5.659,
       "trend_1h": "BEARISH",
@@ -241066,7 +241066,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:50:48+07:00",
+      "analyzed_at": "2026-12-26T22:52:53+07:00",
       "coin_learning": {
         "closed_trades": 1,
         "win_rate_pct": 100.0,
@@ -241082,7 +241082,7 @@
       "ai_confidence": "LOW",
       "ai_model_source": "PER_COIN",
       "ai_neighbours": 25,
-      "ai_bullish_probability_30m": 0.2146,
+      "ai_bullish_probability_30m": 0.2147,
       "ai_bullish_probability_60m": 0.1279,
       "ai_rank_score": 0.1528,
       "ai_market_risk_blocked": false,
@@ -241110,7 +241110,7 @@
       "status": "KANDIDAT REBOUND",
       "price_usdt": 0.1549,
       "price_idr": 2854.9428113632,
-      "change_24h_pct": -1.589,
+      "change_24h_pct": -1.461,
       "change_7d_pct": -29.973,
       "change_30d_pct": -45.915,
       "trend_1h": "BEARISH",
@@ -243936,7 +243936,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:50:51+07:00",
+      "analyzed_at": "2026-12-26T22:52:56+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -243981,7 +243981,7 @@
       "status": "WATCH",
       "price_usdt": 0.02417,
       "price_idr": 445.47429148256,
-      "change_24h_pct": -5.102,
+      "change_24h_pct": -5.255,
       "change_7d_pct": -6.517,
       "change_30d_pct": -49.433,
       "trend_1h": "BEARISH",
@@ -246806,7 +246806,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:50:59+07:00",
+      "analyzed_at": "2026-12-26T22:53:02+07:00",
       "coin_learning": {
         "closed_trades": 2,
         "win_rate_pct": 0.0,
@@ -246850,7 +246850,7 @@
       "status": "WATCH",
       "price_usdt": 3.15e-06,
       "price_idr": 0.05805726181919999,
-      "change_24h_pct": -1.25,
+      "change_24h_pct": -1.254,
       "change_7d_pct": -4.242,
       "change_30d_pct": -12.948,
       "trend_1h": "BEARISH",
@@ -249672,7 +249672,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:51:05+07:00",
+      "analyzed_at": "2026-12-26T22:53:07+07:00",
       "coin_learning": {
         "closed_trades": 1,
         "win_rate_pct": 0.0,
@@ -249716,7 +249716,7 @@
       "status": "SETUP KUAT",
       "price_usdt": 0.03735,
       "price_idr": 688.3932472847999,
-      "change_24h_pct": -0.797,
+      "change_24h_pct": -1.008,
       "change_7d_pct": -2.822,
       "change_30d_pct": -21.837,
       "trend_1h": "BEARISH",
@@ -252548,7 +252548,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:51:08+07:00",
+      "analyzed_at": "2026-12-26T22:53:10+07:00",
       "coin_learning": {
         "closed_trades": 1,
         "win_rate_pct": 0.0,
@@ -252559,14 +252559,14 @@
       "learning_blocked": false,
       "ai_model_status": "READY",
       "ai_training_samples": 40,
-      "ai_win_probability": 0.2863,
-      "ai_bullish_probability_15m": 0.2863,
+      "ai_win_probability": 0.2864,
+      "ai_bullish_probability_15m": 0.2864,
       "ai_confidence": "LOW",
       "ai_model_source": "PER_COIN",
       "ai_neighbours": 25,
       "ai_bullish_probability_30m": 0.3932,
       "ai_bullish_probability_60m": 0.2571,
-      "ai_rank_score": 0.3125,
+      "ai_rank_score": 0.3126,
       "ai_market_risk_blocked": false,
       "global_expectancy_blocked": false,
       "global_trade_expectancy_pct": 0.023,
@@ -252593,7 +252593,7 @@
       "status": "WATCH",
       "price_usdt": 5.727,
       "price_idr": 105553.631250336,
-      "change_24h_pct": -2.998,
+      "change_24h_pct": -3.113,
       "change_7d_pct": -6.363,
       "change_30d_pct": -13.032,
       "trend_1h": "BEARISH",
@@ -255418,7 +255418,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:50:46+07:00",
+      "analyzed_at": "2026-12-26T22:52:51+07:00",
       "coin_learning": {
         "closed_trades": 2,
         "win_rate_pct": 50.0,
@@ -255463,7 +255463,7 @@
       "status": "WATCH",
       "price_usdt": 0.1272,
       "price_idr": 2344.4075248895997,
-      "change_24h_pct": -1.776,
+      "change_24h_pct": -1.773,
       "change_7d_pct": -4.501,
       "change_30d_pct": -14.391,
       "trend_1h": "BEARISH",
@@ -258286,7 +258286,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:50:41+07:00",
+      "analyzed_at": "2026-12-26T22:52:47+07:00",
       "coin_learning": {
         "closed_trades": 1,
         "win_rate_pct": 0.0,
@@ -261152,7 +261152,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:50:41+07:00",
+      "analyzed_at": "2026-12-26T22:52:47+07:00",
       "coin_learning": {
         "closed_trades": 2,
         "win_rate_pct": 50.0,
@@ -261197,7 +261197,7 @@
       "status": "WATCH",
       "price_usdt": 60.05,
       "price_idr": 1106774.1499183998,
-      "change_24h_pct": -1.331,
+      "change_24h_pct": -1.363,
       "change_7d_pct": -0.595,
       "change_30d_pct": -15.338,
       "trend_1h": "BEARISH",
@@ -264018,7 +264018,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:50:35+07:00",
+      "analyzed_at": "2026-12-26T22:52:41+07:00",
       "coin_learning": {
         "closed_trades": 2,
         "win_rate_pct": 50.0,
@@ -264063,7 +264063,7 @@
       "status": "WATCH",
       "price_usdt": 0.752,
       "price_idr": 13860.019329535999,
-      "change_24h_pct": -1.573,
+      "change_24h_pct": -1.442,
       "change_7d_pct": -3.954,
       "change_30d_pct": -13.844,
       "trend_1h": "BEARISH",
@@ -266884,7 +266884,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:50:57+07:00",
+      "analyzed_at": "2026-12-26T22:53:00+07:00",
       "coin_learning": {
         "closed_trades": 3,
         "win_rate_pct": 33.33,
@@ -266901,7 +266901,7 @@
       "ai_model_source": "PER_COIN",
       "ai_neighbours": 25,
       "ai_bullish_probability_30m": 0.2461,
-      "ai_bullish_probability_60m": 0.4215,
+      "ai_bullish_probability_60m": 0.4214,
       "ai_rank_score": 0.2405,
       "ai_market_risk_blocked": false,
       "global_expectancy_blocked": false,
@@ -266928,7 +266928,7 @@
       "status": "WATCH",
       "price_usdt": 1.413,
       "price_idr": 26042.828873183997,
-      "change_24h_pct": -2.35,
+      "change_24h_pct": -2.277,
       "change_7d_pct": -7.208,
       "change_30d_pct": -28.916,
       "trend_1h": "BEARISH",
@@ -269750,7 +269750,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:51:02+07:00",
+      "analyzed_at": "2026-12-26T22:53:05+07:00",
       "coin_learning": {
         "closed_trades": 1,
         "win_rate_pct": 0.0,
@@ -269794,7 +269794,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 0.1466,
       "price_idr": 2701.9665341888,
-      "change_24h_pct": -9.644,
+      "change_24h_pct": -9.711,
       "change_7d_pct": 38.224,
       "change_30d_pct": 25.552,
       "trend_1h": "BEARISH",
@@ -272616,7 +272616,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:51:06+07:00",
+      "analyzed_at": "2026-12-26T22:53:07+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -272662,7 +272662,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 0.5698,
       "price_idr": 10501.913582406398,
-      "change_24h_pct": -2.028,
+      "change_24h_pct": -2.06,
       "change_7d_pct": -6.014,
       "change_30d_pct": -14.329,
       "trend_1h": "BEARISH",
@@ -275486,7 +275486,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:50:40+07:00",
+      "analyzed_at": "2026-12-26T22:52:46+07:00",
       "coin_learning": {
         "closed_trades": 2,
         "win_rate_pct": 50.0,
@@ -275533,7 +275533,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 9.96e-05,
       "price_idr": 1.8357153260927996,
-      "change_24h_pct": -4.139,
+      "change_24h_pct": -4.042,
       "change_7d_pct": 1.119,
       "change_30d_pct": -19.449,
       "trend_1h": "BEARISH",
@@ -278359,7 +278359,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:51:08+07:00",
+      "analyzed_at": "2026-12-26T22:53:09+07:00",
       "coin_learning": {
         "closed_trades": 0,
         "win_rate_pct": null,
@@ -278406,7 +278406,7 @@
       "status": "KANDIDAT REBOUND",
       "price_usdt": 0.04011,
       "price_idr": 739.26246716448,
-      "change_24h_pct": -5.334,
+      "change_24h_pct": -5.119,
       "change_7d_pct": -27.312,
       "change_30d_pct": -61.141,
       "trend_1h": "BEARISH",
@@ -281232,7 +281232,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:51:18+07:00",
+      "analyzed_at": "2026-12-26T22:53:18+07:00",
       "coin_learning": {
         "closed_trades": 2,
         "win_rate_pct": 50.0,
@@ -281243,14 +281243,14 @@
       "learning_blocked": false,
       "ai_model_status": "READY",
       "ai_training_samples": 23,
-      "ai_win_probability": 0.4071,
-      "ai_bullish_probability_15m": 0.4071,
+      "ai_win_probability": 0.407,
+      "ai_bullish_probability_15m": 0.407,
       "ai_confidence": "LOW",
       "ai_model_source": "PER_COIN",
       "ai_neighbours": 23,
       "ai_bullish_probability_30m": 0.5107,
-      "ai_bullish_probability_60m": 0.3146,
-      "ai_rank_score": 0.4197,
+      "ai_bullish_probability_60m": 0.3145,
+      "ai_rank_score": 0.4196,
       "ai_market_risk_blocked": false,
       "global_expectancy_blocked": false,
       "global_trade_expectancy_pct": 0.023,
@@ -281277,7 +281277,7 @@
       "status": "AKUMULASI AWAL",
       "price_usdt": 0.000866,
       "price_idr": 15.961139281087998,
-      "change_24h_pct": -4.626,
+      "change_24h_pct": -4.51,
       "change_7d_pct": -13.772,
       "change_30d_pct": -35.038,
       "trend_1h": "BEARISH",
@@ -284103,7 +284103,7 @@
           ]
         ]
       },
-      "analyzed_at": "2026-12-26T22:51:17+07:00",
+      "analyzed_at": "2026-12-26T22:53:17+07:00",
       "coin_learning": {
         "closed_trades": 2,
         "win_rate_pct": 0.0,
@@ -284119,9 +284119,9 @@
       "ai_confidence": "LOW",
       "ai_model_source": "PER_COIN",
       "ai_neighbours": 25,
-      "ai_bullish_probability_30m": 0.4397,
-      "ai_bullish_probability_60m": 0.2075,
-      "ai_rank_score": 0.2458,
+      "ai_bullish_probability_30m": 0.4396,
+      "ai_bullish_probability_60m": 0.2387,
+      "ai_rank_score": 0.252,
       "ai_market_risk_blocked": false,
       "global_expectancy_blocked": false,
       "global_trade_expectancy_pct": 0.023,
