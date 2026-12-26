@@ -73,12 +73,17 @@ const symbols=[...new Set([...Object.keys(groups),...Object.keys(pend)])].sort()
 document.getElementById('aiDateSummary').textContent=labelled.length+' sampel terlabel · '+pending.length+' pending · win rate forward net '+(labelled.length?number(allWins/labelled.length*100):'0')+'% (pending tidak dihitung).';
 document.getElementById('coinLearning').innerHTML=symbols.length?symbols.map(sym=>{const g=groups[sym]||{n:0,w:0,l:0,net:0},p=pend[sym]||0;return '<tr><td><b>'+sym+'</b></td><td>'+g.n+'</td><td class="positive">'+g.w+'</td><td class="negative">'+g.l+'</td><td>'+(g.n?number(g.w/g.n*100)+'%':'—')+'</td><td>'+(g.n?number(g.net/g.n,4)+'%':'—')+'</td><td>'+p+'</td></tr>'}).join(''):empty(7,'Tidak ada sampel AI pada rentang tanggal ini.');
 const aiRows=[...labelled.map(s=>({record_type:'LABELLED',...s,features:JSON.stringify(s.features||{})})),...pending.map(s=>({record_type:'PENDING',...s,features:JSON.stringify(s.features||{})}))];document.getElementById('downloadAiCsv').onclick=()=>downloadCsv('ai-learning_'+af+'_sd_'+(at||'terbaru')+'.csv',aiRows);}
-let activeTf="5m";
-function drawPriceChart(){
+let activeTf="5m",chartData=null,chartLoadPromise=null;
+async function drawPriceChart(){
  const canvas=document.getElementById("priceChart");if(!canvas||!signalData)return;
  const symbol=document.getElementById("chartSymbol")?.value||"";
- const signal=(signalData.signals||[]).find(x=>x.symbol===symbol)|| (signalData.signals||[]).find(x=>x.chart);
- const rows=signal?.chart?.[activeTf]||[];const ctx=canvas.getContext("2d");
+ const signal=(signalData.signals||[]).find(x=>x.symbol===symbol);
+ if(!chartData){
+  document.getElementById("chartSummary").textContent="Memuat data grafik hanya saat diminta…";
+  if(!chartLoadPromise)chartLoadPromise=getJSON("./data/charts.json").then(data=>{chartData=data;}).finally(()=>{chartLoadPromise=null;});
+  try{await chartLoadPromise}catch(e){document.getElementById("chartSummary").textContent="Grafik gagal dimuat: "+e.message;return}
+ }
+ const rows=chartData?.[symbol]?.[activeTf]||[];const ctx=canvas.getContext("2d");
  const dpr=window.devicePixelRatio||1,w=canvas.clientWidth||1000,h=340;canvas.width=w*dpr;canvas.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
  if(!rows.length){ctx.fillStyle="#64748b";ctx.font="14px system-ui";ctx.fillText("Data grafik belum tersedia untuk pair ini.",20,35);return}
  const left=62,right=18,top=18,priceBottom=245,volTop=270,bottom=315,plotW=w-left-right;
@@ -95,14 +100,14 @@ function drawPriceChart(){
 }
 function setupChartControls(){
  const select=document.getElementById("chartSymbol");if(!select||!signalData)return;
- const choices=(signalData.signals||[]).filter(s=>s.chart),old=select.value;
- select.innerHTML=choices.map(s=>"<option value=\""+s.symbol+"\">"+s.symbol+" · MTF "+number(s.v17_score,0)+"</option>").join("")||"<option value=\"\">Belum ada grafik</option>";
+ const choices=signalData.signals||[],old=select.value;
+ select.innerHTML=choices.map(s=>"<option value=\""+s.symbol+"\">"+s.symbol+" · MTF "+number(s.v17_score,0)+"</option>").join("")||"<option value=\"\">Belum ada pair</option>";
  if(choices.some(s=>s.symbol===old))select.value=old;
  select.onchange=drawPriceChart;
  document.querySelectorAll("[data-tf]").forEach(btn=>{btn.onclick=()=>{activeTf=btn.dataset.tf;document.querySelectorAll("[data-tf]").forEach(b=>b.classList.toggle("active",b===btn));drawPriceChart()}});
- drawPriceChart();
+ const canvas=document.getElementById("priceChart");if(canvas){const ctx=canvas.getContext("2d");ctx.clearRect(0,0,canvas.width,canvas.height);ctx.fillStyle="#64748b";ctx.font="14px system-ui";ctx.fillText("Pilih pair atau timeframe untuk memuat grafik.",20,35);}
 }
-let walletData=null, signalData=null, learningData=null, livePrices={}, liveChanges={}, ws=null, reconnectTimer=null, lastLiveAt=null;
+let walletData=null, signalData=null, learningData=null, learningLoadPromise=null, livePrices={}, liveChanges={}, ws=null, reconnectTimer=null, lastLiveAt=null;
 let socketSymbols='';
 function setLiveStatus(ok,msg){const el=document.getElementById('liveStatus');el.textContent=ok?'BINANCE LIVE':'BINANCE DISCONNECTED';el.className='pill '+(ok?'live':'offline');document.getElementById('liveUpdated').textContent=msg||''}
 function connectBinance(){
@@ -206,16 +211,21 @@ async function render(){try{
  document.getElementById('nextScan').textContent='Perkiraan scan berikutnya: '+wibDateTime(nextAt)+' (WIB) · jadwal dapat terlambat jika GitHub Actions antre.';
  document.getElementById('positionCount').textContent=(w.positions||[]).length+' posisi';
  document.getElementById('signalTime').textContent='Scan: '+wibDateTime(sd.generated_at);
- if(learningData) renderLearningData(learningData,sd);
+ if(learningData){renderLearningData(learningData,sd);renderHistoryPanels();}
  else {
-  document.getElementById('aiStatus').textContent='Memuat data AI Learning di latar belakang…';
-  document.getElementById('coinLearning').innerHTML=empty(13,'Data AI Learning sedang dimuat; dashboard utama sudah aktif.');
-  if(!learningLoadPromise){
-   learningLoadPromise=getJSON('./data/learning.json').then(ld=>{learningData=ld;renderLearningData(ld,signalData);}).catch(e=>{document.getElementById('aiStatus').textContent='AI Learning belum termuat: '+e.message;}).finally(()=>{learningLoadPromise=null;});
-  }
+  document.getElementById('aiStatus').textContent='Data AI Learning dimuat saat bagian ini dibuka.';
+  document.getElementById('coinLearning').innerHTML=empty(13,'AI Learning belum dimuat. Gulir ke bagian ini untuk memuat data lengkap.');
  }
- if(learningData) renderHistoryPanels();
  setupChartControls();renderLiveValues();connectBinance();
  }catch(e){document.getElementById('error').textContent='Gagal memuat data: '+e.message+'. Pastikan workflow GitHub Actions berhasil.'}}
+function loadLearningData(){
+ if(learningData||learningLoadPromise)return learningLoadPromise;
+ document.getElementById('aiStatus').textContent='Memuat data AI Learning…';
+ learningLoadPromise=getJSON('./data/learning.json').then(ld=>{learningData=ld;renderLearningData(ld,signalData);renderHistoryPanels();}).catch(e=>{document.getElementById('aiStatus').textContent='AI Learning gagal dimuat: '+e.message;}).finally(()=>{learningLoadPromise=null;});
+ return learningLoadPromise;
+}
+const aiSection=document.getElementById('coinLearning')?.closest('section');
+if(aiSection&&'IntersectionObserver'in window){const aiObserver=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){loadLearningData();aiObserver.disconnect()}},{rootMargin:'250px'});aiObserver.observe(aiSection);}
+else if(aiSection){window.addEventListener('scroll',()=>{if(aiSection.getBoundingClientRect().top<window.innerHeight+250)loadLearningData()},{once:true,passive:true});}
 ['tradeDateFrom','tradeDateTo','aiDateFrom','aiDateTo'].forEach(id=>document.getElementById(id).addEventListener('change',renderHistoryPanels));render();setInterval(render,60000);
 </script></body></html>
