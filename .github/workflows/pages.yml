@@ -5,8 +5,7 @@ on:
     branches:
       - main
     paths:
-      - "public/**"
-      - "data/**"
+      - "public/index.html"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 
