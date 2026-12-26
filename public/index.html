@@ -34,11 +34,15 @@ h2{font-size:18px;margin:0}.pill{display:inline-block;border-radius:999px;paddin
 <section class="section card"><div class="section-head"><h2>Grafik Multi-Timeframe Binance</h2><span class="pill">Candle selesai · 5m / 15m / 1H</span></div><div class="chart-tools"><select id="chartSymbol" aria-label="Pilih koin"><option>Memuat pair…</option></select><button type="button" class="active" data-tf="5m">5m</button><button type="button" data-tf="15m">15m</button><button type="button" data-tf="1h">1H</button></div><div class="chart-frame"><canvas id="priceChart" width="1100" height="380"></canvas></div><div class="chart-legend"><span style="color:#2563eb">EMA 20</span><span style="color:#d97706">EMA 50</span><span style="color:#8b5cf6">EMA 200</span><span style="color:#0a9b70">Bullish candle</span><span style="color:#d94841">Bearish candle</span></div><p class="sub" id="chartSummary">Pilih koin untuk melihat struktur tren, volume, dan EMA.</p></section>
 <section class="section card"><div class="section-head"><h2>Sinyal Terbaru</h2><span class="pill" id="signalTime">—</span></div>
 <div class="table-wrap"><table class="table"><thead><tr><th>Pair</th><th>Keputusan V21</th><th>Skor MTF</th><th>Tren 1H / 15m</th><th>Harga Live IDR</th><th>RSI 15m</th><th>AI 15/30/60m</th></tr></thead><tbody id="signals"></tbody></table></div></section>
-<section class="section card"><div class="section-head"><h2>AI Learning per Koin</h2><span class="pill">Sampel historis terlabel</span></div>
+<section class="section card"><div class="section-head"><h2>Top 10 Crypto Gain 24H</h2><span class="pill">Binance Spot USDT</span></div><p class="sub">10 koin dengan kenaikan 24 jam tertinggi. AI mempelajari hasil lanjutan 15/30/60 menit setelah koin masuk daftar; probabilitas belum ditampilkan jika sampel belum cukup.</p><div class="table-wrap"><table class="table"><thead><tr><th>#</th><th>Pair</th><th>Gain 24H</th><th>Harga USDT</th><th>Tren 1H / 15m</th><th>AI bullish 15m</th><th>Sampel AI</th></tr></thead><tbody id="topGainers24h"></tbody></table></div></section>
+<section class="section card"><div class="section-head"><h2>Top 10 Crypto Gain 1H</h2><span class="pill">Dari candle 5m selesai</span></div><p class="sub">10 koin dengan kenaikan 1 jam tertinggi, dihitung dari candle 5 menit yang sudah selesai. AI mempelajari apakah momentum berlanjut atau berbalik.</p><div class="table-wrap"><table class="table"><thead><tr><th>#</th><th>Pair</th><th>Gain 1H</th><th>Harga USDT</th><th>Tren 1H / 15m</th><th>AI bullish 15m</th><th>Sampel AI</th></tr></thead><tbody id="topGainers1h"></tbody></table></div></section>
+<section class="section card"><div class="section-head"><h2>AI Learning per Koin</h2><div class="chart-tools"><span class="pill">Sampel historis terlabel</span><button type="button" id="toggleAiLearning" aria-expanded="true">Sembunyikan</button></div></div>
+<div id="aiLearningContent">
 <p class="sub" id="aiStatus">AI learning memakai hasil forward net dari observasi pasar; data pending belum dihitung sebagai win atau loss.</p>
 <div class="chart-tools" style="margin:10px 0"><label>Dari <input type="date" id="aiDateFrom" value="2026-12-25"></label><label>Sampai <input type="date" id="aiDateTo" value="2026-12-26"></label><button type="button" id="downloadAiCsv">Download CSV AI Learning</button></div>
 <div class="sub" id="aiDateSummary"></div>
-<p class="sub">Keterangan: BELUM ADA TRADE = belum ada transaksi ditutup; N/A = metrik belum bisa dihitung. AI Sampel dan AI Bullish berasal dari observasi pasar, bukan transaksi paper. Geser tabel ke kanan untuk melihat seluruh 13 kolom.</p><div class="table-wrap"><table class="table learning-table"><thead><tr><th>Pair</th><th>Trade selesai</th><th>Win</th><th>Loss</th><th>Win rate</th><th>Avg win</th><th>Avg loss</th><th>Expectancy</th><th>Profit factor</th><th>Net PnL IDR</th><th>AI sampel 15m</th><th>AI bullish 15m</th><th>Status</th></tr></thead><tbody id="coinLearning"></tbody></table></div></section>
+<p class="sub">Keterangan: BELUM ADA TRADE = belum ada transaksi ditutup; N/A = metrik belum bisa dihitung. AI Sampel dan AI Bullish berasal dari observasi pasar, bukan transaksi paper. Geser tabel ke kanan untuk melihat seluruh 13 kolom.</p><div class="table-wrap"><table class="table learning-table"><thead><tr><th>Pair</th><th>Trade selesai</th><th>Win</th><th>Loss</th><th>Win rate</th><th>Avg win</th><th>Avg loss</th><th>Expectancy</th><th>Profit factor</th><th>Net PnL IDR</th><th>AI sampel 15m</th><th>AI bullish 15m</th><th>Status</th></tr></thead><tbody id="coinLearning"></tbody></table></div>
+</div></section>
 <section class="section card"><div class="section-head"><h2>Riwayat Trade Terakhir</h2><span class="pill">Trade ditutup</span></div>
 <div class="chart-tools" style="margin:10px 0"><label>Dari <input type="date" id="tradeDateFrom" value="2026-12-25"></label><label>Sampai <input type="date" id="tradeDateTo" value="2026-12-26"></label><button type="button" id="downloadTradesCsv">Download CSV Trade</button></div>
 <div class="sub" id="tradeDateSummary"></div>
@@ -185,6 +189,18 @@ function renderLiveValues(){
   return '<tr><td><b>'+s.symbol+'</b></td><td><span class="pill '+(s.v17_entry_ready?'strong':'')+'">'+(s.v17_entry_ready?'BUY':'WAIT')+'</span></td><td>'+number(s.v17_score,0)+'/100</td><td>'+(s.trend_1h||'—')+' / '+(s.trend_15m||'—')+'</td><td>'+money(priceIdr)+'</td><td>'+number(s.rsi_15m,1)+'</td><td>'+ai+'</td></tr>';
  }).join(''):empty(7,'Belum ada sinyal.');
 }
+function renderGainers(sd){
+ const rows=sd?.signals||[];
+ const make=(kind)=>rows.slice().sort((a,b)=>Number(b[kind==="24h"?"change_24h_pct":"return_1h_pct"]??-Infinity)-Number(a[kind==="24h"?"change_24h_pct":"return_1h_pct"]??-Infinity)).slice(0,10);
+ const renderRows=(items,kind)=>items.length?items.map((s,i)=>{
+  const gain=Number(s[kind==="24h"?"change_24h_pct":"return_1h_pct"]||0);
+  const prob=s[kind==="24h"?"ai_gain24h_probability_15m":"ai_gain1h_probability_15m"];
+  const samples=Number(s[kind==="24h"?"ai_gain24h_samples":"ai_gain1h_samples"]||0);
+  return '<tr><td>'+(i+1)+'</td><td><b>'+s.symbol+'</b></td><td class="'+cls(gain)+'">'+(gain>=0?'+':'')+number(gain,2)+'%</td><td>'+number(s.price_usdt,10)+'</td><td>'+(s.trend_1h||'—')+' / '+(s.trend_15m||'—')+'</td><td>'+(prob==null?'Mengumpulkan data':number(Number(prob)*100,1)+'%')+'</td><td>'+samples+'</td></tr>';
+ }).join(''):empty(7,'Data ranking belum tersedia.');
+ document.getElementById('topGainers24h').innerHTML=renderRows(make("24h"),"24h");
+ document.getElementById('topGainers1h').innerHTML=renderRows(make("1h"),"1h");
+}
 let learningLoadPromise=null;
 function renderLearningData(ld,sd){
  const trackedCoins=new Set(ld.ai_learning_summary?.tracked_symbols||[]);const coinRows=Object.entries(ld.symbol_performance||{}).filter(([symbol,v])=>Number(v.closed_trades||0)>0||trackedCoins.has(symbol));
@@ -213,7 +229,7 @@ function renderLearningData(ld,sd){
 }
 async function render(){try{
  const [w,sd]=await Promise.all([getJSON('./data/wallet.json'),getJSON('./data/signals.json')]);
- walletData=w;signalData=sd;const x=w.last_run||{};
+ walletData=w;signalData=sd;renderGainers(sd);const x=w.last_run||{};
  document.getElementById('cash').textContent=money(x.cash_idr??w.cash_idr);
  document.getElementById('winrate').textContent=number(x.win_rate_pct)+'%';
  document.getElementById('tradeCount').textContent=(x.closed_trades||0)+' trade selesai';
@@ -238,6 +254,8 @@ function loadLearningData(){
  learningLoadPromise=getJSON('./data/learning.json').then(ld=>{learningData=ld;renderLearningData(ld,signalData);renderHistoryPanels();}).catch(e=>{document.getElementById('aiStatus').textContent='AI Learning gagal dimuat: '+e.message+' · mencoba ulang otomatis 30 detik lagi';setTimeout(()=>{if(!learningData)loadLearningData()},30000);}).finally(()=>{learningLoadPromise=null;});
  return learningLoadPromise;
 }
+const aiToggle=document.getElementById('toggleAiLearning'),aiContent=document.getElementById('aiLearningContent');
+if(aiToggle&&aiContent){aiToggle.onclick=()=>{const hidden=aiContent.hidden;aiContent.hidden=!hidden;aiToggle.textContent=hidden?'Sembunyikan':'Tampilkan';aiToggle.setAttribute('aria-expanded',String(hidden));};}
 const aiSection=document.getElementById('coinLearning')?.closest('section');
 if(aiSection&&'IntersectionObserver'in window){const aiObserver=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){loadLearningData();aiObserver.disconnect()}},{rootMargin:'250px'});aiObserver.observe(aiSection);}
 else if(aiSection){window.addEventListener('scroll',()=>{if(aiSection.getBoundingClientRect().top<window.innerHeight+250)loadLearningData()},{once:true,passive:true});}
