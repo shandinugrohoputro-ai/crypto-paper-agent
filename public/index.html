@@ -143,13 +143,19 @@ function renderLiveValues(){
   const entry=Number(p.entry_price_usdt||0),qty=Number(p.quantity||0);
   const pnlIdr=qty*live*rate*(1-cost)-Number(p.entry_total_idr||qty*entry*rate);
   const pnlPct=Number(p.entry_total_idr||qty*entry*rate)?(pnlIdr/Number(p.entry_total_idr||qty*entry*rate))*100:0;
-  marketValue+=qty*live*rate*(1-cost);\n  openUnrealizedPnl+=pnlIdr;
+  marketValue+=qty*live*rate*(1-cost);
+  openUnrealizedPnl+=pnlIdr;
   positionHtml+=`<tr><td><b>${p.symbol}</b></td><td>${wibDateTime(p.opened_at)}</td><td>${number(entry,8)}</td><td>${number(live,8)}</td><td>${number(qty,6)}</td><td>${money(p.allocation_idr??p.entry_total_idr)}</td><td class="${cls(pnlIdr)}">${money(pnlIdr)} (${pnlPct>=0?'+':''}${number(pnlPct)}%)</td><td>${p.momentum_state||'MENUNGGU DATA'}${p.momentum_weak_since?' <small>· '+wibDateTime(p.momentum_weak_since)+'</small>':''}</td><td>${number(p.active_stop_loss_usdt??p.stop_loss_usdt,8)}${p.trailing_active?' <small style="color:#0a7">TRAIL</small>':''}</td><td>${signalData.assumptions?.fixed_take_profit_enabled===false?"TRAIL ONLY":number(p.take_profit_usdt,8)}</td></tr>`;
  }
  document.getElementById('positions').innerHTML=positions.length?positionHtml:empty(10,'Belum ada posisi aktif.');
  const cash=Number(w.cash_idr??x.cash_idr??0),equity=cash+marketValue;
  const initial=Number(w.initial_cash_idr||x.initial_cash_idr||x.equity_idr-(x.total_pnl_idr||0)||0);
- const pnl=equity-initial,pct=initial?100*pnl/initial:0;\n const todayKey=dateKeyWib(new Date());\n const realizedToday=(w.trades||[]).filter(t=>dateKeyWib(t.closed_at)===todayKey).reduce((sum,t)=>sum+Number(t.pnl_idr||0),0);\n const pnlToday=realizedToday+openUnrealizedPnl;\n const todayEl=document.getElementById('pnlToday');todayEl.textContent=money(pnlToday);todayEl.className='metric '+cls(pnlToday);\n document.getElementById('pnlTodayDetail').textContent='Realisasi '+money(realizedToday)+' · Aktif '+money(openUnrealizedPnl)+' · '+todayKey+' WIB';
+ const pnl=equity-initial,pct=initial?100*pnl/initial:0;
+ const todayKey=dateKeyWib(new Date());
+ const realizedToday=(w.trades||[]).filter(t=>dateKeyWib(t.closed_at)===todayKey).reduce((sum,t)=>sum+Number(t.pnl_idr||0),0);
+ const pnlToday=realizedToday+openUnrealizedPnl;
+ const todayEl=document.getElementById('pnlToday');todayEl.textContent=money(pnlToday);todayEl.className='metric '+cls(pnlToday);
+ document.getElementById('pnlTodayDetail').textContent='Realisasi '+money(realizedToday)+' · Aktif '+money(openUnrealizedPnl)+' · '+todayKey+' WIB';
  document.getElementById('equity').textContent=money(equity);
  const pe=document.getElementById('pnl');pe.textContent=money(pnl);pe.className='metric '+cls(pnl);
  const ppe=document.getElementById('pnlPct');ppe.textContent=(pct>=0?'+':'')+number(pct)+'%';ppe.className='metric-label '+cls(pct);
