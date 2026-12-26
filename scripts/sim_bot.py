@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Crypto Paper Agent V17: calibrated market learning + disciplined paper scalping; no real orders.
+# Crypto Paper Agent V19: profit-factor and expectancy controls; no real orders.
 # Binance public Spot data only. Paper trading; no real orders.
 
 import os
@@ -46,6 +46,15 @@ REENTRY_COOLDOWN_MINUTES = int(os.getenv("REENTRY_COOLDOWN_MINUTES", "60"))
 TRAIL_ACTIVATE_PCT = float(os.getenv("TRAIL_ACTIVATE_PCT", "0.8")) / 100
 TRAIL_LOCK_PCT = float(os.getenv("TRAIL_LOCK_PCT", "0.2")) / 100
 TRAIL_DISTANCE_PCT = float(os.getenv("TRAIL_DISTANCE_PCT", "1.5")) / 100
+AI_MARKET_GATE_ENABLED = os.getenv("AI_MARKET_GATE_ENABLED", "true").lower() in ("1", "true", "yes")
+AI_MARKET_MIN_CONFIDENCE = os.getenv("AI_MARKET_MIN_CONFIDENCE", "MEDIUM").upper()
+AI_MARKET_MAX_PROB_15M = float(os.getenv("AI_MARKET_MAX_PROB_15M", "0.42"))
+AI_MARKET_MAX_PROB_30M = float(os.getenv("AI_MARKET_MAX_PROB_30M", "0.45"))
+MIN_CLOSED_TRADES_FOR_COIN_GATE = int(os.getenv("MIN_CLOSED_TRADES_FOR_COIN_GATE", "15"))
+COIN_MIN_PROFIT_FACTOR = float(os.getenv("COIN_MIN_PROFIT_FACTOR", "0.85"))
+GLOBAL_EXPECTANCY_LOOKBACK = int(os.getenv("GLOBAL_EXPECTANCY_LOOKBACK", "30"))
+GLOBAL_MIN_PROFIT_FACTOR = float(os.getenv("GLOBAL_MIN_PROFIT_FACTOR", "0.85"))
+GLOBAL_MIN_EXPECTANCY_PCT = float(os.getenv("GLOBAL_MIN_EXPECTANCY_PCT", "-0.10"))
 MOMENTUM_WEAK_TIMEOUT_HOURS = float(os.getenv("MOMENTUM_WEAK_TIMEOUT_HOURS", "0.17"))
 WEAK_PROFIT_LOCK_PCT = float(os.getenv("WEAK_PROFIT_LOCK_PCT", "0.15"))
 NEGATIVE_HOLD_TIMEOUT_MINUTES = int(os.getenv("NEGATIVE_HOLD_TIMEOUT_MINUTES", "0"))
@@ -153,7 +162,7 @@ def default_wallet(rate):
     stamp = now()
     return {
         "schema_version": 2,
-        "agent_version": "18.0",
+        "agent_version": "19.0",
         "currency": "IDR",
         "initial_cash_usd": INITIAL_CASH_USD,
         "initial_usd_idr": round(rate, 2),
@@ -650,6 +659,50 @@ def manage_positions(wallet, rate):
     return price_map, closed_symbols
 
 
+def trade_performance_metrics(rows):
+    """Net paper-trade metrics. pnl_pct includes simulated entry and exit costs."""
+    wins = [t for t in rows if float(t.get("pnl_idr", 0)) > 0]
+    losses = [t for t in rows if float(t.get("pnl_idr", 0)) < 0]
+    gross_profit = sum(float(t.get("pnl_idr", 0)) for t in wins)
+    gross_loss = abs(sum(float(t.get("pnl_idr", 0)) for t in losses))
+    returns = [float(t.get("pnl_pct", 0)) for t in rows]
+    avg_win = sum(float(t.get("pnl_pct", 0)) for t in wins) / len(wins) if wins else 0.0
+    avg_loss = sum(float(t.get("pnl_pct", 0)) for t in losses) / len(losses) if losses else 0.0
+    expectancy = sum(returns) / len(returns) if returns else 0.0
+    pf = gross_profit / gross_loss if gross_loss else (None if not gross_profit else "inf")
+    return {"gross_profit_idr": round(gross_profit, 2), "gross_loss_idr": round(gross_loss, 2),
+            "profit_factor": round(pf, 3) if isinstance(pf, (int, float)) else pf,
+            "avg_win_pct": round(avg_win, 3), "avg_loss_pct": round(avg_loss, 3),
+            "expectancy_pct": round(expectancy, 3)}
+
+
+def global_expectancy_gate(wallet):
+    """Pause NEW entries only after a meaningful recent sample remains unprofitable."""
+    rows = wallet.get("trades", [])[-GLOBAL_EXPECTANCY_LOOKBACK:]
+    metrics = trade_performance_metrics(rows)
+    pf = metrics["profit_factor"]
+    blocked = (len(rows) >= GLOBAL_EXPECTANCY_LOOKBACK and pf not in (None, "inf")
+               and float(pf) < GLOBAL_MIN_PROFIT_FACTOR
+               and metrics["expectancy_pct"] <= GLOBAL_MIN_EXPECTANCY_PCT)
+    return blocked, metrics
+
+
+def apply_ai_market_gate(signals):
+    """A high-confidence bearish market-pattern veto; market labels are not trade results."""
+    levels = {"NONE": 0, "LOW": 1, "MEDIUM": 2, "HIGH": 3}
+    minimum = levels.get(AI_MARKET_MIN_CONFIDENCE, 2)
+    for signal in signals:
+        confidence = levels.get(str(signal.get("ai_confidence", "NONE")).upper(), 0)
+        p15, p30 = signal.get("ai_win_probability"), signal.get("ai_bullish_probability_30m")
+        enough = int(signal.get("ai_training_samples", 0)) >= LEARNING_MIN_GLOBAL_SAMPLES
+        signal["ai_market_risk_blocked"] = bool(
+            AI_MARKET_GATE_ENABLED and enough and confidence >= minimum
+            and p15 is not None and p30 is not None
+            and float(p15) <= AI_MARKET_MAX_PROB_15M
+            and float(p30) <= AI_MARKET_MAX_PROB_30M
+        )
+
+
 def learning_report(wallet):
     """Evidence-based trade review; does not silently change live strategy parameters."""
     trades = wallet.get("trades", [])
@@ -673,6 +726,7 @@ def learning_report(wallet):
             "net_pnl_idr": round(sum(float(t.get("pnl_idr", 0)) for t in rows), 2),
             "profit_factor": round(gross_profit / gross_loss, 3) if gross_loss else (None if not gross_profit else "inf"),
             "avg_pnl_pct": round(sum(float(t.get("pnl_pct", 0)) for t in rows) / len(rows), 3) if rows else 0,
+            **trade_performance_metrics(rows),
         }
 
     # Per-coin statistics are calculated only from completed paper trades.
@@ -694,6 +748,7 @@ def learning_report(wallet):
             "avg_pnl_pct": round(sum(float(t.get("pnl_pct", 0)) for t in rows) / len(rows), 3) if rows else 0,
             "profit_factor": round(gross_profit / gross_loss, 3) if gross_loss else (None if not gross_profit else "inf"),
             "last_closed_at": rows[-1].get("closed_at"),
+            **trade_performance_metrics(rows),
         }
     symbol_performance = dict(sorted(
         symbol_performance.items(),
@@ -717,10 +772,10 @@ def learning_report(wallet):
 
     return {
         "updated_at": now(),
-        "agent_version": "18.0",
-        "method": "adaptive_per_coin_trade_learning",
-        "learning_description": "Win rate, average return and net PnL calculated from completed paper trades only.",
-        "not_a_predictive_probability_model": True,
+        "agent_version": "19.0",
+        "method": "profit_factor_expectancy_and_ai_market_veto",
+        "learning_description": "Profit factor, average win/loss and expectancy use completed paper trades net of simulated costs. Forward market samples are separate.",
+        "not_a_predictive_probability_model": False,
         "day_wib": today,
         "day_1_review": {
             "closed_trades": sample,
@@ -732,11 +787,13 @@ def learning_report(wallet):
             "notes": notes,
         },
         "strategy_performance_last_100": performance,
+        "overall_performance_last_50": trade_performance_metrics(trades[-50:]) | {"closed_trades": len(trades[-50:])},
         "symbol_performance": symbol_performance,
-        "minimum_closed_trades_for_symbol_filter": 10,
+        "minimum_closed_trades_for_symbol_filter": MIN_CLOSED_TRADES_FOR_COIN_GATE,
         "total_closed_trades_available": len(trades),
         "open_positions": len(wallet.get("positions", [])),
-        "learning_policy": "Per-coin entry filter activates only after 10 completed trades: block a coin only when win rate is below 40% AND average PnL is negative. No predictive probability is claimed.",
+        "learning_policy": "Filter a coin only after sufficient completed paper trades when profit factor is below the configured floor AND net expectancy is negative. Confident bearish AI market patterns may veto new entries; forward observations are not trade outcomes.",
+        "entry_gate_config": {"coin_min_closed_trades": MIN_CLOSED_TRADES_FOR_COIN_GATE, "coin_min_profit_factor": COIN_MIN_PROFIT_FACTOR, "global_lookback_trades": GLOBAL_EXPECTANCY_LOOKBACK, "global_min_profit_factor": GLOBAL_MIN_PROFIT_FACTOR, "global_min_expectancy_pct": GLOBAL_MIN_EXPECTANCY_PCT, "ai_market_gate_enabled": AI_MARKET_GATE_ENABLED},
     }
 
 
@@ -898,19 +955,20 @@ def momentum_is_strong(signal):
 
 
 def apply_symbol_learning(signals, wallet):
-    """Attach per-coin history and conservatively filter persistent underperformers."""
+    """Filter coins using net expectancy and profit factor, never win rate alone."""
     stats_by_symbol = learning_report(wallet).get("symbol_performance", {})
     for signal in signals:
         stats = stats_by_symbol.get(signal.get("symbol"), {})
         count = int(stats.get("closed_trades", 0))
         win_rate = float(stats.get("win_rate_pct", 0))
-        avg_pnl = float(stats.get("avg_pnl_pct", 0))
-        blocked = count >= 10 and win_rate < 40 and avg_pnl < 0
+        expectancy = float(stats.get("expectancy_pct", stats.get("avg_pnl_pct", 0)))
+        pf = stats.get("profit_factor")
+        weak_pf = pf not in (None, "inf") and float(pf) < COIN_MIN_PROFIT_FACTOR
+        blocked = count >= MIN_CLOSED_TRADES_FOR_COIN_GATE and weak_pf and expectancy < 0
         signal["coin_learning"] = {
-            "closed_trades": count,
-            "win_rate_pct": win_rate if count else None,
-            "avg_pnl_pct": avg_pnl if count else None,
-            "status": "FILTERED_LOW_HISTORY" if blocked else ("LEARNING" if count < 10 else "TRACK_RECORD_OK"),
+            "closed_trades": count, "win_rate_pct": win_rate if count else None,
+            "expectancy_pct": expectancy if count else None, "profit_factor": pf,
+            "status": "FILTERED_NEGATIVE_EXPECTANCY" if blocked else ("LEARNING" if count < MIN_CLOSED_TRADES_FOR_COIN_GATE else "TRACK_RECORD_OK"),
         }
         signal["learning_blocked"] = blocked
 
@@ -1133,7 +1191,11 @@ def entry_quality_reasons(signal):
     if signal.get("market_risk_off", False):
         reasons.append("BTC risk-off: tren 1H dan 15m sama-sama bearish")
     if signal.get("learning_blocked", False):
-        reasons.append("Riwayat koin menunjukkan performa buruk")
+        reasons.append("Riwayat trade koin menunjukkan profit factor rendah dan expectancy negatif")
+    if signal.get("global_expectancy_blocked", False):
+        reasons.append("Entry baru dijeda: expectancy dan profit factor trade terakhir masih negatif")
+    if signal.get("ai_market_risk_blocked", False):
+        reasons.append("AI mendeteksi pola pasar bearish dengan confidence memadai pada 15m dan 30m")
     if not signal.get("v17_entry_ready", False):
         reasons.append("Konfluensi 5m/15m/1H belum cukup kuat")
     if signal.get("trend_1h") == "BEARISH":
@@ -1262,7 +1324,7 @@ def open_positions(wallet, signals, rate, price_map, closed_symbols):
             "entry_features": learning_features(signal),
             "momentum_score": signal["momentum_score"],
             "rebound_score": signal["rebound_score"],
-            "strategy": "V17_" + signal["strategy"],
+            "strategy": "V19_" + signal["strategy"],
             "v17_score": signal.get("v17_score"),
             "entry_trend_15m": signal.get("trend_15m"),
             "entry_trend_1h": signal.get("trend_1h"),
@@ -1302,7 +1364,7 @@ def main():
         wallet.setdefault("trades", [])
         wallet.setdefault("equity_history", [])
         wallet.setdefault("cash_idr", wallet.get("initial_cash_idr", 0))
-        wallet["agent_version"] = "18.0"
+        wallet["agent_version"] = "19.0"
         print("[INFO] V18 wallet retained; positions, cash, trade history and AI learning preserved.")
 
     if fresh_wallet:
@@ -1314,6 +1376,12 @@ def main():
     market_learning = collect_learning_observations(signals)
     apply_symbol_learning(signals, wallet)
     apply_ai_predictions(signals, wallet, market_learning)
+    apply_ai_market_gate(signals)
+    global_blocked, global_metrics = global_expectancy_gate(wallet)
+    for signal in signals:
+        signal["global_expectancy_blocked"] = global_blocked
+        signal["global_trade_expectancy_pct"] = global_metrics["expectancy_pct"]
+        signal["global_trade_profit_factor"] = global_metrics["profit_factor"]
     risk_off = apply_market_regime_filter(signals)
     if risk_off:
         print("[RISK-OFF] BTC 1H + 15m bearish; blocking all fresh entries.")
@@ -1334,7 +1402,7 @@ def main():
 
     save(SIGNALS, {
         "generated_at": now(),
-        "agent_version": "18.0",
+        "agent_version": "19.0",
         "currency": "IDR",
         "usd_idr": round(rate, 2),
         "universe_pairs_considered": universe_count,
@@ -1373,10 +1441,18 @@ def main():
             "history_1h_candles": KLINES_1H_LIMIT,
             "closed_candles_only": True,
             "scan_interval_minutes": 5,
-            "strategy_version": "V18_TRAILING_PROFIT_PROTECTION",
+            "strategy_version": "V19_PROFIT_FACTOR_EXPECTANCY_AI_GATE",
             "ai_model": "distance_weighted_nearest_patterns_15m_30m_60m",
-            "ai_entry_gate_enabled": False,
-            "ai_probability_role": "advisory_until_out_of_time_calibration",
+            "ai_entry_gate_enabled": AI_MARKET_GATE_ENABLED,
+            "ai_probability_role": "bearish_veto_only_when_medium_or_high_confidence_and_15m_30m_agree",
+            "ai_market_min_confidence": AI_MARKET_MIN_CONFIDENCE,
+            "ai_market_max_probability_15m": AI_MARKET_MAX_PROB_15M,
+            "ai_market_max_probability_30m": AI_MARKET_MAX_PROB_30M,
+            "coin_entry_gate_min_closed_trades": MIN_CLOSED_TRADES_FOR_COIN_GATE,
+            "coin_entry_gate_min_profit_factor": COIN_MIN_PROFIT_FACTOR,
+            "global_expectancy_lookback_trades": GLOBAL_EXPECTANCY_LOOKBACK,
+            "global_min_profit_factor": GLOBAL_MIN_PROFIT_FACTOR,
+            "global_min_expectancy_pct": GLOBAL_MIN_EXPECTANCY_PCT,
             "ai_label_bullish_net_threshold_pct": 0.0,
             "ai_observation_cadence_minutes": {"15m": 15, "30m": 30, "60m": 60},
             "ai_min_training_trades": 0,
@@ -1394,7 +1470,7 @@ def main():
             "stop_loss_priority_if_both_hit_same_candle": True,
             "entry_analysis_timeframes": ["5m", "15m", "1h"],
             "chart_payload_enabled": True,
-            "hold_policy": "No fixed take-profit by default; activate trailing at +0.8%, lock +0.2%, trail 1.5% below peak; hard stop 1.8%; block fresh entries in BTC risk-off regime.",
+            "hold_policy": "Preserve V18 trailing (+0.8% activation, +0.2% lock, 1.5% peak distance, 1.8% hard stop); V19 adds profit-factor/expectancy filters and confidence-gated bearish AI veto for NEW entries only.",
             "trailing_stop_enabled": True,
             "trailing_stop_activation_pct": TRAIL_ACTIVATE_PCT * 100,
             "trailing_stop_lock_pct": TRAIL_LOCK_PCT * 100,
@@ -1404,7 +1480,7 @@ def main():
             "cash_reserve_enabled": True,
             "entry_quality_gate_enabled": True,
             "entry_gate_uses_configured_momentum_thresholds": True,
-            "strategies": ["V17_MULTI_TIMEFRAME_TREND_REBOUND"],
+            "strategies": ["V19_MULTI_TIMEFRAME_EXPECTANCY_FILTERED"],
         },
         "signals": signals,
     })
