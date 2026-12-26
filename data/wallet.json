@@ -60,9 +60,9 @@
       "last_momentum_strong_at": "2026-12-27T01:21:26+07:00",
       "momentum_weak_since": null,
       "negative_since": null,
-      "last_risk_check_at": "2026-12-27T06:25:31+07:00",
-      "last_risk_low_1m": 4.529,
-      "last_risk_high_1m": 4.541,
+      "last_risk_check_at": "2026-12-27T06:30:41+07:00",
+      "last_risk_low_1m": 4.532,
+      "last_risk_high_1m": 4.538,
       "unrealized_pnl_pct": 0.604,
       "structure_break_count": 0
     },
@@ -114,15 +114,15 @@
       "v17_score": 100,
       "entry_trend_15m": "BULLISH",
       "entry_trend_1h": "BULLISH",
-      "last_price_usdt": 49291.28,
+      "last_price_usdt": 49317.69,
       "momentum_state": "TREND TERJAGA - HOLD",
       "last_momentum_strong_at": "2026-12-27T01:31:31+07:00",
       "momentum_weak_since": null,
       "negative_since": null,
-      "last_risk_check_at": "2026-12-27T06:25:31+07:00",
-      "last_risk_low_1m": 49274.4,
-      "last_risk_high_1m": 49313.79,
-      "unrealized_pnl_pct": -0.851,
+      "last_risk_check_at": "2026-12-27T06:30:41+07:00",
+      "last_risk_low_1m": 49267.69,
+      "last_risk_high_1m": 49317.69,
+      "unrealized_pnl_pct": -0.798,
       "structure_break_count": 0
     }
   ],
@@ -10709,21 +10709,28 @@
       "cash_idr": 1481347014.32,
       "total_pnl_idr": -40615882.57,
       "total_pnl_pct": -2.004
+    },
+    {
+      "timestamp": "2026-12-27T06:31:40+07:00",
+      "equity_idr": 1986754805.2,
+      "cash_idr": 1481347014.32,
+      "total_pnl_idr": -40422943.0,
+      "total_pnl_pct": -1.994
     }
   ],
   "created_at": "2026-12-25T10:33:51+07:00",
-  "updated_at": "2026-12-27T06:26:15+07:00",
+  "updated_at": "2026-12-27T06:31:40+07:00",
   "last_run": {
-    "equity_idr": 1986561865.63,
+    "equity_idr": 1986754805.2,
     "cash_idr": 1481347014.32,
-    "total_pnl_idr": -40615882.57,
-    "total_pnl_pct": -2.004,
+    "total_pnl_idr": -40422943.0,
+    "total_pnl_pct": -1.994,
     "closed_pnl_idr": -39036296.8,
     "closed_trades": 172,
     "win_rate_pct": 51.16,
     "open_positions": 2,
     "max_open_positions": 8,
-    "updated_at": "2026-12-27T06:26:15+07:00",
+    "updated_at": "2026-12-27T06:31:40+07:00",
     "usd_idr": 18430.88,
     "initial_cash_usd": 110000
   }
