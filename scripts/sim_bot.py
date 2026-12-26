@@ -587,7 +587,7 @@ def recent_exit_trigger(position, current_price):
         completed = candles[:-1] if candles else []
         relevant = [row for row in completed if int(row[0]) >= start_ms]
         position["last_risk_check_at"] = now()
-        for row in relevant:
+        for candle_index, row in enumerate(relevant):
             candle_high = float(row[2])
             candle_low = float(row[3])
             candle_close = float(row[4])
@@ -599,7 +599,7 @@ def recent_exit_trigger(position, current_price):
             stop = max(base_stop, last_stop)
             trailing_active = peak_return >= TRAIL_ACTIVATE_PCT
             if trailing_active:
-                trail_distance = atr_trailing_distance(relevant, peak)
+                trail_distance = atr_trailing_distance(relevant[:candle_index + 1], peak)
                 stop = max(stop, entry * (1 + TRAIL_LOCK_PCT), peak - trail_distance)
             if candle_low <= stop:
                 position["peak_price_usdt"] = peak
