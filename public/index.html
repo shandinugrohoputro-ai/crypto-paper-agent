@@ -107,7 +107,7 @@ function setupChartControls(){
  document.querySelectorAll("[data-tf]").forEach(btn=>{btn.onclick=()=>{activeTf=btn.dataset.tf;document.querySelectorAll("[data-tf]").forEach(b=>b.classList.toggle("active",b===btn));drawPriceChart()}});
  const canvas=document.getElementById("priceChart");if(canvas){const ctx=canvas.getContext("2d");ctx.clearRect(0,0,canvas.width,canvas.height);ctx.fillStyle="#64748b";ctx.font="14px system-ui";ctx.fillText("Pilih pair atau timeframe untuk memuat grafik.",20,35);}
 }
-let walletData=null, signalData=null, learningData=null, learningLoadPromise=null, livePrices={}, liveChanges={}, ws=null, reconnectTimer=null, lastLiveAt=null;
+let walletData=null, signalData=null, learningData=null, livePrices={}, liveChanges={}, ws=null, reconnectTimer=null, lastLiveAt=null;
 let socketSymbols='';
 function setLiveStatus(ok,msg){const el=document.getElementById('liveStatus');el.textContent=ok?'BINANCE LIVE':'BINANCE DISCONNECTED';el.className='pill '+(ok?'live':'offline');document.getElementById('liveUpdated').textContent=msg||''}
 function connectBinance(){
