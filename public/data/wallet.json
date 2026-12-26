@@ -55,15 +55,15 @@
       "v17_score": 89,
       "entry_trend_15m": "BULLISH",
       "entry_trend_1h": "NEUTRAL",
-      "last_price_usdt": 0.02698,
+      "last_price_usdt": 0.02696,
       "momentum_state": "TREND TERJAGA - HOLD",
       "last_momentum_strong_at": "2026-12-26T23:17:32+07:00",
       "momentum_weak_since": null,
       "negative_since": null,
-      "last_risk_check_at": "2026-12-26T23:36:33+07:00",
-      "last_risk_low_1m": 0.02682,
-      "last_risk_high_1m": 0.02703,
-      "unrealized_pnl_pct": 0.259,
+      "last_risk_check_at": "2026-12-26T23:40:36+07:00",
+      "last_risk_low_1m": 0.02694,
+      "last_risk_high_1m": 0.02699,
+      "unrealized_pnl_pct": 0.185,
       "structure_break_count": 0
     }
   ],
@@ -9804,21 +9804,28 @@
       "cash_idr": 1737197082.79,
       "total_pnl_idr": -36684343.22,
       "total_pnl_pct": -1.81
+    },
+    {
+      "timestamp": "2026-12-26T23:41:33+07:00",
+      "equity_idr": 1990681449.76,
+      "cash_idr": 1737197082.79,
+      "total_pnl_idr": -36496298.44,
+      "total_pnl_pct": -1.8
     }
   ],
   "created_at": "2026-12-25T10:33:51+07:00",
-  "updated_at": "2026-12-26T23:37:26+07:00",
+  "updated_at": "2026-12-26T23:41:33+07:00",
   "last_run": {
-    "equity_idr": 1990493404.98,
+    "equity_idr": 1990681449.76,
     "cash_idr": 1737197082.79,
-    "total_pnl_idr": -36684343.22,
-    "total_pnl_pct": -1.81,
+    "total_pnl_idr": -36496298.44,
+    "total_pnl_pct": -1.8,
     "closed_pnl_idr": -36583446.82,
     "closed_trades": 166,
     "win_rate_pct": 50.6,
     "open_positions": 1,
     "max_open_positions": 8,
-    "updated_at": "2026-12-26T23:37:26+07:00",
+    "updated_at": "2026-12-26T23:41:33+07:00",
     "usd_idr": 18430.88,
     "initial_cash_usd": 110000
   }
