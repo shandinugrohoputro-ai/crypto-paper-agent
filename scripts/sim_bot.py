@@ -693,7 +693,7 @@ def apply_ai_market_gate(signals):
     minimum = levels.get(AI_MARKET_MIN_CONFIDENCE, 2)
     for signal in signals:
         confidence = levels.get(str(signal.get("ai_confidence", "NONE")).upper(), 0)
-        p15, p30 = signal.get("ai_win_probability"), signal.get("ai_bullish_probability_30m")
+        p15, p30 = signal.get("ai_bullish_probability_15m", signal.get("ai_win_probability")), signal.get("ai_bullish_probability_30m")
         enough = int(signal.get("ai_training_samples", 0)) >= LEARNING_MIN_GLOBAL_SAMPLES
         signal["ai_market_risk_blocked"] = bool(
             AI_MARKET_GATE_ENABLED and enough and confidence >= minimum
@@ -1175,6 +1175,7 @@ def apply_ai_predictions(signals, wallet, market_learning=None):
         signal["ai_model_status"] = prediction["status"]
         signal["ai_training_samples"] = prediction["samples"]
         signal["ai_win_probability"] = prediction["probability"]
+        signal["ai_bullish_probability_15m"] = prediction["probability"]
         signal["ai_confidence"] = prediction["confidence"]
         signal["ai_model_source"] = prediction["source"]
         signal["ai_neighbours"] = prediction.get("neighbours", 0)
@@ -1412,7 +1413,7 @@ def main():
             "cost_per_side_pct": COST * 100,
             "fee_per_side_pct": FEE_PER_SIDE * 100,
             "slippage_per_side_pct": SLIPPAGE_PER_SIDE * 100,
-            "cost_model_version": "V17_FEE_SLIPPAGE",
+            "cost_model_version": "V19_FEE_SLIPPAGE",
             "stop_loss_pct": SL * 100,
             "take_profit_pct": (TP * 100) if FIXED_TP_ENABLED else None,
             "fixed_take_profit_enabled": FIXED_TP_ENABLED,
