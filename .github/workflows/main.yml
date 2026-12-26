@@ -121,7 +121,7 @@ jobs:
             git commit -m "Update paper trading data"
             if ! git pull --rebase origin main; then
               echo "Concurrent wallet/data update detected; discard stale scan and rescan on latest main."
-              git rebase --abort
+              git rebase --abort || true
               git fetch origin main
               git reset --hard origin/main
               python scripts/sim_bot.py
@@ -165,7 +165,27 @@ jobs:
               cp data/wallet.json public/data/wallet.json
               cp data/signals.json public/data/signals.json
               cp data/learning.json public/data/learning.json
-              git add data/wallet.json data/signals.json data/learning.json public/data/wallet.json public/data/signals.json public/data/learning.json
+              python - <<'PY'
+import json
+from pathlib import Path
+path = Path("public/data/signals.json")
+payload = json.loads(path.read_text(encoding="utf-8"))
+charts = {}
+for item in payload.get("signals", []):
+    chart = item.pop("chart", None)
+    if chart:
+        charts[item.get("symbol", "")] = chart
+Path("public/data/charts.json").write_text(
+    json.dumps(charts, separators=(",", ":"), ensure_ascii=False),
+    encoding="utf-8"
+)
+path.write_text(
+    json.dumps(payload, separators=(",", ":"), ensure_ascii=False),
+    encoding="utf-8"
+)
+print(f"Prepared {len(charts)} chart sets separately.")
+PY
+              git add data/wallet.json data/signals.json data/learning.json public/data/wallet.json public/data/signals.json public/data/learning.json public/data/charts.json
               git commit -m "Retry V22 scan on latest wallet state" || true
               sleep 3
             done
