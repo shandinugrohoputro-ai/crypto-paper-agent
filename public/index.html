@@ -73,11 +73,12 @@ const dateKeyWib=value=>{if(!value)return '';const d=new Date(value);if(Number.i
 const inDateRange=(v,from,to)=>{const k=dateKeyWib(v);return !!k&&(!from||k>=from)&&(!to||k<=to)};
 const csvCell=v=>{const s=v==null?'':typeof v==='object'?JSON.stringify(v):String(v);return '"'+s.replace(/"/g,'""')+'"'};
 function downloadCsv(name,rows){if(!rows.length){alert('Tidak ada data pada rentang tanggal yang dipilih.');return}const cols=[...new Set(rows.flatMap(r=>Object.keys(r)))];const csv='\uFEFF'+[cols.map(csvCell).join(','),...rows.map(r=>cols.map(k=>csvCell(r[k])).join(','))].join('\r\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
-function renderHistoryPanels(){if(!walletData||!learningData)return;const tf=document.getElementById('tradeDateFrom').value,tt=document.getElementById('tradeDateTo').value,af=document.getElementById('aiDateFrom').value,at=document.getElementById('aiDateTo').value;
+function renderHistoryPanels(){if(!walletData)return;const tf=document.getElementById('tradeDateFrom').value,tt=document.getElementById('tradeDateTo').value,af=document.getElementById('aiDateFrom').value,at=document.getElementById('aiDateTo').value;
 const trades=(walletData.trades||[]).filter(t=>inDateRange(t.closed_at,tf,tt)).sort((a,b)=>new Date(b.closed_at)-new Date(a.closed_at));const wins=trades.filter(t=>Number(t.pnl_idr)>0).length,net=trades.reduce((s,t)=>s+Number(t.pnl_idr||0),0);
 document.getElementById('tradeDateSummary').textContent=trades.length+' trade · '+wins+' win · '+(trades.length-wins)+' loss · win rate '+(trades.length?number(wins/trades.length*100):'0')+'% · net '+money(net);
 document.getElementById('trades').innerHTML=trades.length?trades.map(t=>'<tr><td><b>'+t.symbol+'</b></td><td>'+number(t.entry_price_usdt,10)+'</td><td>'+number(t.exit_price_usdt,10)+'</td><td>'+t.exit_reason+'</td><td class="'+cls(t.pnl_idr)+'">'+money(t.pnl_idr)+'</td><td class="'+cls(t.pnl_pct)+'">'+number(t.pnl_pct)+'%</td><td>'+wibDateTime(t.opened_at)+'</td><td>'+wibDateTime(t.closed_at)+'</td></tr>').join(''):empty(8,'Tidak ada trade pada rentang tanggal ini.');
 document.getElementById('downloadTradesCsv').onclick=()=>downloadCsv('paper-trades_'+tf+'_sd_'+(tt||'terbaru')+'.csv',trades.map(t=>({...t,entry_features:JSON.stringify(t.entry_features||{})})));
+if(!learningData){document.getElementById('aiDateSummary').textContent='Menunggu data AI Learning…';document.getElementById('coinLearning').innerHTML=empty(13,'AI Learning sedang dimuat. Riwayat trade sudah tersedia.');return;}
 const labelled=(learningData.market_learning?.samples||[]).filter(s=>inDateRange(s.observed_at,af,at)),pending=(learningData.market_learning?.pending||[]).filter(s=>inDateRange(s.observed_at,af,at)),groups={},pend={};
 labelled.forEach(s=>{const g=groups[s.symbol]||(groups[s.symbol]={n:0,w:0,l:0,net:0});g.n++;const v=Number(s.forward_return_net_pct||0);g.net+=v;if(v>0)g.w++;else g.l++});pending.forEach(s=>pend[s.symbol]=(pend[s.symbol]||0)+1);
 const symbols=[...new Set([...Object.keys(groups),...Object.keys(pend)])].sort(),allWins=labelled.filter(s=>Number(s.forward_return_net_pct)>0).length;
@@ -227,7 +228,7 @@ async function render(){try{
   document.getElementById('aiStatus').textContent='Data AI Learning dimuat saat bagian ini dibuka.';
   document.getElementById('coinLearning').innerHTML=empty(13,'AI Learning belum dimuat. Gulir ke bagian ini untuk memuat data lengkap.');
  }
- setupChartControls();renderLiveValues();connectBinance();
+ setupChartControls();renderLiveValues();connectBinance();renderHistoryPanels();drawPriceChart();setTimeout(loadLearningData,0);
  }catch(e){const msg='Gagal memuat data dashboard: '+e.message;document.getElementById('error').textContent=msg;document.getElementById('updated').textContent=msg;document.getElementById('scanResult').textContent='DATA ERROR';document.getElementById('scanResult').className='pill offline';document.getElementById('scanDetail').textContent=msg;}}
 function loadLearningData(){
  if(learningData||learningLoadPromise)return learningLoadPromise;
