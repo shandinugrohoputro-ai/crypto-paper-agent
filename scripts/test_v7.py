@@ -1,5 +1,6 @@
 import sys
 import unittest
+from unittest.mock import patch
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -90,7 +91,7 @@ class V17StrategyTests(unittest.TestCase):
     def test_wallet_factory_version(self):
         wallet=sim_bot.default_wallet(18000)
         self.assertEqual(wallet["initial_cash_usd"],100000);self.assertEqual(wallet["initial_cash_idr"],1800000000)
-        self.assertEqual(wallet["positions"],[]);self.assertEqual(wallet["trades"],[]);self.assertEqual(wallet["agent_version"],"19.0")
+        self.assertEqual(wallet["positions"],[]);self.assertEqual(wallet["trades"],[]);self.assertEqual(wallet["agent_version"],"21.0")
 
     def test_v19_profit_factor_and_expectancy_metrics(self):
         rows = [
@@ -127,13 +128,37 @@ class V17StrategyTests(unittest.TestCase):
         sim_bot.apply_ai_market_gate([uncertain])
         self.assertFalse(uncertain["ai_market_risk_blocked"])
 
-    def test_v19_global_gate_pauses_new_entries_only_after_30_bad_trades(self):
+    def test_v21_global_performance_is_telemetry_not_a_global_entry_block(self):
         bad = [{"pnl_idr": -100, "pnl_pct": -0.5} for _ in range(30)]
         blocked, metrics = sim_bot.global_expectancy_gate({"trades": bad})
-        self.assertTrue(blocked)
+        self.assertFalse(blocked)
         self.assertEqual(metrics["profit_factor"], 0.0)
-        blocked_early, _ = sim_bot.global_expectancy_gate({"trades": bad[:29]})
-        self.assertFalse(blocked_early)
+
+    def test_v21_uses_all_cash_across_all_eligible_candidates_without_position_cap(self):
+        wallet = {"initial_cash_idr": 90000, "cash_idr": 90000, "positions": [], "trades": []}
+        signals = []
+        for symbol in ("AAAUSDT", "BBBUSDT", "CCCUSDT"):
+            signals.append(self.strong_signal() | {
+                "symbol": symbol, "price_usdt": 1.0, "price_idr": 16000.0,
+                "score": 90, "strategy": "ACCUMULATION",
+            })
+        sim_bot.open_positions(wallet, signals, 16000, {}, set())
+        self.assertEqual(len(wallet["positions"]), 3)
+        self.assertLess(wallet["cash_idr"], 0.01)
+        for position in wallet["positions"]:
+            self.assertAlmostEqual(position["allocation_idr"], 30000, delta=1)
+
+    def test_v21_ai_observations_track_all_scanned_symbols(self):
+        signals = [self.strong_signal() | {
+            "symbol": f"COIN{i}USDT", "price_usdt": 1.0, "score": 100-i, "rvol": 2.0,
+        } for i in range(35)]
+        previous = {"market_learning": {"pending": [], "samples": []}}
+        with patch.object(sim_bot, "LEARNING_SYMBOL_LIMIT", 150), \
+             patch.object(sim_bot, "load", return_value=previous), \
+             patch.object(sim_bot, "save"):
+            market = sim_bot.collect_learning_observations(signals)
+        self.assertEqual(len(market["tracked_symbols"]), 35)
+        self.assertEqual(set(market["tracked_symbols"]), {x["symbol"] for x in signals})
 
 
 if __name__=="__main__":
