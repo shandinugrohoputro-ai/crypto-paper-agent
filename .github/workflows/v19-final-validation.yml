@@ -1,0 +1,27 @@
+name: V19 Final Validation
+
+on:
+  push:
+    branches:
+      - v19-profit-factor-expectancy-final
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: python -m pip install requests
+      - name: Compile
+        run: python -m py_compile scripts/sim_bot.py scripts/v17_engine.py scripts/test_v7.py
+      - name: Unit tests
+        run: python -m unittest discover -s scripts -p "test_*.py" -v
