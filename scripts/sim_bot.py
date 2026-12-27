@@ -1302,12 +1302,13 @@ def apply_ai_predictions(signals, wallet, market_learning=None):
         prediction_60m = predict_pattern_probability(samples, signal, 60)
         gain24 = predict_pattern_probability(samples, signal, 15, "GAIN_24H")
         gain1h = predict_pattern_probability(samples, signal, 15, "GAIN_1H")
-        premover_ai = predict_pattern_probability(samples, signal, 15, "PREMOVER_WHALE_FLOW")
-        technical_ai = predict_pattern_probability(samples, signal, 15, "TECHNICAL")
-        signal["ai_premover_probability_15m"] = premover_ai["probability"]
-        signal["ai_premover_samples"] = premover_ai["samples"]
-        signal["ai_technical_probability_15m"] = technical_ai["probability"]
-        signal["ai_technical_samples"] = technical_ai["samples"]
+        premover_ai = {h: predict_pattern_probability(samples, signal, h, "PREMOVER_WHALE_FLOW") for h in (15, 30, 60)}
+        technical_ai = {h: predict_pattern_probability(samples, signal, h, "TECHNICAL") for h in (15, 30, 60)}
+        for horizon in (15, 30, 60):
+            signal[f"ai_premover_probability_{horizon}m"] = premover_ai[horizon]["probability"]
+            signal[f"ai_technical_probability_{horizon}m"] = technical_ai[horizon]["probability"]
+        signal["ai_premover_samples"] = premover_ai[15]["samples"]
+        signal["ai_technical_samples"] = technical_ai[15]["samples"]
         signal["ai_gain24h_probability_15m"] = gain24["probability"]
         signal["ai_gain24h_samples"] = gain24["samples"]
         signal["ai_gain1h_probability_15m"] = gain1h["probability"]
@@ -1491,10 +1492,17 @@ def open_positions(wallet, signals, rate, price_map, closed_symbols):
          and (entry_quality_ok(signal) or v24_pre_mover_entry_ok(signal))],
         key=lambda item: (
             bool(item.get("v24_pre_mover_entry_eligible") and not item.get("v22_entry_eligible")),
+            float(
+                item.get("ai_premover_probability_15m")
+                if item.get("v24_pre_mover_entry_eligible") and not item.get("v22_entry_eligible")
+                and item.get("ai_premover_probability_15m") is not None
+                else item.get("ai_technical_probability_15m")
+                if item.get("ai_technical_probability_15m") is not None
+                else item.get("ai_rank_score") if item.get("ai_rank_score") is not None else 0.5
+            ),
             float(item.get("v24_whale_flow_score", 0)),
             bool(item.get("v17_entry_ready")),
             float(item.get("v17_score", 0)),
-            float(item.get("ai_rank_score") if item.get("ai_rank_score") is not None else 0.5),
         ),
         reverse=True,
     )
