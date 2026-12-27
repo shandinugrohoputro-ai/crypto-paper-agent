@@ -7,7 +7,7 @@ import sys
 import time
 import json
 from pathlib import Path
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from zoneinfo import ZoneInfo
 
 import requests
@@ -1148,6 +1148,17 @@ def collect_learning_observations(signals):
     samples = market.get("samples", []) if isinstance(market, dict) else []
     current = {x.get("symbol"): float(x.get("price_usdt") or 0) for x in signals}
     stamp = datetime.now(timezone.utc)
+    top_24h = sorted(signals, key=lambda x: float(x.get("change_24h_pct", -999)), reverse=True)[:20]
+    top_1h = sorted(signals, key=lambda x: float(x.get("return_1h_pct", -999)), reverse=True)[:20]
+    top24_symbols = [x.get("symbol") for x in top_24h]
+    top1_symbols = [x.get("symbol") for x in top_1h]
+    mover_history = market.get("mover_history", []) if isinstance(market, dict) else []
+    mover_history.append({"observed_at": stamp.isoformat(timespec="seconds"), "top1h": top1_symbols, "top24h": top24_symbols})
+    history_cutoff = stamp - timedelta(hours=24, minutes=10)
+    mover_history = [
+        row for row in mover_history
+        if datetime.fromisoformat(row.get("observed_at", "").replace("Z", "+00:00")).astimezone(timezone.utc) >= history_cutoff
+    ]
     kept, added = [], 0
     for item in pending:
         try:
@@ -1160,14 +1171,30 @@ def collect_learning_observations(signals):
         if price and elapsed >= horizon:
             gross = (price / float(item["entry_price"]) - 1) * 100
             net = gross - 2 * COST * 100
-            samples.append({
+            sample = {
                 "sample_id": item["sample_id"], "symbol": item["symbol"],
                 "asset_class": "CRYPTO", "horizon_minutes": horizon,
                 "ranking_type": item.get("ranking_type", "GENERAL"),
                 "observed_at": item["observed_at"], "labelled_at": now(),
                 "features": item["features"], "forward_return_gross_pct": round(gross, 4),
                 "forward_return_net_pct": round(net, 4), "label_bullish": int(net > 0.0),
-            })
+            }
+            if item.get("ranking_type") == "PREMOVER_RADAR" and horizon in (60, 1440):
+                symbol = item.get("symbol")
+                started_utc = started.astimezone(timezone.utc)
+                window_end = started_utc + timedelta(minutes=horizon)
+                future_rows = []
+                for snapshot in mover_history:
+                    snapshot_at = datetime.fromisoformat(snapshot["observed_at"].replace("Z", "+00:00")).astimezone(timezone.utc)
+                    if started_utc < snapshot_at <= window_end:
+                        future_rows.append(snapshot)
+                if horizon == 60:
+                    future_mover = any(symbol in row.get("top1h", []) for row in future_rows)
+                    sample["label_future_top1h"] = int(future_mover and not item.get("already_top1h", False))
+                else:
+                    future_mover = any(symbol in row.get("top24h", []) for row in future_rows)
+                    sample["label_future_top24h"] = int(future_mover and not item.get("already_top24h", False))
+            samples.append(sample)
             added += 1
         elif elapsed <= horizon + 25:
             kept.append(item)
@@ -1181,8 +1208,6 @@ def collect_learning_observations(signals):
     selected_general = sorted(
         signals, key=lambda x: (float(x.get("score", 0)), float(x.get("rvol", 0))), reverse=True
     )[:LEARNING_SYMBOL_LIMIT]
-    top_24h = sorted(signals, key=lambda x: float(x.get("change_24h_pct", -999)), reverse=True)[:20]
-    top_1h = sorted(signals, key=lambda x: float(x.get("return_1h_pct", -999)), reverse=True)[:20]
     ranked = {}
     for signal in selected_general:
         ranked[(signal.get("symbol"), "GENERAL")] = signal
@@ -1222,17 +1247,23 @@ def collect_learning_observations(signals):
             and x.get("ranking_type", "GENERAL") == ranking_type for x in kept
         ):
             continue
-        for horizon, cadence in ((15, 3), (30, 6), (60, 12)):
+        horizons = ((15, 3), (30, 6), (60, 6), (1440, 12)) if ranking_type == "PREMOVER_RADAR" else ((15, 3), (30, 6), (60, 12))
+        for horizon, cadence in horizons:
             if bucket % cadence != 0:
+                continue
+            if ranking_type == "PREMOVER_RADAR" and horizon == 60 and symbol in top1_symbols:
+                continue
+            if ranking_type == "PREMOVER_RADAR" and horizon == 1440 and symbol in top24_symbols:
                 continue
             kept.append({
                 "sample_id": f"{symbol}:{ranking_type}:{bucket}:{horizon}",
                 "symbol": symbol, "bucket": bucket, "ranking_type": ranking_type,
                 "observed_at": stamp.isoformat(timespec="seconds"), "entry_price": price,
                 "horizon_minutes": horizon, "features": learning_features(signal),
+                "already_top1h": symbol in top1_symbols, "already_top24h": symbol in top24_symbols,
             })
     market = {
-        "schema_version": 4, "method": "forward_net_return_pattern_learning_with_gainer_cohorts",
+        "schema_version": 5, "method": "forward_returns_plus_future_top20_mover_classification",
         "tracked_symbols_limit": LEARNING_SYMBOL_LIMIT,
         "tracked_symbols": [x.get("symbol") for x in selected_general],
         "top_gainers_24h": [x.get("symbol") for x in top_24h],
@@ -1244,9 +1275,10 @@ def collect_learning_observations(signals):
              "return_1h_pct": x.get("return_1h_pct"), "change_24h_pct": x.get("change_24h_pct")}
             for x in radar_cohort
         ],
-        "pending": kept[-5000:], "samples": samples[-LEARNING_MAX_SAMPLES:],
+        "pending": kept[-7000:], "samples": samples[-LEARNING_MAX_SAMPLES:],
+        "mover_history": mover_history[-300:],
         "newly_labelled_this_scan": added, "last_collection_at": now(),
-        "label_rule": "15m/30m/60m forward net return after fee+slippage; separate GENERAL, GAIN_24H, GAIN_1H, PREMOVER_WHALE_FLOW, TECHNICAL and PREMOVER_RADAR cohorts",
+        "label_rule": "Forward net returns after costs plus PREMOVER_RADAR labels for entering Top 20 1H/24H within the following horizon; mover rankings are limited to the analyzed Binance Spot USDT universe",
         "cost_model": {"fee_per_side_pct": FEE_PER_SIDE * 100, "slippage_per_side_pct": SLIPPAGE_PER_SIDE * 100, "round_trip_pct": 2 * COST * 100},
     }
     previous["market_learning"] = market
@@ -1335,6 +1367,36 @@ def ai_training_model(wallet):
     return {"status": "TRAINED", "samples": len(rows), "weights": weights}
 
 
+def predict_future_mover_probability(samples, signal, horizon, label_key):
+    """Nearest-pattern estimate for a radar candidate entering a future Top-20 mover list."""
+    cohort = [
+        row for row in samples
+        if row.get("ranking_type") == "PREMOVER_RADAR"
+        and int(row.get("horizon_minutes", 0)) == horizon
+        and label_key in row
+    ]
+    symbol = signal.get("symbol")
+    own = [row for row in cohort if row.get("symbol") == symbol]
+    training = own if len(own) >= LEARNING_MIN_COIN_SAMPLES and len({row[label_key] for row in own}) > 1 else cohort
+    labels = {int(row[label_key]) for row in training}
+    if len(training) < 40 or len(labels) < 2:
+        return {"probability": None, "samples": len(own), "confidence": "NONE", "status": "COLLECTING"}
+    target = _learning_vector(learning_features(signal))
+    neighbours = []
+    for row in training:
+        vector = _learning_vector(row.get("features", {}))
+        distance = sum((a - b) ** 2 for a, b in zip(target, vector)) ** 0.5
+        neighbours.append((distance, 1 / (0.15 + distance), int(row[label_key])))
+    neighbours.sort(key=lambda row: row[0])
+    nearest = neighbours[:min(35, len(neighbours))]
+    weight = sum(row[1] for row in nearest)
+    positive = sum(row[1] * row[2] for row in nearest)
+    base = sum(int(row[label_key]) for row in training) / len(training)
+    probability = (positive + 3 * base) / (weight + 3) if weight else base
+    confidence = "HIGH" if len(training) >= 250 else ("MEDIUM" if len(training) >= 80 else "LOW")
+    return {"probability": round(probability, 4), "samples": len(training), "confidence": confidence, "status": "READY"}
+
+
 def apply_ai_predictions(signals, wallet, market_learning=None):
     samples = (market_learning or {}).get("samples", [])
     for signal in signals:
@@ -1343,6 +1405,8 @@ def apply_ai_predictions(signals, wallet, market_learning=None):
         prediction_60m = predict_pattern_probability(samples, signal, 60)
         gain24 = predict_pattern_probability(samples, signal, 15, "GAIN_24H")
         gain1h = predict_pattern_probability(samples, signal, 15, "GAIN_1H")
+        future_top1h = predict_future_mover_probability(samples, signal, 60, "label_future_top1h")
+        future_top24h = predict_future_mover_probability(samples, signal, 1440, "label_future_top24h")
         premover_ai = {h: predict_pattern_probability(samples, signal, h, "PREMOVER_WHALE_FLOW") for h in (15, 30, 60)}
         technical_ai = {h: predict_pattern_probability(samples, signal, h, "TECHNICAL") for h in (15, 30, 60)}
         for horizon in (15, 30, 60):
@@ -1354,6 +1418,10 @@ def apply_ai_predictions(signals, wallet, market_learning=None):
         signal["ai_gain24h_samples"] = gain24["samples"]
         signal["ai_gain1h_probability_15m"] = gain1h["probability"]
         signal["ai_gain1h_samples"] = gain1h["samples"]
+        signal["ai_future_top1h_probability"] = future_top1h["probability"]
+        signal["ai_future_top1h_samples"] = future_top1h["samples"]
+        signal["ai_future_top24h_probability"] = future_top24h["probability"]
+        signal["ai_future_top24h_samples"] = future_top24h["samples"]
         signal["ai_model_status"] = prediction["status"]
         signal["ai_training_samples"] = prediction["samples"]
         signal["ai_win_probability"] = prediction["probability"]
