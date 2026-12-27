@@ -42,12 +42,12 @@ MAX_ENTRY_RET30_PCT = float(os.getenv("MAX_ENTRY_RET30_PCT", "6.0"))
 MAX_ENTRY_CHANGE24_PCT = float(os.getenv("MAX_ENTRY_CHANGE24_PCT", "35.0"))
 # V24 early-flow detector: a transparent Binance taker-flow proxy, not wallet identity tracking.
 V24_PREMOVER_ENABLED = os.getenv("V24_PREMOVER_ENABLED", "true").lower() in ("1", "true", "yes")
-V24_MIN_WHALE_SCORE = int(os.getenv("V24_MIN_WHALE_SCORE", "72"))
-V24_MIN_BUY_PRESSURE = float(os.getenv("V24_MIN_BUY_PRESSURE", "58"))
-V24_MIN_BUY_PRESSURE_DELTA = float(os.getenv("V24_MIN_BUY_PRESSURE_DELTA", "4"))
-V24_MIN_QUOTE_ACCELERATION = float(os.getenv("V24_MIN_QUOTE_ACCELERATION", "1.6"))
-V24_MIN_RVOL = float(os.getenv("V24_MIN_RVOL", "1.3"))
-V24_MAX_RETURN_1H = float(os.getenv("V24_MAX_RETURN_1H", "3.0"))
+V24_MIN_WHALE_SCORE = int(os.getenv("V24_MIN_WHALE_SCORE", "45"))
+V24_MIN_BUY_PRESSURE = float(os.getenv("V24_MIN_BUY_PRESSURE", "54"))
+V24_MIN_BUY_PRESSURE_DELTA = float(os.getenv("V24_MIN_BUY_PRESSURE_DELTA", "1.0"))
+V24_MIN_QUOTE_ACCELERATION = float(os.getenv("V24_MIN_QUOTE_ACCELERATION", "1.0"))
+V24_MIN_RVOL = float(os.getenv("V24_MIN_RVOL", "0.65"))
+V24_MAX_RETURN_1H = float(os.getenv("V24_MAX_RETURN_1H", "3.5"))
 V24_MAX_CHANGE_24H = float(os.getenv("V24_MAX_CHANGE_24H", "20.0"))
 MIN_MOMENTUM_ENTRY_RVOL = float(os.getenv("MIN_MOMENTUM_ENTRY_RVOL", "1.5"))
 MIN_REBOUND_ENTRY_RVOL = float(os.getenv("MIN_REBOUND_ENTRY_RVOL", "1.0"))
@@ -406,22 +406,23 @@ def analyze(ticker, rate):
     )
     trend15 = mtf["metrics"].get("trend_15m")
     trend5 = mtf["metrics"].get("trend_5m")
+    # V27 flow-led accumulation: RVOL supports the setup but is not a hard gate.
+    taker_share_pct = buy_pressure_recent * 100
+    flow_delta_pct = buy_pressure_change * 100
+    v27_flow_trigger = (
+        (taker_share_pct >= 54 and (flow_delta_pct >= 1.0 or quote_accel_3 >= 1.25))
+        or (taker_share_pct >= 58 and quote_accel_3 >= 1.0)
+        or (flow_delta_pct >= 5.0 and quote_accel_3 >= 1.0 and close_location >= 0.60)
+    )
     v24_pre_mover = bool(
-        V24_PREMOVER_ENABLED
-        and whale_score >= V24_MIN_WHALE_SCORE
-        and buy_pressure_recent * 100 >= V24_MIN_BUY_PRESSURE
-        and buy_pressure_change * 100 >= V24_MIN_BUY_PRESSURE_DELTA
-        and quote_accel_3 >= V24_MIN_QUOTE_ACCELERATION
-        and rvol >= V24_MIN_RVOL
-        and -0.5 <= ret15 * 100 <= 4.0
-        and ret30 * 100 <= 6.0
-        and ret1h * 100 <= V24_MAX_RETURN_1H
-        and ticker["change24"] <= V24_MAX_CHANGE_24H
-        and 34 <= momentum <= 78
-        and (price > e9[-1] or close_location >= 0.62 or ema9_turning_up)
-        and (ema9_turning_up or buy_pressure_change >= 0.02 or close_location >= 0.75)
+        V24_PREMOVER_ENABLED and whale_score >= V24_MIN_WHALE_SCORE
+        and v27_flow_trigger and quote_accel_3 >= V24_MIN_QUOTE_ACCELERATION
+        and rvol >= 0.35 and -0.8 <= ret15 * 100 <= 2.8
+        and ret30 * 100 <= 4.5 and ret1h * 100 <= V24_MAX_RETURN_1H
+        and ticker["change24"] <= V24_MAX_CHANGE_24H and 30 <= momentum <= 82
+        and (close_location >= 0.55 or price > e9[-1] or ema9_turning_up)
         and not (trend15 == "BEARISH" and trend5 == "BEARISH")
-        and not (trend_1h == "BEARISH" and trend15 != "BULLISH")
+        and not (trend_1h == "BEARISH" and trend15 == "BEARISH")
     )
 
     # Momentum score: rewards established upward movement.
@@ -876,7 +877,7 @@ def learning_report(wallet):
 
     return {
         "updated_at": now(),
-        "agent_version": "26.0",
+        "agent_version": "27.0",
         "method": "profit_factor_expectancy_and_ai_market_veto",
         "learning_description": "Profit factor, average win/loss and expectancy use completed paper trades net of simulated costs. Forward market samples are separate.",
         "not_a_predictive_probability_model": False,
@@ -1180,8 +1181,8 @@ def collect_learning_observations(signals):
     selected_general = sorted(
         signals, key=lambda x: (float(x.get("score", 0)), float(x.get("rvol", 0))), reverse=True
     )[:LEARNING_SYMBOL_LIMIT]
-    top_24h = sorted(signals, key=lambda x: float(x.get("change_24h_pct", -999)), reverse=True)[:10]
-    top_1h = sorted(signals, key=lambda x: float(x.get("return_1h_pct", -999)), reverse=True)[:10]
+    top_24h = sorted(signals, key=lambda x: float(x.get("change_24h_pct", -999)), reverse=True)[:20]
+    top_1h = sorted(signals, key=lambda x: float(x.get("return_1h_pct", -999)), reverse=True)[:20]
     ranked = {}
     for signal in selected_general:
         ranked[(signal.get("symbol"), "GENERAL")] = signal
@@ -1457,14 +1458,14 @@ def v24_whale_flow_score(
 ):
     """Score early accumulation using public taker-flow/volume proxies, never wallet identity."""
     checks = [
-        (buy_pressure_pct >= V24_MIN_BUY_PRESSURE, 22, "Taker-buy share dominan"),
-        (buy_pressure_delta_pct >= V24_MIN_BUY_PRESSURE_DELTA, 18, "Tekanan beli meningkat"),
-        (quote_acceleration >= V24_MIN_QUOTE_ACCELERATION, 18, "Arus quote volume meningkat"),
-        (rvol >= V24_MIN_RVOL, 14, "Volume relatif meningkat"),
-        (range_12_pct <= 3.5, 8, "Harga masih terkompresi"),
-        (close_location >= 0.65, 8, "Penutupan candle dekat high"),
-        (price_above_ema9, 6, "Harga bertahan di atas EMA9"),
-        (ema9_rising, 6, "EMA9 mulai menanjak"),
+        (buy_pressure_pct >= V24_MIN_BUY_PRESSURE, 20, "Taker-buy share dominan"),
+        (buy_pressure_delta_pct >= V24_MIN_BUY_PRESSURE_DELTA, 16, "Tekanan beli meningkat"),
+        (quote_acceleration >= V24_MIN_QUOTE_ACCELERATION, 20, "Akselerasi arus quote volume"),
+        (rvol >= V24_MIN_RVOL, 6, "RVOL mendukung"),
+        (range_12_pct <= 4.5, 8, "Harga masih relatif terkompresi"),
+        (close_location >= 0.58, 10, "Penutupan candle dekat high"),
+        (price_above_ema9, 8, "Harga bertahan di atas EMA9"),
+        (ema9_rising, 12, "EMA9 mulai menanjak"),
     ]
     return min(sum(points for passed, points, _ in checks if passed), 100), [
         label for passed, _, label in checks if passed
@@ -1472,35 +1473,39 @@ def v24_whale_flow_score(
 
 
 def v24_pre_mover_entry_reasons(signal):
-    """Separate early-flow entry lane; does not modify V22 entry-quality rules."""
+    """V27 flow-led entry before full 1h/24h trend confirmation."""
     reasons = []
     if not signal.get("v24_pre_mover_candidate", False):
-        reasons.append("Belum memenuhi pola pre-mover dan whale-flow proxy")
+        reasons.append("Belum ada kombinasi arus beli awal yang cukup")
     if float(signal.get("v24_whale_flow_score", 0)) < V24_MIN_WHALE_SCORE:
-        reasons.append("Whale-flow proxy score di bawah ambang V24")
+        reasons.append("Flow score di bawah ambang PRE-MOVER")
+    taker = float(signal.get("buy_pressure_pct", 0))
+    delta = float(signal.get("buy_pressure_change_pct", 0))
+    accel = float(signal.get("v26_quote_acceleration_3x5m", signal.get("v24_quote_volume_acceleration_15m", 0)))
+    if not ((taker >= 54 and (delta >= 1.0 or accel >= 1.25)) or (taker >= 58 and accel >= 1.0) or (delta >= 5.0 and accel >= 1.0)):
+        reasons.append("Tekanan beli dan akselerasi belum sinkron")
     if signal.get("market_risk_off", False):
-        reasons.append("BTC risk-off: entry pre-mover diblokir")
+        reasons.append("BTC risk-off: entry baru diblokir")
     if signal.get("premover_learning_blocked", False):
-        reasons.append("Riwayat metode pre-mover koin menunjukkan expectancy negatif")
+        reasons.append("Riwayat PRE-MOVER koin menunjukkan expectancy negatif")
     if signal.get("ai_market_risk_blocked", False):
         reasons.append("AI memberi veto bearish dengan confidence memadai")
-    # Allow an early 1h reversal only when 15m has already turned bullish.
-    if signal.get("trend_1h") == "BEARISH" and signal.get("trend_15m") != "BULLISH":
-        reasons.append("1H bearish dan 15m belum menunjukkan reversal")
+    if signal.get("trend_1h") == "BEARISH" and signal.get("trend_15m") == "BEARISH":
+        reasons.append("Struktur 1H dan 15m sama-sama bearish")
     if signal.get("trend_15m") == "BEARISH" and signal.get("trend_5m") == "BEARISH":
-        reasons.append("Tren 5m dan 15m sama-sama bearish")
-    if float(signal.get("rsi_5m", 50)) > 78:
-        reasons.append("RSI sangat panas; risiko mengejar lonjakan")
-    if float(signal.get("rsi_5m", 50)) < 28:
-        reasons.append("Risiko falling knife: RSI sangat rendah")
-    if float(signal.get("return_15m_pct", 0)) < -0.8 or float(signal.get("return_15m_pct", 0)) > 3.0:
+        reasons.append("Momentum 5m dan 15m sama-sama bearish")
+    if float(signal.get("rsi_5m", 50)) > 82:
+        reasons.append("RSI terlalu panas; risiko mengejar lonjakan")
+    if float(signal.get("rsi_5m", 50)) < 30:
+        reasons.append("Risiko falling knife: RSI terlalu rendah")
+    if float(signal.get("return_15m_pct", 0)) < -1.0 or float(signal.get("return_15m_pct", 0)) > 2.8:
         reasons.append("Gerak 15m terlalu lemah atau sudah terlalu jauh")
     if float(signal.get("return_1h_pct", 0)) > V24_MAX_RETURN_1H:
-        reasons.append("Koin sudah terlalu jauh bergerak dalam 1 jam")
+        reasons.append("Kenaikan 1H sudah melewati batas anti-kejar")
     if float(signal.get("change_24h_pct", 0)) > V24_MAX_CHANGE_24H:
-        reasons.append("Koin sudah terlalu jauh bergerak dalam 24 jam")
-    if float(signal.get("volume_ratio_15m", 0)) < 0.50:
-        reasons.append("Volume 15m terlalu tipis")
+        reasons.append("Kenaikan 24H sudah melewati batas anti-kejar")
+    if float(signal.get("volume_ratio_15m", 0)) < 0.35:
+        reasons.append("Likuiditas/volume 15m terlalu tipis")
     return list(dict.fromkeys(reasons))
 
 
@@ -1570,7 +1575,7 @@ def open_positions(wallet, signals, rate, price_map, closed_symbols):
          and not recent_stop_cooldown(wallet, signal.get("symbol"))
          and (v26_technical_entry_ok(signal) or v24_pre_mover_entry_ok(signal))],
         key=lambda item: (
-            bool(item.get("v24_pre_mover_entry_eligible") and not item.get("v22_entry_eligible")),
+            bool(item.get("v24_pre_mover_entry_eligible")),
             float(
                 item.get("ai_premover_probability_15m")
                 if item.get("v24_pre_mover_entry_eligible") and not item.get("v22_entry_eligible")
@@ -1722,7 +1727,11 @@ def main():
             ("TECHNICAL" if not technical_reasons else
              ("PREMOVER_WHALE_FLOW" if not v24_reasons else None))
         )
-        signal["entry_filter_reasons"] = technical_reasons
+        signal["entry_filter_reasons"] = technical_reasons if technical_reasons else v24_reasons
+        signal["v27_entry_decision_reason"] = " | ".join(
+            (v24_reasons if not signal["v24_pre_mover_entry_eligible"] else [])
+            + (technical_reasons if not signal["v26_technical_entry_eligible"] else [])
+        ) or "Lolos jalur entry V27"
     if not fresh_wallet:
         timed_out = apply_momentum_timeout(wallet, signals, rate, price_map)
         closed_symbols.update(timed_out)
@@ -1736,7 +1745,7 @@ def main():
 
     save(SIGNALS, {
         "generated_at": now(),
-        "agent_version": "25.0",
+        "agent_version": "27.0",
         "currency": "IDR",
         "usd_idr": round(rate, 2),
         "universe_pairs_considered": universe_count,
@@ -1780,10 +1789,12 @@ def main():
             "history_1h_candles": KLINES_1H_LIMIT,
             "closed_candles_only": True,
             "scan_interval_minutes": 5,
-            "strategy_version": "V26_EARLY_FLOW_DUAL_ENTRY_AND_MOVER_RADAR_BASE",
+            "strategy_version": "V27_FLOW_LED_PREMOVER_AND_TOP20_MOVER_CAPTURE",
             "entry_methods": ["PREMOVER_WHALE_FLOW", "TECHNICAL", "DUAL_CONFIRMATION"],
             "technical_lane": "V26_RESPONSIVE_EARLY_TRIGGER_NOT_FULL_V22_STACK",
-            "premover_lane": "V26_MULTI_SIGNAL_FLOW_AND_EARLY_REVERSAL",
+            "premover_lane": "V27_FLOW_LED_ENTRY_RVOL_SUPPORTING_NOT_MANDATORY",
+            "mover_ranking_size": 20,
+            "premover_rvol_is_hard_gate": false,
             "mover_radar_enabled": True,
             "premover_entry_is_relaxed": True,
             "v24_pre_mover_enabled": V24_PREMOVER_ENABLED,
