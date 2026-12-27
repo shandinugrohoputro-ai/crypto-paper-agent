@@ -35,7 +35,15 @@ class V24WhaleFlowTests(unittest.TestCase):
             "change_24h_pct": 4.0,
         }
         self.assertTrue(sim_bot.v24_pre_mover_entry_ok(signal))
+        # V28: AI bearish output is advisory, not a standalone hard veto.
         signal["ai_market_risk_blocked"] = True
+        self.assertTrue(sim_bot.v24_pre_mover_entry_ok(signal))
+        # Hard market and structure safety gates must still block entries.
+        signal["market_risk_off"] = True
+        self.assertFalse(sim_bot.v24_pre_mover_entry_ok(signal))
+        signal["market_risk_off"] = False
+        signal["trend_1h"] = "BEARISH"
+        signal["trend_15m"] = "BEARISH"
         self.assertFalse(sim_bot.v24_pre_mover_entry_ok(signal))
 
     def test_no_chasing_extended_mover(self):
