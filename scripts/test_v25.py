@@ -2,7 +2,7 @@ import unittest
 import sim_bot
 
 
-class V25DualEntryTests(unittest.TestCase):
+class V26DualEntryTests(unittest.TestCase):
     def premover_signal(self):
         return {
             "v24_pre_mover_candidate": True,
@@ -39,6 +39,31 @@ class V25DualEntryTests(unittest.TestCase):
             "rsi_5m": 60, "strategy": "MOMENTUM", "rvol": 1.8,
         }
         self.assertTrue(sim_bot.entry_quality_ok(signal))
+
+    def test_v26_technical_lane_is_more_responsive_than_v22(self):
+        signal = {
+            "market_risk_off": False, "learning_blocked": False,
+            "ai_market_risk_blocked": False, "trend_1h": "NEUTRAL",
+            "trend_15m": "NEUTRAL", "trend_5m": "BULLISH",
+            "trigger_5m_confirmed": False, "v17_score": 62,
+            "volume_ratio_15m": 0.70, "rsi_5m": 64,
+            "return_15m_pct": 0.4, "return_1h_pct": 1.2,
+            "change_24h_pct": 5.0,
+        }
+        self.assertTrue(sim_bot.v26_technical_entry_ok(signal))
+        self.assertFalse(sim_bot.entry_quality_ok(signal))
+
+    def test_v26_technical_lane_still_blocks_broad_selloff(self):
+        signal = {
+            "market_risk_off": False, "learning_blocked": False,
+            "ai_market_risk_blocked": False, "trend_1h": "BEARISH",
+            "trend_15m": "BEARISH", "trend_5m": "BEARISH",
+            "trigger_5m_confirmed": False, "v17_score": 85,
+            "volume_ratio_15m": 2.0, "rsi_5m": 60,
+            "return_15m_pct": 0.5, "return_1h_pct": 1.0,
+            "change_24h_pct": 4.0,
+        }
+        self.assertFalse(sim_bot.v26_technical_entry_ok(signal))
 
     def test_coin_learning_splits_methods(self):
         wallet = {"trades": [
