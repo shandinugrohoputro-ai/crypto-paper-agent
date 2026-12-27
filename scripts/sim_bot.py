@@ -1557,7 +1557,7 @@ def v24_pre_mover_entry_reasons(signal):
         reasons.append("Tekanan beli dan akselerasi belum sinkron")
     if signal.get("market_risk_off", False):
         reasons.append("BTC risk-off: entry baru diblokir")
-    if signal.get("premover_learning_blocked", signal.get("learning_blocked", False)): 
+    if signal.get("premover_learning_blocked", False) or signal.get("learning_blocked", False):
         reasons.append("Riwayat PRE-MOVER koin menunjukkan expectancy negatif")
     # V28: AI bearish classification lowers ranking/confidence but cannot alone veto a strong-flow setup.
     if signal.get("trend_1h") == "BEARISH" and signal.get("trend_15m") == "BEARISH":
