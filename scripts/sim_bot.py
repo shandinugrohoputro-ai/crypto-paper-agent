@@ -1862,7 +1862,7 @@ def main():
             "technical_lane": "V26_RESPONSIVE_EARLY_TRIGGER_NOT_FULL_V22_STACK",
             "premover_lane": "V27_FLOW_LED_ENTRY_RVOL_SUPPORTING_NOT_MANDATORY",
             "mover_ranking_size": 20,
-            "premover_rvol_is_hard_gate": false,
+            "premover_rvol_is_hard_gate": False,
             "mover_radar_enabled": True,
             "premover_entry_is_relaxed": True,
             "v24_pre_mover_enabled": V24_PREMOVER_ENABLED,
