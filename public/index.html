@@ -39,12 +39,12 @@ h2{font-size:18px;margin:0}.pill{display:inline-block;border-radius:999px;paddin
 <section class="section card"><div class="section-head"><h2>AI Learning per Koin</h2><div class="chart-tools"><span class="pill">Sampel historis terlabel</span><button type="button" id="toggleAiLearning" aria-expanded="true">Sembunyikan</button></div></div>
 <div id="aiLearningContent">
 <p class="sub" id="aiStatus">AI learning memakai hasil forward net dari observasi pasar; data pending belum dihitung sebagai win atau loss.</p>
-<div class="chart-tools" style="margin:10px 0"><label>Dari <input type="date" id="aiDateFrom"></label><label>Sampai <input type="date" id="aiDateTo"></label><button type="button" id="downloadAiCsv">Download CSV AI Learning</button></div>
+<div class="chart-tools" style="margin:10px 0;display:flex;flex-direction:column;align-items:flex-start;gap:8px"><label for="aiDate" style="display:flex;flex-direction:column;gap:4px">Filter tanggal AI Learning <input type="date" id="aiDate"></label><button type="button" id="downloadAiCsv">Download CSV AI Learning</button></div>
 <div class="sub" id="aiDateSummary"></div>
 <p class="sub">AI PRE-MOVER dan AI TEKNIKAL dilatih dari hasil pergerakan 15 menit setelah pola terdeteksi. Hasil transaksi paper dipisahkan per metode. Sampel pending belum dihitung sebagai win atau loss.</p><div class="table-wrap"><table class="table learning-table"><thead><tr><th>Pair</th><th>PRE-MOVER sampel</th><th>Win rate</th><th>Avg forward net</th><th>TEKNIKAL sampel</th><th>Win rate</th><th>Avg forward net</th><th>Trade PRE-MOVER</th><th>PnL PRE-MOVER</th><th>Trade TEKNIKAL</th><th>PnL TEKNIKAL</th><th>Trade DUAL</th><th>PnL DUAL</th><th>Pending</th></tr></thead><tbody id="coinLearning"></tbody></table></div>
 </div></section>
 <section class="section card"><div class="section-head"><h2>Riwayat Trade Terakhir</h2><span class="pill">Trade ditutup</span></div>
-<div class="chart-tools" style="margin:10px 0"><label>Dari <input type="date" id="tradeDateFrom"></label><label>Sampai <input type="date" id="tradeDateTo"></label><button type="button" id="downloadTradesCsv">Download CSV Trade</button></div>
+<div class="chart-tools" style="margin:10px 0;display:flex;flex-direction:column;align-items:flex-start;gap:8px"><label for="tradeDate" style="display:flex;flex-direction:column;gap:4px">Filter tanggal trade <input type="date" id="tradeDate"></label><button type="button" id="downloadTradesCsv">Download CSV Trade</button></div>
 <div class="sub" id="tradeDateSummary"></div>
 <div class="table-wrap"><table class="table"><thead><tr><th>Pair</th><th>Harga Entry (USDT)</th><th>Harga Tutup (USDT)</th><th>Exit</th><th>PnL IDR</th><th>PnL %</th><th>Waktu Entry</th><th>Waktu Tutup</th></tr></thead><tbody id="trades"></tbody></table></div></section>
 <p class="foot">V26 memakai jalur PRE-MOVER / WHALE FLOW dan TEKNIKAL yang lebih responsif; jika keduanya lolos, satu posisi diberi label DUAL CONFIRMATION. Mover Radar merekam kandidat flow sebelum menjadi mover dan AI mengukur hasil forward 15/30/60 menit. Whale flow adalah proxy taker-buy Binance, bukan identifikasi wallet. Exit memakai hard stop dan ATR trailing. Semua transaksi hanya paper trading, tidak mengirim order sungguhan dan tidak menjamin profit.</p>
@@ -76,42 +76,47 @@ async function getJSON(p){
 }
 const empty=(n,s)=>`<tr><td class="empty" colspan="${n}">${s}</td></tr>`;
 const dateKeyWib=value=>{if(!value)return '';const d=new Date(value);if(Number.isNaN(d.getTime()))return '';return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta',year:'numeric',month:'2-digit',day:'2-digit'}).format(d)};
-const todayWib=dateKeyWib(new Date());
-// Paksa kedua panel histori mulai dari hari ini (WIB), termasuk saat browser memulihkan form lama.
-const historyDateIds=['aiDateFrom','aiDateTo','tradeDateFrom','tradeDateTo'];
-function resetHistoryDateFiltersToToday(){
- const today=dateKeyWib(new Date());
- historyDateIds.forEach(id=>{
+function todayWibKey(){return dateKeyWib(new Date());}
+function setDefaultHistoryDates(){
+ const today=todayWibKey();
+ ['aiDate','tradeDate'].forEach(id=>{
   const el=document.getElementById(id);
-  if(el){el.value=today;el.defaultValue=today;el.setAttribute('value',today);}
+  if(el&&!el.value)el.value=today;
  });
 }
-resetHistoryDateFiltersToToday();
-window.addEventListener('pageshow',()=>{
- // Browser dapat memulihkan nilai input lama setelah reload/back-forward cache.
- setTimeout(()=>{
-  resetHistoryDateFiltersToToday();
-  if(walletData)renderHistoryPanels();
- },0);
-});
-const inDateRange=(v,from,to)=>{const k=dateKeyWib(v);return !!k&&(!from||k>=from)&&(!to||k<=to)};
-const csvCell=v=>{const s=v==null?'':typeof v==='object'?JSON.stringify(v):String(v);return '"'+s.replace(/"/g,'""')+'"'};
-function downloadCsv(name,rows){if(!rows.length){alert('Tidak ada data pada rentang tanggal yang dipilih.');return}const cols=[...new Set(rows.flatMap(r=>Object.keys(r)))];const csv='\uFEFF'+[cols.map(csvCell).join(','),...rows.map(r=>cols.map(k=>csvCell(r[k])).join(','))].join('\r\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
-function renderHistoryPanels(){if(!walletData)return;const tf=document.getElementById('tradeDateFrom').value,tt=document.getElementById('tradeDateTo').value,af=document.getElementById('aiDateFrom').value,at=document.getElementById('aiDateTo').value;
-const trades=(walletData.trades||[]).filter(t=>inDateRange(t.closed_at,tf,tt)).sort((a,b)=>new Date(b.closed_at)-new Date(a.closed_at));const wins=trades.filter(t=>Number(t.pnl_idr)>0).length,net=trades.reduce((s,t)=>s+Number(t.pnl_idr||0),0);
-document.getElementById('tradeDateSummary').textContent=trades.length+' trade · '+wins+' win · '+(trades.length-wins)+' loss · win rate '+(trades.length?number(wins/trades.length*100):'0')+'% · net '+money(net);
-document.getElementById('trades').innerHTML=trades.length?trades.map(t=>'<tr><td><b>'+t.symbol+'</b></td><td>'+number(t.entry_price_usdt,10)+'</td><td>'+number(t.exit_price_usdt,10)+'</td><td>'+t.exit_reason+'</td><td class="'+cls(t.pnl_idr)+'">'+money(t.pnl_idr)+'</td><td class="'+cls(t.pnl_pct)+'">'+number(t.pnl_pct)+'%</td><td>'+wibDateTime(t.opened_at)+'</td><td>'+wibDateTime(t.closed_at)+'</td></tr>').join(''):empty(8,'Tidak ada trade pada rentang tanggal ini.');
-document.getElementById('downloadTradesCsv').onclick=()=>downloadCsv('paper-trades_'+tf+'_sd_'+(tt||'terbaru')+'.csv',trades.map(t=>({...t,entry_features:JSON.stringify(t.entry_features||{})})));
-if(!learningData){document.getElementById('aiDateSummary').textContent='Menunggu data AI Learning…';document.getElementById('coinLearning').innerHTML=empty(12,'AI Learning sedang dimuat. Riwayat trade sudah tersedia.');return;}
-const labelled=(learningData.market_learning?.samples||[]).filter(s=>inDateRange(s.observed_at,af,at)&&Number(s.horizon_minutes||15)===15),pending=(learningData.market_learning?.pending||[]).filter(s=>inDateRange(s.observed_at,af,at)&&Number(s.horizon_minutes||15)===15),cohorts={},pend={};
-labelled.forEach(s=>{const key=s.symbol+'|'+(s.ranking_type||'GENERAL'),g=cohorts[key]||(cohorts[key]={n:0,w:0,net:0});g.n++;const v=Number(s.forward_return_net_pct||0);g.net+=v;if(v>0)g.w++;});
-pending.forEach(s=>{const key=s.symbol+'|'+(s.ranking_type||'GENERAL');pend[key]=(pend[key]||0)+1;});
-const symbols=[...new Set([...labelled.map(s=>s.symbol),...pending.map(s=>s.symbol),...Object.keys(learningData.symbol_performance||{})])].sort(),allWins=labelled.filter(s=>Number(s.forward_return_net_pct)>0).length;
-document.getElementById('aiDateSummary').textContent=labelled.length+' sampel 15m terlabel · '+pending.length+' pending · win rate forward net '+(labelled.length?number(allWins/labelled.length*100):'0')+'%. PREMOVER_WHALE_FLOW dan TECHNICAL dihitung terpisah.';
-const coinStats=learningData.symbol_performance||{};
-document.getElementById('coinLearning').innerHTML=symbols.length?symbols.map(sym=>{const pm=cohorts[sym+'|PREMOVER_WHALE_FLOW'],te=cohorts[sym+'|TECHNICAL'],pendingCount=(pend[sym+'|PREMOVER_WHALE_FLOW']||0)+(pend[sym+'|TECHNICAL']||0),sp=coinStats[sym]?.strategy_performance||{},pt=sp.PREMOVER_WHALE_FLOW||{},tx=sp.TECHNICAL||{},du=sp.DUAL_CONFIRMATION||{};
-return '<tr><td><b>'+sym+'</b></td><td>'+(pm?.n||0)+'</td><td>'+(pm?.n?number(pm.w/pm.n*100)+'%':'—')+'</td><td>'+(pm?.n?number(pm.net/pm.n,4)+'%':'—')+'</td><td>'+(te?.n||0)+'</td><td>'+(te?.n?number(te.w/te.n*100)+'%':'—')+'</td><td>'+(te?.n?number(te.net/te.n,4)+'%':'—')+'</td><td>'+(pt.closed_trades||0)+' / '+(pt.wins||0)+'W</td><td class="'+cls(pt.net_pnl_idr||0)+'">'+(pt.closed_trades?money(pt.net_pnl_idr):'—')+'</td><td>'+(tx.closed_trades||0)+' / '+(tx.wins||0)+'W</td><td class="'+cls(tx.net_pnl_idr||0)+'">'+(tx.closed_trades?money(tx.net_pnl_idr):'—')+'</td><td>'+(du.closed_trades||0)+' / '+(du.wins||0)+'W</td><td class="'+cls(du.net_pnl_idr||0)+'">'+(du.closed_trades?money(du.net_pnl_idr):'—')+'</td><td>'+pendingCount+'</td></tr>';}).join(''):empty(14,'Belum ada observasi AI pada rentang tanggal ini.');
-const aiRows=[...labelled.map(s=>({record_type:'LABELLED',...s,features:JSON.stringify(s.features||{})})),...pending.map(s=>({record_type:'PENDING',...s,features:JSON.stringify(s.features||{})}))];document.getElementById('downloadAiCsv').onclick=()=>downloadCsv('ai-learning_'+af+'_sd_'+(at||'terbaru')+'.csv',aiRows);
+setDefaultHistoryDates();
+window.addEventListener('pageshow',()=>setDefaultHistoryDates());
+const inDateRange=(v,date)=>{const k=dateKeyWib(v);return !!k&&k===date};
+const csvCell=v=>{const s=v==null?'':typeof v==='object'?JSON.stringify(v):String(v);return '"'+s.replace(/"/g,'""')+'"';};
+function downloadCsv(name,rows){if(!rows.length){alert('Tidak ada data pada tanggal yang dipilih.');return}const cols=[...new Set(rows.flatMap(r=>Object.keys(r)))];const csv='\\uFEFF'+[cols.map(csvCell).join(','),...rows.map(r=>cols.map(k=>csvCell(r[k])).join(','))].join('\\r\\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
+function renderHistoryPanels(){
+ if(!walletData)return;
+ setDefaultHistoryDates();
+ const tradeDate=document.getElementById('tradeDate').value||todayWibKey();
+ const aiDate=document.getElementById('aiDate').value||todayWibKey();
+ const trades=(walletData.trades||[]).filter(t=>inDateRange(t.closed_at,tradeDate)).sort((a,b)=>new Date(b.closed_at)-new Date(a.closed_at));
+ const wins=trades.filter(t=>Number(t.pnl_idr)>0).length,net=trades.reduce((sum,t)=>sum+Number(t.pnl_idr||0),0);
+ document.getElementById('tradeDateSummary').textContent=tradeDate+' · '+trades.length+' trade · '+wins+' win · '+(trades.length-wins)+' loss · win rate '+(trades.length?number(wins/trades.length*100):'0')+'% · net '+money(net);
+ document.getElementById('trades').innerHTML=trades.length?trades.map(t=>'<tr><td><b>'+t.symbol+'</b></td><td>'+number(t.entry_price_usdt,10)+'</td><td>'+number(t.exit_price_usdt,10)+'</td><td>'+t.exit_reason+'</td><td class="'+cls(t.pnl_idr)+'">'+money(t.pnl_idr)+'</td><td class="'+cls(t.pnl_pct)+'">'+number(t.pnl_pct)+'%</td><td>'+wibDateTime(t.opened_at)+'</td><td>'+wibDateTime(t.closed_at)+'</td></tr>').join(''):empty(8,'Tidak ada trade pada tanggal '+tradeDate+'.');
+ document.getElementById('downloadTradesCsv').onclick=()=>downloadCsv('paper-trades_'+tradeDate+'.csv',trades.map(t=>({...t,entry_features:JSON.stringify(t.entry_features||{})})));
+ if(!learningData){document.getElementById('aiDateSummary').textContent='Menunggu data AI Learning…';document.getElementById('coinLearning').innerHTML=empty(14,'AI Learning sedang dimuat. Riwayat trade sudah tersedia.');return;}
+ const labelled=(learningData.market_learning?.samples||[]).filter(sample=>inDateRange(sample.observed_at,aiDate)&&Number(sample.horizon_minutes||15)===15);
+ const pending=(learningData.market_learning?.pending||[]).filter(sample=>inDateRange(sample.observed_at,aiDate)&&Number(sample.horizon_minutes||15)===15);
+ const cohorts={},pend={};
+ labelled.forEach(sample=>{const key=sample.symbol+'|'+(sample.ranking_type||'GENERAL'),g=cohorts[key]||(cohorts[key]={n:0,w:0,net:0});g.n++;const v=Number(sample.forward_return_net_pct||0);g.net+=v;if(v>0)g.w++;});
+ pending.forEach(sample=>{const key=sample.symbol+'|'+(sample.ranking_type||'GENERAL');pend[key]=(pend[key]||0)+1;});
+ const symbols=[...new Set([...labelled.map(sample=>sample.symbol),...pending.map(sample=>sample.symbol),...Object.keys(learningData.symbol_performance||{})])].sort();
+ const allWins=labelled.filter(sample=>Number(sample.forward_return_net_pct)>0).length;
+ document.getElementById('aiDateSummary').textContent=aiDate+' · '+labelled.length+' sampel 15m terlabel · '+pending.length+' pending · win rate forward net '+(labelled.length?number(allWins/labelled.length*100):'0')+'%. PREMOVER_WHALE_FLOW dan TECHNICAL dihitung terpisah.';
+ const coinStats=learningData.symbol_performance||{};
+ document.getElementById('coinLearning').innerHTML=symbols.length?symbols.map(sym=>{
+  const pm=cohorts[sym+'|PREMOVER_WHALE_FLOW'],te=cohorts[sym+'|TECHNICAL'];
+  const pendingCount=(pend[sym+'|PREMOVER_WHALE_FLOW']||0)+(pend[sym+'|TECHNICAL']||0);
+  const sp=coinStats[sym]?.strategy_performance||{},pt=sp.PREMOVER_WHALE_FLOW||{},tx=sp.TECHNICAL||{},du=sp.DUAL_CONFIRMATION||{};
+  return '<tr><td><b>'+sym+'</b></td><td>'+(pm?.n||0)+'</td><td>'+(pm?.n?number(pm.w/pm.n*100)+'%':'—')+'</td><td>'+(pm?.n?number(pm.net/pm.n,4)+'%':'—')+'</td><td>'+(te?.n||0)+'</td><td>'+(te?.n?number(te.w/te.n*100)+'%':'—')+'</td><td>'+(te?.n?number(te.net/te.n,4)+'%':'—')+'</td><td>'+(pt.closed_trades||0)+' / '+(pt.wins||0)+'W</td><td class="'+cls(pt.net_pnl_idr||0)+'">'+(pt.closed_trades?money(pt.net_pnl_idr):'—')+'</td><td>'+(tx.closed_trades||0)+' / '+(tx.wins||0)+'W</td><td class="'+cls(tx.net_pnl_idr||0)+'">'+(tx.closed_trades?money(tx.net_pnl_idr):'—')+'</td><td>'+(du.closed_trades||0)+' / '+(du.wins||0)+'W</td><td class="'+cls(du.net_pnl_idr||0)+'">'+(du.closed_trades?money(du.net_pnl_idr):'—')+'</td><td>'+pendingCount+'</td></tr>';
+ }).join(''):empty(14,'Belum ada observasi AI pada tanggal '+aiDate+'.');
+ const aiRows=[...labelled.map(sample=>({record_type:'LABELLED',...sample,features:JSON.stringify(sample.features||{})})),...pending.map(sample=>({record_type:'PENDING',...sample,features:JSON.stringify(sample.features||{})}))];
+ document.getElementById('downloadAiCsv').onclick=()=>downloadCsv('ai-learning_'+aiDate+'.csv',aiRows);
 }
 let activeTf="5m",chartData=null,chartLoadPromise=null;
 async function drawPriceChart(){
@@ -298,5 +303,5 @@ if(aiToggle&&aiContent){aiToggle.onclick=()=>{const hidden=aiContent.hidden;aiCo
 const aiSection=document.getElementById('coinLearning')?.closest('section');
 if(aiSection&&'IntersectionObserver'in window){const aiObserver=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){loadLearningData();aiObserver.disconnect()}},{rootMargin:'250px'});aiObserver.observe(aiSection);}
 else if(aiSection){window.addEventListener('scroll',()=>{if(aiSection.getBoundingClientRect().top<window.innerHeight+250)loadLearningData()},{once:true,passive:true});}
-['tradeDateFrom','tradeDateTo','aiDateFrom','aiDateTo'].forEach(id=>document.getElementById(id).addEventListener('change',renderHistoryPanels));render();setInterval(render,60000);
+['tradeDate','aiDate'].forEach(id=>document.getElementById(id).addEventListener('change',renderHistoryPanels));render();setInterval(render,60000);
 </script></body></html>
