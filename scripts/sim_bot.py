@@ -175,7 +175,7 @@ def default_wallet(rate):
     stamp = now()
     return {
         "schema_version": 2,
-        "agent_version": "22.0",
+        "agent_version": "27.0",
         "currency": "IDR",
         "initial_cash_usd": INITIAL_CASH_USD,
         "initial_usd_idr": round(rate, 2),
@@ -1691,7 +1691,7 @@ def main():
         wallet.setdefault("trades", [])
         wallet.setdefault("equity_history", [])
         wallet.setdefault("cash_idr", wallet.get("initial_cash_idr", 0))
-        wallet["agent_version"] = "26.0"
+        wallet["agent_version"] = "27.0"
         print("[INFO] V22 upgrade: wallet, positions, cash, trade history and AI learning preserved.")
 
     if fresh_wallet:
