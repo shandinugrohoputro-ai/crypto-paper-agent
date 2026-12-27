@@ -237,7 +237,7 @@ function renderLearningData(ld,sd){
 }
 async function render(){try{
  const [w,sd]=await Promise.all([getJSON('./data/wallet.json'),getJSON('./data/signals.json')]);
- walletData=w;signalData=sd;renderGainers(sd);const x=w.last_run||{};
+ walletData=w;signalData=sd;renderPreMovers(sd);renderGainers(sd);const x=w.last_run||{};
  document.getElementById('cash').textContent=money(x.cash_idr??w.cash_idr);
  document.getElementById('winrate').textContent=number(x.win_rate_pct)+'%';
  document.getElementById('tradeCount').textContent=(x.closed_trades||0)+' trade selesai';
