@@ -2,13 +2,15 @@ import unittest
 import sim_bot
 
 
-class V26DualEntryTests(unittest.TestCase):
+class V27FlowLedEntryTests(unittest.TestCase):
     def premover_signal(self):
         return {
             "v24_pre_mover_candidate": True,
             "v24_whale_flow_score": sim_bot.V24_MIN_WHALE_SCORE + 5,
+            "buy_pressure_pct": 60, "buy_pressure_change_pct": 2,
+            "v26_quote_acceleration_3x5m": 1.4, "volume_ratio_15m": 0.42,
             "market_risk_off": False, "premover_learning_blocked": False,
-            "ai_market_risk_blocked": False, "trend_1h": "NEUTRAL",
+            "ai_market_risk_blocked": False, "trend_1h": "BEARISH",
             "trend_15m": "NEUTRAL", "trend_5m": "BULLISH",
             "trigger_5m_confirmed": False, "v17_score": 48,
             "volume_ratio_15m": 0.62, "rsi_5m": 61,
@@ -18,6 +20,24 @@ class V26DualEntryTests(unittest.TestCase):
 
     def test_premover_lane_does_not_require_v22_trigger_stack(self):
         self.assertTrue(sim_bot.v24_pre_mover_entry_ok(self.premover_signal()))
+
+    def test_v27_accepts_low_rvol_with_strong_flow(self):
+        signal = self.premover_signal()
+        signal["rvol"] = 0.38
+        self.assertTrue(sim_bot.v24_pre_mover_entry_ok(signal))
+
+    def test_v27_allows_early_1h_reversal(self):
+        signal = self.premover_signal()
+        signal["trend_1h"] = "BEARISH"
+        signal["trend_15m"] = "NEUTRAL"
+        signal["trend_5m"] = "BULLISH"
+        self.assertTrue(sim_bot.v24_pre_mover_entry_ok(signal))
+
+    def test_v27_blocks_double_bearish_short_trends(self):
+        signal = self.premover_signal()
+        signal["trend_15m"] = "BEARISH"
+        signal["trend_5m"] = "BEARISH"
+        self.assertFalse(sim_bot.v24_pre_mover_entry_ok(signal))
 
     def test_premover_lane_still_blocks_falling_knife(self):
         signal = self.premover_signal()
