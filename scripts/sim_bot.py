@@ -413,15 +413,14 @@ def analyze(ticker, rate):
         and buy_pressure_change * 100 >= V24_MIN_BUY_PRESSURE_DELTA
         and quote_accel_3 >= V24_MIN_QUOTE_ACCELERATION
         and rvol >= V24_MIN_RVOL
-        and 0.0 <= ret15 * 100 <= MAX_ENTRY_RET15_PCT
-        and ret30 * 100 <= MAX_ENTRY_RET30_PCT
+        and -0.5 <= ret15 * 100 <= 4.0
+        and ret30 * 100 <= 6.0
         and ret1h * 100 <= V24_MAX_RETURN_1H
         and ticker["change24"] <= V24_MAX_CHANGE_24H
-        and 45 <= momentum <= 68
-        and price > e9[-1] and ema9_turning_up
-        and trend15 == "BULLISH" and trend5 == "BULLISH"
-        and bool(mtf["metrics"].get("trigger_5m_confirmed"))
-        and float(mtf["metrics"].get("volume_ratio_15m", 0)) >= 0.70
+        and 40 <= momentum <= 75
+        and (price > e9[-1] or close_location >= 0.70)
+        and (ema9_turning_up or buy_pressure_change >= 0.08)
+        and not (trend15 == "BEARISH" and trend5 == "BEARISH")
         and trend_1h != "BEARISH"
     )
 
