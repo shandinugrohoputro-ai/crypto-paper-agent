@@ -84,6 +84,21 @@ class V27FlowLedEntryTests(unittest.TestCase):
         }
         self.assertFalse(sim_bot.v26_technical_entry_ok(signal))
 
+    def test_v27_future_mover_model_uses_future_top20_labels(self):
+        samples = []
+        for i in range(50):
+            row = {
+                "ranking_type": "PREMOVER_RADAR", "horizon_minutes": 60,
+                "symbol": f"COIN{i}USDT", "label_future_top1h": 1 if i < 25 else 0,
+                "features": {},
+            }
+            samples.append(row)
+        result = sim_bot.predict_future_mover_probability(
+            samples, {"symbol": "NEWUSDT"}, 60, "label_future_top1h"
+        )
+        self.assertEqual(result["status"], "READY")
+        self.assertIsNotNone(result["probability"])
+
     def test_coin_learning_splits_methods(self):
         wallet = {"trades": [
             {"symbol": "ABCUSDT", "entry_path": "TECHNICAL", "pnl_idr": 100, "pnl_pct": 1},
