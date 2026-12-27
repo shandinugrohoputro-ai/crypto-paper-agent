@@ -47,7 +47,7 @@ h2{font-size:18px;margin:0}.pill{display:inline-block;border-radius:999px;paddin
 <div class="chart-tools" style="margin:10px 0"><label>Dari <input type="date" id="tradeDateFrom" value="2026-12-25"></label><label>Sampai <input type="date" id="tradeDateTo" value="2026-12-26"></label><button type="button" id="downloadTradesCsv">Download CSV Trade</button></div>
 <div class="sub" id="tradeDateSummary"></div>
 <div class="table-wrap"><table class="table"><thead><tr><th>Pair</th><th>Harga Entry (USDT)</th><th>Harga Tutup (USDT)</th><th>Exit</th><th>PnL IDR</th><th>PnL %</th><th>Waktu Entry</th><th>Waktu Tutup</th></tr></thead><tbody id="trades"></tbody></table></div></section>
-<p class="foot">V25 memakai dua jalur entry paper: PRE-MOVER / WHALE FLOW (akumulasi awal, lebih agresif) dan TEKNIKAL (aturan V22 tetap). AI per koin mempelajari sampel forward 15/30/60 menit dan hasil trade per metode; data lama dipertahankan. PRE-MOVER tetap diblokir saat BTC risk-off, tren 1H bearish, RSI ekstrem, atau pola jatuh tajam. Whale flow adalah proxy taker-buy Binance, bukan identifikasi wallet. Exit memakai hard stop dan ATR trailing. Semua transaksi hanya paper trading, tidak mengirim order sungguhan dan tidak menjamin profit.</p>
+<p class="foot">V26 memakai jalur PRE-MOVER / WHALE FLOW dan TEKNIKAL yang lebih responsif; jika keduanya lolos, satu posisi diberi label DUAL CONFIRMATION. Mover Radar merekam kandidat flow sebelum menjadi mover dan AI mengukur hasil forward 15/30/60 menit. Whale flow adalah proxy taker-buy Binance, bukan identifikasi wallet. Exit memakai hard stop dan ATR trailing. Semua transaksi hanya paper trading, tidak mengirim order sungguhan dan tidak menjamin profit.</p>
 <p class="error" id="error"></p></main>
 <script>
 const money=n=>new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(Number(n||0));
@@ -173,7 +173,7 @@ function renderLiveValues(){
   marketValue+=qty*live*rate*(1-cost);
   openUnrealizedPnl+=pnlIdr;
   const methodLabel=(p.entry_path==='PREMOVER_WHALE_FLOW'||p.entry_path==='V24_PRE_MOVER')?'PRE-MOVER / WHALE FLOW':(p.entry_path==='DUAL_CONFIRMATION'?'DUAL CONFIRMATION':(p.entry_path==='TECHNICAL'||p.entry_path==='V22'?'TEKNIKAL':'METODE LAMA · PRA-V25'));
-  const methodClass=methodLabel==='PRE-MOVER / WHALE FLOW'?'strong':(methodLabel==='TEKNIKAL'?'':'legacy-method');
+  const methodClass=(methodLabel==='PRE-MOVER / WHALE FLOW'||methodLabel==='DUAL CONFIRMATION')?'strong':(methodLabel==='TEKNIKAL'?'':'legacy-method');
   positionHtml+=`<tr><td><b>${p.symbol}</b></td><td><span class="pill ${methodClass}" title="${methodLabel==='METODE LAMA · PRA-V25'?'Posisi ini dibuka sebelum pencatatan metode V25, sehingga jalur entry aslinya tidak tersedia.':methodLabel}">${methodLabel}</span></td><td>${wibDateTime(p.opened_at)}</td><td>${number(entry,8)}</td><td>${number(live,8)}</td><td>${number(qty,6)}</td><td>${money(p.allocation_idr??p.entry_total_idr)}</td><td class="${cls(pnlIdr)}">${money(pnlIdr)} (${pnlPct>=0?'+':''}${number(pnlPct)}%)</td><td>${p.momentum_state||'MENUNGGU DATA'}${p.momentum_weak_since?' <small>· '+wibDateTime(p.momentum_weak_since)+'</small>':''}</td><td>${number(p.active_stop_loss_usdt??p.stop_loss_usdt,8)}${p.trailing_active?' <small style="color:#0a7">TRAIL</small>':''}</td><td>${signalData.assumptions?.fixed_take_profit_enabled===false?"TRAIL ONLY":number(p.take_profit_usdt,8)}</td></tr>`;
  }
  document.getElementById('positions').innerHTML=positions.length?positionHtml:empty(11,'Belum ada posisi aktif.');
@@ -207,7 +207,7 @@ function renderPreMovers(sd){
   .sort((a,b)=>Number(b.v24_whale_flow_score||0)-Number(a.v24_whale_flow_score||0)).slice(0,15);
  document.getElementById('preMoverRows').innerHTML=rows.length?rows.map(s=>{
   const eligible=!!s.v24_pre_mover_entry_eligible;
-  return '<tr><td><b>'+s.symbol+'</b></td><td>'+number(s.v24_whale_flow_score,0)+'/100</td><td>'+number(s.buy_pressure_pct,1)+'%</td><td>'+number(s.v24_quote_volume_acceleration_15m,2)+'x</td><td>'+number(s.return_1h_pct,2)+'%</td><td>'+number(s.change_24h_pct,2)+'%</td><td><span class="pill '+(eligible?'strong':'')+'">'+(eligible?'BUY V24':'WATCH')+'</span></td></tr>';
+  return '<tr><td><b>'+s.symbol+'</b></td><td>'+number(s.v24_whale_flow_score,0)+'/100</td><td>'+number(s.buy_pressure_pct,1)+'%</td><td>'+number(s.v24_quote_volume_acceleration_15m,2)+'x</td><td>'+number(s.return_1h_pct,2)+'%</td><td>'+number(s.change_24h_pct,2)+'%</td><td><span class="pill '+(eligible?'strong':'')+'">'+(s.v26_technical_entry_eligible&&eligible?'BUY DUAL':(eligible?'BUY PRE-MOVER':'WATCH'))+'</span></td></tr>';
  }).join(''):empty(7,'Belum ada pola pre-mover yang memenuhi skor minimum pemantauan.');
 }
 function renderGainers(sd){
@@ -250,7 +250,7 @@ function renderLearningData(ld,sd){
 }
 async function render(){try{
  const [w,sd]=await Promise.all([getJSON('./data/wallet.json'),getJSON('./data/signals.json')]);
- walletData=w;signalData=sd;renderPreMovers(sd);renderGainers(sd);const x=w.last_run||{};
+ walletData=w;signalData=sd;renderPreMovers(sd);renderMoverRadar(sd);renderGainers(sd);const x=w.last_run||{};
  document.getElementById('cash').textContent=money(x.cash_idr??w.cash_idr);
  document.getElementById('winrate').textContent=number(x.win_rate_pct)+'%';
  document.getElementById('tradeCount').textContent=(x.closed_trades||0)+' trade selesai';
