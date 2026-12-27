@@ -79,9 +79,10 @@ const dateKeyWib=value=>{if(!value)return '';const d=new Date(value);if(Number.i
 function todayWibKey(){return dateKeyWib(new Date());}
 function setDefaultHistoryDates(){
  const today=todayWibKey();
+ // Selalu mulai dari hari ini ketika dashboard dibuka atau di-refresh.
  ['aiDate','tradeDate'].forEach(id=>{
   const el=document.getElementById(id);
-  if(el&&!el.value)el.value=today;
+  if(el)el.value=today;
  });
 }
 setDefaultHistoryDates();
