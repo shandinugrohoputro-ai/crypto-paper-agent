@@ -860,7 +860,7 @@ def learning_report(wallet):
 
     return {
         "updated_at": now(),
-        "agent_version": "24.0",
+        "agent_version": "25.0",
         "method": "profit_factor_expectancy_and_ai_market_veto",
         "learning_description": "Profit factor, average win/loss and expectancy use completed paper trades net of simulated costs. Forward market samples are separate.",
         "not_a_predictive_probability_model": False,
@@ -1070,8 +1070,8 @@ LEARNING_FEATURE_KEYS = (
     "momentum_score", "rebound_score", "rsi_5m", "rvol", "buy_pressure_pct",
     "rsi_15m", "trend_15m_bullish", "trend_1h_bullish", "ema20_distance_15m_pct",
     "macd_hist_5m_pct", "support_distance_15m_pct", "v17_score",
-    "buy_pressure_change_pct", "return_15m_pct", "return_30m_pct",
-    "change_24h_pct", "return_1h_pct", "change_7d_pct", "change_30d_pct",
+    "buy_pressure_change_pct", "v24_whale_flow_score", "v24_quote_volume_acceleration_15m",
+    "return_15m_pct", "return_30m_pct", "change_24h_pct", "return_1h_pct", "change_7d_pct", "change_30d_pct",
     "distance_from_24h_low_pct", "range_12_candles_pct",
     "quote_volume_build_ratio", "trend_bullish", "rebound_confirmed", "is_breakout",
 )
@@ -1090,6 +1090,8 @@ def learning_features(signal):
         "rvol": signal.get("rvol", 0),
         "buy_pressure_pct": signal.get("buy_pressure_pct", 50),
         "buy_pressure_change_pct": signal.get("buy_pressure_change_pct", 0),
+        "v24_whale_flow_score": signal.get("v24_whale_flow_score", 0),
+        "v24_quote_volume_acceleration_15m": signal.get("v24_quote_volume_acceleration_15m", 0),
         "return_15m_pct": signal.get("return_15m_pct", 0),
         "return_30m_pct": signal.get("return_30m_pct", 0),
         "change_24h_pct": signal.get("change_24h_pct", 0),
@@ -1165,6 +1167,18 @@ def collect_learning_observations(signals):
         ranked[(signal.get("symbol"), "GAIN_24H")] = signal
     for signal in top_1h:
         ranked[(signal.get("symbol"), "GAIN_1H")] = signal
+    premover_cohort = sorted(
+        [x for x in signals if x.get("v24_pre_mover_candidate")],
+        key=lambda x: float(x.get("v24_whale_flow_score", 0)), reverse=True
+    )[:LEARNING_SYMBOL_LIMIT]
+    technical_cohort = sorted(
+        [x for x in signals if x.get("v17_entry_ready")],
+        key=lambda x: (float(x.get("v17_score", 0)), float(x.get("rvol", 0))), reverse=True
+    )[:LEARNING_SYMBOL_LIMIT]
+    for signal in premover_cohort:
+        ranked[(signal.get("symbol"), "PREMOVER_WHALE_FLOW")] = signal
+    for signal in technical_cohort:
+        ranked[(signal.get("symbol"), "TECHNICAL")] = signal
 
     bucket = int(stamp.timestamp() // 300)
     for (symbol, ranking_type), signal in ranked.items():
@@ -1189,9 +1203,11 @@ def collect_learning_observations(signals):
         "tracked_symbols": [x.get("symbol") for x in selected_general],
         "top_gainers_24h": [x.get("symbol") for x in top_24h],
         "top_gainers_1h": [x.get("symbol") for x in top_1h],
-        "pending": kept[-3000:], "samples": samples[-LEARNING_MAX_SAMPLES:],
+        "top_premover": [x.get("symbol") for x in premover_cohort],
+        "top_technical": [x.get("symbol") for x in technical_cohort],
+        "pending": kept[-5000:], "samples": samples[-LEARNING_MAX_SAMPLES:],
         "newly_labelled_this_scan": added, "last_collection_at": now(),
-        "label_rule": "15m/30m/60m forward net return after fee+slippage; bullish means net return > 0%; separate GENERAL, GAIN_24H and GAIN_1H cohorts",
+        "label_rule": "15m/30m/60m forward net return after fee+slippage; separate GENERAL, GAIN_24H, GAIN_1H, PREMOVER_WHALE_FLOW and TECHNICAL cohorts",
         "cost_model": {"fee_per_side_pct": FEE_PER_SIDE * 100, "slippage_per_side_pct": SLIPPAGE_PER_SIDE * 100, "round_trip_pct": 2 * COST * 100},
     }
     previous["market_learning"] = market
@@ -1202,6 +1218,7 @@ def _learning_vector(features):
     scales = {
         "momentum_score": 35, "rebound_score": 35, "rsi_5m": 25, "rvol": 2,
         "buy_pressure_pct": 20, "buy_pressure_change_pct": 8,
+        "v24_whale_flow_score": 35, "v24_quote_volume_acceleration_15m": 1.5,
         "return_15m_pct": 2, "return_30m_pct": 4, "change_24h_pct": 15,
         "return_1h_pct": 5,
         "change_7d_pct": 20, "change_30d_pct": 35, "distance_from_24h_low_pct": 10,
@@ -1285,6 +1302,12 @@ def apply_ai_predictions(signals, wallet, market_learning=None):
         prediction_60m = predict_pattern_probability(samples, signal, 60)
         gain24 = predict_pattern_probability(samples, signal, 15, "GAIN_24H")
         gain1h = predict_pattern_probability(samples, signal, 15, "GAIN_1H")
+        premover_ai = predict_pattern_probability(samples, signal, 15, "PREMOVER_WHALE_FLOW")
+        technical_ai = predict_pattern_probability(samples, signal, 15, "TECHNICAL")
+        signal["ai_premover_probability_15m"] = premover_ai["probability"]
+        signal["ai_premover_samples"] = premover_ai["samples"]
+        signal["ai_technical_probability_15m"] = technical_ai["probability"]
+        signal["ai_technical_samples"] = technical_ai["samples"]
         signal["ai_gain24h_probability_15m"] = gain24["probability"]
         signal["ai_gain24h_samples"] = gain24["samples"]
         signal["ai_gain1h_probability_15m"] = gain1h["probability"]
@@ -1467,6 +1490,8 @@ def open_positions(wallet, signals, rate, price_map, closed_symbols):
          and not recent_stop_cooldown(wallet, signal.get("symbol"))
          and (entry_quality_ok(signal) or v24_pre_mover_entry_ok(signal))],
         key=lambda item: (
+            bool(item.get("v24_pre_mover_entry_eligible") and not item.get("v22_entry_eligible")),
+            float(item.get("v24_whale_flow_score", 0)),
             bool(item.get("v17_entry_ready")),
             float(item.get("v17_score", 0)),
             float(item.get("ai_rank_score") if item.get("ai_rank_score") is not None else 0.5),
@@ -1493,7 +1518,7 @@ def open_positions(wallet, signals, rate, price_map, closed_symbols):
         if debit > wallet["cash_idr"] or quantity <= 0:
             continue
 
-        entry_path = "V22" if entry_quality_ok(signal) else "V24_PRE_MOVER"
+        entry_path = "TECHNICAL" if entry_quality_ok(signal) else "PREMOVER_WHALE_FLOW"
         wallet["cash_idr"] -= debit
         wallet["positions"].append({
             "symbol": symbol,
@@ -1515,6 +1540,8 @@ def open_positions(wallet, signals, rate, price_map, closed_symbols):
             "rebound_score": signal["rebound_score"],
             "strategy": entry_path + "_" + signal["strategy"],
             "entry_path": entry_path,
+            "entry_ai_probability_15m": signal.get("ai_premover_probability_15m") if entry_path == "PREMOVER_WHALE_FLOW" else signal.get("ai_technical_probability_15m"),
+            "entry_ai_samples": signal.get("ai_premover_samples") if entry_path == "PREMOVER_WHALE_FLOW" else signal.get("ai_technical_samples"),
             "v24_whale_flow_score": signal.get("v24_whale_flow_score"),
             "v17_score": signal.get("v17_score"),
             "entry_trend_15m": signal.get("trend_15m"),
@@ -1555,7 +1582,7 @@ def main():
         wallet.setdefault("trades", [])
         wallet.setdefault("equity_history", [])
         wallet.setdefault("cash_idr", wallet.get("initial_cash_idr", 0))
-        wallet["agent_version"] = "22.0"
+        wallet["agent_version"] = "25.0"
         print("[INFO] V22 upgrade: wallet, positions, cash, trade history and AI learning preserved.")
 
     if fresh_wallet:
@@ -1584,8 +1611,8 @@ def main():
         signal["v24_pre_mover_filter_reasons"] = v24_reasons
         signal["entry_eligible"] = not entry_reasons or not v24_reasons
         signal["entry_path"] = (
-            "V22" if not entry_reasons else
-            ("V24_PRE_MOVER" if not v24_reasons else None)
+            "TECHNICAL" if not entry_reasons else
+            ("PREMOVER_WHALE_FLOW" if not v24_reasons else None)
         )
         signal["entry_filter_reasons"] = entry_reasons if entry_reasons else []
     if not fresh_wallet:
@@ -1601,7 +1628,7 @@ def main():
 
     save(SIGNALS, {
         "generated_at": now(),
-        "agent_version": "21.0",
+        "agent_version": "25.0",
         "currency": "IDR",
         "usd_idr": round(rate, 2),
         "universe_pairs_considered": universe_count,
@@ -1645,7 +1672,9 @@ def main():
             "history_1h_candles": KLINES_1H_LIMIT,
             "closed_candles_only": True,
             "scan_interval_minutes": 5,
-            "strategy_version": "V24_PRE_MOVER_WHALE_INTELLIGENCE_WITH_V22_BASELINE",
+            "strategy_version": "V25_DUAL_ENTRY_PREMOVER_WHALE_FLOW_AND_TECHNICAL",
+            "entry_methods": ["PREMOVER_WHALE_FLOW", "TECHNICAL"],
+            "premover_entry_is_relaxed": True,
             "v24_pre_mover_enabled": V24_PREMOVER_ENABLED,
             "v24_whale_flow_is_proxy_not_wallet_identity": True,
             "v24_min_whale_score": V24_MIN_WHALE_SCORE,
