@@ -589,6 +589,7 @@ def close_position(wallet, position, price, rate, reason):
         "pnl_pct": round(pnl / position["entry_total_idr"] * 100, 3),
         "exit_reason": reason,
         "strategy": position.get("strategy", "UNKNOWN"),
+        "entry_path": position.get("entry_path", "TECHNICAL"),
         "signal_score": position.get("signal_score"),
         "entry_features": position.get("entry_features"),
         "cost_per_side": COST,
@@ -808,7 +809,25 @@ def learning_report(wallet):
         losses = [t for t in rows if float(t.get("pnl_idr", 0)) < 0]
         gross_profit = sum(float(t.get("pnl_idr", 0)) for t in wins)
         gross_loss = abs(sum(float(t.get("pnl_idr", 0)) for t in losses))
+        by_entry_path = {}
+        for trade in rows:
+            path = trade.get("entry_path") or ("PREMOVER_WHALE_FLOW" if "V24_PRE_MOVER" in str(trade.get("strategy", "")) else "TECHNICAL")
+            by_entry_path.setdefault(path, []).append(trade)
+        strategy_performance = {}
+        for path, path_rows in by_entry_path.items():
+            path_wins = [t for t in path_rows if float(t.get("pnl_idr", 0)) > 0]
+            path_losses = [t for t in path_rows if float(t.get("pnl_idr", 0)) < 0]
+            gp = sum(float(t.get("pnl_idr", 0)) for t in path_wins)
+            gl = abs(sum(float(t.get("pnl_idr", 0)) for t in path_losses))
+            strategy_performance[path] = {
+                "closed_trades": len(path_rows), "wins": len(path_wins), "losses": len(path_losses),
+                "win_rate_pct": round(len(path_wins) / len(path_rows) * 100, 2),
+                "net_pnl_idr": round(sum(float(t.get("pnl_idr", 0)) for t in path_rows), 2),
+                "profit_factor": round(gp / gl, 3) if gl else (None if not gp else "inf"),
+                **trade_performance_metrics(path_rows),
+            }
         symbol_performance[symbol] = {
+            "strategy_performance": strategy_performance,
             "closed_trades": len(rows),
             "wins": len(wins),
             "losses": len(losses),
@@ -1028,18 +1047,22 @@ def apply_symbol_learning(signals, wallet):
     stats_by_symbol = learning_report(wallet).get("symbol_performance", {})
     for signal in signals:
         stats = stats_by_symbol.get(signal.get("symbol"), {})
-        count = int(stats.get("closed_trades", 0))
-        win_rate = float(stats.get("win_rate_pct", 0))
-        expectancy = float(stats.get("expectancy_pct", stats.get("avg_pnl_pct", 0)))
-        pf = stats.get("profit_factor")
-        weak_pf = pf not in (None, "inf") and float(pf) < COIN_MIN_PROFIT_FACTOR
-        blocked = count >= MIN_CLOSED_TRADES_FOR_COIN_GATE and weak_pf and expectancy < 0
+        methods = stats.get("strategy_performance", {})
+        def method_block(path):
+            row = methods.get(path, {})
+            count = int(row.get("closed_trades", 0))
+            expectancy = float(row.get("expectancy_pct", row.get("avg_pnl_pct", 0)))
+            pf = row.get("profit_factor")
+            weak_pf = pf not in (None, "inf") and float(pf) < COIN_MIN_PROFIT_FACTOR
+            return count >= MIN_CLOSED_TRADES_FOR_COIN_GATE and weak_pf and expectancy < 0
         signal["coin_learning"] = {
-            "closed_trades": count, "win_rate_pct": win_rate if count else None,
-            "expectancy_pct": expectancy if count else None, "profit_factor": pf,
-            "status": "FILTERED_NEGATIVE_EXPECTANCY" if blocked else ("LEARNING" if count < MIN_CLOSED_TRADES_FOR_COIN_GATE else "TRACK_RECORD_OK"),
+            "closed_trades": int(stats.get("closed_trades", 0)),
+            "technical": methods.get("TECHNICAL", {}),
+            "premover_whale_flow": methods.get("PREMOVER_WHALE_FLOW", {}),
+            "status": "METHOD_SPECIFIC_LEARNING",
         }
-        signal["learning_blocked"] = blocked
+        signal["learning_blocked"] = method_block("TECHNICAL")
+        signal["premover_learning_blocked"] = method_block("PREMOVER_WHALE_FLOW")
 
 
 
@@ -1354,28 +1377,27 @@ def v24_pre_mover_entry_reasons(signal):
         reasons.append("Whale-flow proxy score di bawah ambang V24")
     if signal.get("market_risk_off", False):
         reasons.append("BTC risk-off: entry pre-mover diblokir")
-    if signal.get("learning_blocked", False):
-        reasons.append("Riwayat trade koin menunjukkan expectancy negatif")
+    if signal.get("premover_learning_blocked", False):
+        reasons.append("Riwayat metode pre-mover koin menunjukkan expectancy negatif")
     if signal.get("ai_market_risk_blocked", False):
         reasons.append("AI memberi veto bearish dengan confidence memadai")
     if signal.get("trend_1h") == "BEARISH":
         reasons.append("Tren 1H bearish")
-    if signal.get("trend_15m") != "BULLISH" or signal.get("trend_5m") != "BULLISH":
-        reasons.append("Tren 5m dan 15m harus bullish")
-    if not signal.get("trigger_5m_confirmed", False):
-        reasons.append("Trigger candle 5m belum terkonfirmasi")
-    if float(signal.get("v17_score", 0)) < 60:
-        reasons.append("Skor struktur multi-timeframe di bawah 60")
-    if float(signal.get("volume_ratio_15m", 0)) < 0.70:
-        reasons.append("Volume 15m tidak cukup")
-    if float(signal.get("rsi_5m", 50)) > 68:
-        reasons.append("RSI terlalu panas untuk entry awal")
-    if float(signal.get("return_15m_pct", 0)) < 0 or float(signal.get("return_15m_pct", 0)) > MAX_ENTRY_RET15_PCT:
-        reasons.append("Gerak 15m sudah terlalu lemah atau terlalu jauh")
+    # Early-flow lane does not wait for the full V22 MTF trigger stack.
+    if signal.get("trend_1h") == "BEARISH":
+        reasons.append("Tren 1H bearish: risiko falling knife")
+    if signal.get("trend_15m") == "BEARISH" and signal.get("trend_5m") == "BEARISH":
+        reasons.append("Tren 5m dan 15m sama-sama bearish")
+    if float(signal.get("rsi_5m", 50)) > 76:
+        reasons.append("RSI sangat panas; risiko mengejar lonjakan")
+    if float(signal.get("return_15m_pct", 0)) < -0.5 or float(signal.get("return_15m_pct", 0)) > 4.0:
+        reasons.append("Gerak 15m terlalu lemah atau sudah terlalu jauh")
     if float(signal.get("return_1h_pct", 0)) > V24_MAX_RETURN_1H:
         reasons.append("Koin sudah terlalu jauh bergerak dalam 1 jam")
     if float(signal.get("change_24h_pct", 0)) > V24_MAX_CHANGE_24H:
         reasons.append("Koin sudah terlalu jauh bergerak dalam 24 jam")
+    if float(signal.get("volume_ratio_15m", 0)) < 0.55:
+        reasons.append("Volume 15m terlalu tipis")
     return list(dict.fromkeys(reasons))
 
 
