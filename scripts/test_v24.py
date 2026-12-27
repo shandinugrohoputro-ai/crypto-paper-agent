@@ -24,6 +24,8 @@ class V24WhaleFlowTests(unittest.TestCase):
     def test_premover_entry_respects_safety_gates(self):
         signal = {
             "v24_pre_mover_candidate": True, "v24_whale_flow_score": 90,
+            "buy_pressure_pct": 60, "buy_pressure_change_pct": 2,
+            "v26_quote_acceleration_3x5m": 1.4,
             "market_risk_off": False, "learning_blocked": False,
             "ai_market_risk_blocked": False, "trend_1h": "NEUTRAL",
             "trend_15m": "BULLISH", "trend_5m": "BULLISH",
