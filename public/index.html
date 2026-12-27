@@ -34,7 +34,7 @@ h2{font-size:18px;margin:0}.pill{display:inline-block;border-radius:999px;paddin
 <section class="section card"><div class="section-head"><h2>Grafik Multi-Timeframe Binance</h2><span class="pill">Candle selesai · 5m / 15m / 1H</span></div><div class="chart-tools"><select id="chartSymbol" aria-label="Pilih koin"><option>Memuat pair…</option></select><button type="button" class="active" data-tf="5m">5m</button><button type="button" data-tf="15m">15m</button><button type="button" data-tf="1h">1H</button></div><div class="chart-frame"><canvas id="priceChart" width="1100" height="380"></canvas></div><div class="chart-legend"><span style="color:#2563eb">EMA 20</span><span style="color:#d97706">EMA 50</span><span style="color:#8b5cf6">EMA 200</span><span style="color:#0a9b70">Bullish candle</span><span style="color:#d94841">Bearish candle</span></div><p class="sub" id="chartSummary">Pilih koin untuk melihat struktur tren, volume, dan EMA.</p></section>
 <section class="section card"><div class="section-head"><h2>Sinyal Terbaru</h2><span class="pill" id="signalTime">—</span></div>
 <div class="table-wrap"><table class="table"><thead><tr><th>Pair</th><th>Keputusan V22</th><th>Skor MTF</th><th>Tren 1H / 15m</th><th>Harga Live IDR</th><th>RSI 15m</th><th>AI 15/30/60m</th></tr></thead><tbody id="signals"></tbody></table></div></section>
-<section class="section card"><div class="section-head"><h2>Top 10 Crypto Gain 24H</h2><span class="pill">Binance Spot USDT</span></div><p class="sub">10 koin dengan kenaikan 24 jam tertinggi di antara koin Spot USDT likuid yang masuk universe scanner. AI mempelajari hasil lanjutan 15/30/60 menit setelah koin masuk daftar; probabilitas belum ditampilkan jika sampel belum cukup.</p><div class="table-wrap"><table class="table"><thead><tr><th>#</th><th>Pair</th><th>Gain 24H</th><th>Harga USDT</th><th>Tren 1H / 15m</th><th>AI bullish 15m</th><th>Sampel AI</th></tr></thead><tbody id="topGainers24h"></tbody></table></div></section>
+<section class="section card"><div class="section-head"><h2>V24 Pre-Mover &amp; Whale Flow</h2><span class="pill">Deteksi sebelum mover</span></div><p class="sub">Mencari akumulasi awal melalui lonjakan quote volume, dominasi taker-buy, dan kompresi harga. Ini proxy arus transaksi Binance, bukan identifikasi alamat atau wallet whale. BUY hanya muncul bila seluruh pagar risiko V24 lolos.</p><div class="table-wrap"><table class="table"><thead><tr><th>Pair</th><th>Flow Score</th><th>Taker Buy</th><th>Volume Accel.</th><th>Return 1H</th><th>Change 24H</th><th>Keputusan</th></tr></thead><tbody id="preMoverRows"></tbody></table></div></section><section class="section card"><div class="section-head"><h2>Top 10 Crypto Gain 24H</h2><span class="pill">Binance Spot USDT</span></div><p class="sub">10 koin dengan kenaikan 24 jam tertinggi di antara koin Spot USDT likuid yang masuk universe scanner. AI mempelajari hasil lanjutan 15/30/60 menit setelah koin masuk daftar; probabilitas belum ditampilkan jika sampel belum cukup.</p><div class="table-wrap"><table class="table"><thead><tr><th>#</th><th>Pair</th><th>Gain 24H</th><th>Harga USDT</th><th>Tren 1H / 15m</th><th>AI bullish 15m</th><th>Sampel AI</th></tr></thead><tbody id="topGainers24h"></tbody></table></div></section>
 <section class="section card"><div class="section-head"><h2>Top 10 Crypto Gain 1H</h2><span class="pill">Dari candle 5m selesai</span></div><p class="sub">10 koin dengan kenaikan 1 jam tertinggi di antara koin Spot USDT likuid yang masuk universe scanner, dihitung dari candle 5 menit yang sudah selesai. AI mempelajari apakah momentum berlanjut atau berbalik.</p><div class="table-wrap"><table class="table"><thead><tr><th>#</th><th>Pair</th><th>Gain 1H</th><th>Harga USDT</th><th>Tren 1H / 15m</th><th>AI bullish 15m</th><th>Sampel AI</th></tr></thead><tbody id="topGainers1h"></tbody></table></div></section>
 <section class="section card"><div class="section-head"><h2>AI Learning per Koin</h2><div class="chart-tools"><span class="pill">Sampel historis terlabel</span><button type="button" id="toggleAiLearning" aria-expanded="true">Sembunyikan</button></div></div>
 <div id="aiLearningContent">
@@ -186,8 +186,16 @@ function renderLiveValues(){
  document.getElementById('signals').innerHTML=sig.length?sig.slice(0,20).map(s=>{
   const live=livePrices[s.symbol]||Number(s.price_usdt||0),priceIdr=live*rate;
   const ai=[s.ai_win_probability,s.ai_bullish_probability_30m,s.ai_bullish_probability_60m].map(v=>v==null?'—':number(Number(v)*100,0)+'%').join(' / ');
-  return '<tr><td><b>'+s.symbol+'</b></td><td><span class="pill '+(s.v17_entry_ready?'strong':'')+'">'+(s.v17_entry_ready?'BUY':'WAIT')+'</span></td><td>'+number(s.v17_score,0)+'/100</td><td>'+(s.trend_1h||'—')+' / '+(s.trend_15m||'—')+'</td><td>'+money(priceIdr)+'</td><td>'+number(s.rsi_15m,1)+'</td><td>'+ai+'</td></tr>';
+  return '<tr><td><b>'+s.symbol+'</b></td><td><span class="pill '+(s.entry_eligible?'strong':'')+'">'+(s.entry_path==='V24_PRE_MOVER'?'BUY V24':(s.entry_eligible?'BUY V22':'WAIT'))+'</span></td><td>'+number(s.v17_score,0)+'/100</td><td>'+(s.trend_1h||'—')+' / '+(s.trend_15m||'—')+'</td><td>'+money(priceIdr)+'</td><td>'+number(s.rsi_15m,1)+'</td><td>'+ai+'</td></tr>';
  }).join(''):empty(7,'Belum ada sinyal.');
+}
+function renderPreMovers(sd){
+ const rows=(sd?.signals||[]).filter(s=>Number(s.v24_whale_flow_score||0)>=45)
+  .sort((a,b)=>Number(b.v24_whale_flow_score||0)-Number(a.v24_whale_flow_score||0)).slice(0,15);
+ document.getElementById('preMoverRows').innerHTML=rows.length?rows.map(s=>{
+  const eligible=!!s.v24_pre_mover_entry_eligible;
+  return '<tr><td><b>'+s.symbol+'</b></td><td>'+number(s.v24_whale_flow_score,0)+'/100</td><td>'+number(s.buy_pressure_pct,1)+'%</td><td>'+number(s.v24_quote_volume_acceleration_15m,2)+'x</td><td>'+number(s.return_1h_pct,2)+'%</td><td>'+number(s.change_24h_pct,2)+'%</td><td><span class="pill '+(eligible?'strong':'')+'">'+(eligible?'BUY V24':'WATCH')+'</span></td></tr>';
+ }).join(''):empty(7,'Belum ada pola pre-mover yang memenuhi skor minimum pemantauan.');
 }
 function renderGainers(sd){
  const rows=sd?.signals||[];
@@ -229,7 +237,7 @@ function renderLearningData(ld,sd){
 }
 async function render(){try{
  const [w,sd]=await Promise.all([getJSON('./data/wallet.json'),getJSON('./data/signals.json')]);
- walletData=w;signalData=sd;renderGainers(sd);const x=w.last_run||{};
+ walletData=w;signalData=sd;renderPreMovers(sd);renderGainers(sd);const x=w.last_run||{};
  document.getElementById('cash').textContent=money(x.cash_idr??w.cash_idr);
  document.getElementById('winrate').textContent=number(x.win_rate_pct)+'%';
  document.getElementById('tradeCount').textContent=(x.closed_trades||0)+' trade selesai';

@@ -1,4 +1,4 @@
-name: Crypto Paper Agent V22
+name: Crypto Paper Agent V24
 
 on:
   push:
@@ -27,13 +27,21 @@ jobs:
     env:
       INITIAL_CASH_USD: "100000"
       MAX_OPEN_POSITIONS: "8"
-      MAX_UNIVERSE: "150"
+      MAX_UNIVERSE: "250"
       MAX_SIGNALS: "150"
       LEARNING_SYMBOL_LIMIT: "150"
       LEARNING_MIN_COIN_SAMPLES: "8"
       LEARNING_MIN_GLOBAL_SAMPLES: "60"
       LEARNING_MAX_SAMPLES: "12000"
-      MIN_QUOTE_VOLUME_USDT: "1000000"
+      MIN_QUOTE_VOLUME_USDT: "500000"
+      V24_PREMOVER_ENABLED: "true"
+      V24_MIN_WHALE_SCORE: "72"
+      V24_MIN_BUY_PRESSURE: "58"
+      V24_MIN_BUY_PRESSURE_DELTA: "4"
+      V24_MIN_QUOTE_ACCELERATION: "1.6"
+      V24_MIN_RVOL: "1.3"
+      V24_MAX_RETURN_1H: "3.0"
+      V24_MAX_CHANGE_24H: "20.0"
       MIN_SIGNAL_SCORE: "68"
       STOP_LOSS_PCT: "1.8"
       TAKE_PROFIT_PCT: "12"
@@ -80,9 +88,9 @@ jobs:
           pip install requests
       - name: Validate Python syntax
         run: python -m py_compile scripts/sim_bot.py scripts/v17_engine.py scripts/test_v7.py
-      - name: Run V22 capped-position, strict-entry, ATR-trailing and risk-filter tests
+      - name: Run V24 pre-mover plus V22 regression tests
         run: python -m unittest discover -s scripts -p "test_*.py" -v
-      - name: Full market scan, V22 AI momentum scalping, ATR trailing and strict multi-timeframe entry filters
+      - name: Full market scan, V24 pre-mover whale-flow intelligence, V22 baseline and ATR trailing
         run: python scripts/sim_bot.py
       - name: Publish dashboard data
         run: |

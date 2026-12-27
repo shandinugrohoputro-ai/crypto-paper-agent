@@ -40,6 +40,15 @@ MAX_SIGNALS = int(os.getenv("MAX_SIGNALS", "30"))
 MAX_ENTRY_RET15_PCT = float(os.getenv("MAX_ENTRY_RET15_PCT", "3.0"))
 MAX_ENTRY_RET30_PCT = float(os.getenv("MAX_ENTRY_RET30_PCT", "6.0"))
 MAX_ENTRY_CHANGE24_PCT = float(os.getenv("MAX_ENTRY_CHANGE24_PCT", "35.0"))
+# V24 early-flow detector: a transparent Binance taker-flow proxy, not wallet identity tracking.
+V24_PREMOVER_ENABLED = os.getenv("V24_PREMOVER_ENABLED", "true").lower() in ("1", "true", "yes")
+V24_MIN_WHALE_SCORE = int(os.getenv("V24_MIN_WHALE_SCORE", "72"))
+V24_MIN_BUY_PRESSURE = float(os.getenv("V24_MIN_BUY_PRESSURE", "58"))
+V24_MIN_BUY_PRESSURE_DELTA = float(os.getenv("V24_MIN_BUY_PRESSURE_DELTA", "4"))
+V24_MIN_QUOTE_ACCELERATION = float(os.getenv("V24_MIN_QUOTE_ACCELERATION", "1.6"))
+V24_MIN_RVOL = float(os.getenv("V24_MIN_RVOL", "1.3"))
+V24_MAX_RETURN_1H = float(os.getenv("V24_MAX_RETURN_1H", "3.0"))
+V24_MAX_CHANGE_24H = float(os.getenv("V24_MAX_CHANGE_24H", "20.0"))
 MIN_MOMENTUM_ENTRY_RVOL = float(os.getenv("MIN_MOMENTUM_ENTRY_RVOL", "1.5"))
 MIN_REBOUND_ENTRY_RVOL = float(os.getenv("MIN_REBOUND_ENTRY_RVOL", "1.0"))
 REENTRY_COOLDOWN_MINUTES = int(os.getenv("REENTRY_COOLDOWN_MINUTES", "60"))
@@ -379,6 +388,43 @@ def analyze(ticker, rate):
     mtf = analyze_timeframes(raw5, get_closed_klines(ticker["symbol"], "15m", 240), raw1h)
     trend_1h = mtf["metrics"]["trend_1h"]
 
+    # V24: detect accumulation/early demand before a coin becomes a 1h/24h gainer.
+    # Binance kline taker-buy quote volume is a flow proxy; it cannot identify wallet owners.
+    quote_accel_3 = (
+        sum(quote_volume[-3:]) / sum(quote_volume[-6:-3])
+        if sum(quote_volume[-6:-3]) > 0 else 0.0
+    )
+    whale_score, whale_reasons = v24_whale_flow_score(
+        buy_pressure_pct=buy_pressure_recent * 100,
+        buy_pressure_delta_pct=buy_pressure_change * 100,
+        quote_acceleration=quote_accel_3,
+        rvol=rvol,
+        range_12_pct=range_12_pct,
+        close_location=close_location,
+        price_above_ema9=price > e9[-1],
+        ema9_rising=ema9_turning_up,
+    )
+    trend15 = mtf["metrics"].get("trend_15m")
+    trend5 = mtf["metrics"].get("trend_5m")
+    v24_pre_mover = bool(
+        V24_PREMOVER_ENABLED
+        and whale_score >= V24_MIN_WHALE_SCORE
+        and buy_pressure_recent * 100 >= V24_MIN_BUY_PRESSURE
+        and buy_pressure_change * 100 >= V24_MIN_BUY_PRESSURE_DELTA
+        and quote_accel_3 >= V24_MIN_QUOTE_ACCELERATION
+        and rvol >= V24_MIN_RVOL
+        and 0.0 <= ret15 * 100 <= MAX_ENTRY_RET15_PCT
+        and ret30 * 100 <= MAX_ENTRY_RET30_PCT
+        and ret1h * 100 <= V24_MAX_RETURN_1H
+        and ticker["change24"] <= V24_MAX_CHANGE_24H
+        and 45 <= momentum <= 68
+        and price > e9[-1] and ema9_turning_up
+        and trend15 == "BULLISH" and trend5 == "BULLISH"
+        and bool(mtf["metrics"].get("trigger_5m_confirmed"))
+        and float(mtf["metrics"].get("volume_ratio_15m", 0)) >= 0.70
+        and trend_1h != "BEARISH"
+    )
+
     # Momentum score: rewards established upward movement.
     momentum_checks = [
         (price > e9[-1], 8, "Harga di atas EMA9"),
@@ -477,6 +523,11 @@ def analyze(ticker, rate):
         "price_idr": price * rate,
         "change_24h_pct": ticker["change24"],
         "return_1h_pct": round(ret1h * 100, 3),
+        "v24_whale_flow_score": whale_score,
+        "v24_whale_flow_proxy": True,
+        "v24_whale_flow_reasons": whale_reasons,
+        "v24_quote_volume_acceleration_15m": round(quote_accel_3, 3),
+        "v24_pre_mover_candidate": v24_pre_mover,
         "change_7d_pct": round(change_7d_pct, 3),
         "change_30d_pct": round(change_30d_pct, 3),
         "trend_1h": trend_1h,
@@ -791,7 +842,7 @@ def learning_report(wallet):
 
     return {
         "updated_at": now(),
-        "agent_version": "21.0",
+        "agent_version": "24.0",
         "method": "profit_factor_expectancy_and_ai_market_veto",
         "learning_description": "Profit factor, average win/loss and expectancy use completed paper trades net of simulated costs. Forward market samples are separate.",
         "not_a_predictive_probability_model": False,
@@ -1275,6 +1326,64 @@ def entry_quality_ok(signal):
     return not entry_quality_reasons(signal)
 
 
+def v24_whale_flow_score(
+    buy_pressure_pct, buy_pressure_delta_pct, quote_acceleration, rvol,
+    range_12_pct, close_location, price_above_ema9, ema9_rising,
+):
+    """Score early accumulation using public taker-flow/volume proxies, never wallet identity."""
+    checks = [
+        (buy_pressure_pct >= V24_MIN_BUY_PRESSURE, 22, "Taker-buy share dominan"),
+        (buy_pressure_delta_pct >= V24_MIN_BUY_PRESSURE_DELTA, 18, "Tekanan beli meningkat"),
+        (quote_acceleration >= V24_MIN_QUOTE_ACCELERATION, 18, "Arus quote volume meningkat"),
+        (rvol >= V24_MIN_RVOL, 14, "Volume relatif meningkat"),
+        (range_12_pct <= 3.5, 8, "Harga masih terkompresi"),
+        (close_location >= 0.65, 8, "Penutupan candle dekat high"),
+        (price_above_ema9, 6, "Harga bertahan di atas EMA9"),
+        (ema9_rising, 6, "EMA9 mulai menanjak"),
+    ]
+    return min(sum(points for passed, points, _ in checks if passed), 100), [
+        label for passed, _, label in checks if passed
+    ]
+
+
+def v24_pre_mover_entry_reasons(signal):
+    """Separate early-flow entry lane; does not modify V22 entry-quality rules."""
+    reasons = []
+    if not signal.get("v24_pre_mover_candidate", False):
+        reasons.append("Belum memenuhi pola pre-mover dan whale-flow proxy")
+    if float(signal.get("v24_whale_flow_score", 0)) < V24_MIN_WHALE_SCORE:
+        reasons.append("Whale-flow proxy score di bawah ambang V24")
+    if signal.get("market_risk_off", False):
+        reasons.append("BTC risk-off: entry pre-mover diblokir")
+    if signal.get("learning_blocked", False):
+        reasons.append("Riwayat trade koin menunjukkan expectancy negatif")
+    if signal.get("ai_market_risk_blocked", False):
+        reasons.append("AI memberi veto bearish dengan confidence memadai")
+    if signal.get("trend_1h") == "BEARISH":
+        reasons.append("Tren 1H bearish")
+    if signal.get("trend_15m") != "BULLISH" or signal.get("trend_5m") != "BULLISH":
+        reasons.append("Tren 5m dan 15m harus bullish")
+    if not signal.get("trigger_5m_confirmed", False):
+        reasons.append("Trigger candle 5m belum terkonfirmasi")
+    if float(signal.get("v17_score", 0)) < 60:
+        reasons.append("Skor struktur multi-timeframe di bawah 60")
+    if float(signal.get("volume_ratio_15m", 0)) < 0.70:
+        reasons.append("Volume 15m tidak cukup")
+    if float(signal.get("rsi_5m", 50)) > 68:
+        reasons.append("RSI terlalu panas untuk entry awal")
+    if float(signal.get("return_15m_pct", 0)) < 0 or float(signal.get("return_15m_pct", 0)) > MAX_ENTRY_RET15_PCT:
+        reasons.append("Gerak 15m sudah terlalu lemah atau terlalu jauh")
+    if float(signal.get("return_1h_pct", 0)) > V24_MAX_RETURN_1H:
+        reasons.append("Koin sudah terlalu jauh bergerak dalam 1 jam")
+    if float(signal.get("change_24h_pct", 0)) > V24_MAX_CHANGE_24H:
+        reasons.append("Koin sudah terlalu jauh bergerak dalam 24 jam")
+    return list(dict.fromkeys(reasons))
+
+
+def v24_pre_mover_entry_ok(signal):
+    return not v24_pre_mover_entry_reasons(signal)
+
+
 def apply_market_regime_filter(signals):
     """Block fresh entries when BTC confirms a broad 1h + 15m bearish regime."""
     btc = next((item for item in signals if item.get("symbol") == "BTCUSDT"), None)
@@ -1335,7 +1444,7 @@ def open_positions(wallet, signals, rate, price_map, closed_symbols):
          if signal.get("symbol") not in opened
          and signal.get("symbol") not in closed_symbols
          and not recent_stop_cooldown(wallet, signal.get("symbol"))
-         and entry_quality_ok(signal)],
+         and (entry_quality_ok(signal) or v24_pre_mover_entry_ok(signal))],
         key=lambda item: (
             bool(item.get("v17_entry_ready")),
             float(item.get("v17_score", 0)),
@@ -1363,6 +1472,7 @@ def open_positions(wallet, signals, rate, price_map, closed_symbols):
         if debit > wallet["cash_idr"] or quantity <= 0:
             continue
 
+        entry_path = "V22" if entry_quality_ok(signal) else "V24_PRE_MOVER"
         wallet["cash_idr"] -= debit
         wallet["positions"].append({
             "symbol": symbol,
@@ -1382,7 +1492,9 @@ def open_positions(wallet, signals, rate, price_map, closed_symbols):
             "entry_features": learning_features(signal),
             "momentum_score": signal["momentum_score"],
             "rebound_score": signal["rebound_score"],
-            "strategy": "V21_" + signal["strategy"],
+            "strategy": entry_path + "_" + signal["strategy"],
+            "entry_path": entry_path,
+            "v24_whale_flow_score": signal.get("v24_whale_flow_score"),
             "v17_score": signal.get("v17_score"),
             "entry_trend_15m": signal.get("trend_15m"),
             "entry_trend_1h": signal.get("trend_1h"),
@@ -1445,8 +1557,16 @@ def main():
         print("[RISK-OFF] BTC 1H + 15m bearish; blocking all fresh entries.")
     for signal in signals:
         entry_reasons = entry_quality_reasons(signal)
-        signal["entry_eligible"] = not entry_reasons
-        signal["entry_filter_reasons"] = entry_reasons
+        v24_reasons = v24_pre_mover_entry_reasons(signal)
+        signal["v22_entry_eligible"] = not entry_reasons
+        signal["v24_pre_mover_entry_eligible"] = not v24_reasons
+        signal["v24_pre_mover_filter_reasons"] = v24_reasons
+        signal["entry_eligible"] = not entry_reasons or not v24_reasons
+        signal["entry_path"] = (
+            "V22" if not entry_reasons else
+            ("V24_PRE_MOVER" if not v24_reasons else None)
+        )
+        signal["entry_filter_reasons"] = entry_reasons if entry_reasons else []
     if not fresh_wallet:
         timed_out = apply_momentum_timeout(wallet, signals, rate, price_map)
         closed_symbols.update(timed_out)
@@ -1504,7 +1624,12 @@ def main():
             "history_1h_candles": KLINES_1H_LIMIT,
             "closed_candles_only": True,
             "scan_interval_minutes": 5,
-            "strategy_version": "V22_AI_MOMENTUM_SCALPING",
+            "strategy_version": "V24_PRE_MOVER_WHALE_INTELLIGENCE_WITH_V22_BASELINE",
+            "v24_pre_mover_enabled": V24_PREMOVER_ENABLED,
+            "v24_whale_flow_is_proxy_not_wallet_identity": True,
+            "v24_min_whale_score": V24_MIN_WHALE_SCORE,
+            "v24_min_buy_pressure_pct": V24_MIN_BUY_PRESSURE,
+            "v24_min_quote_acceleration": V24_MIN_QUOTE_ACCELERATION,
             "ai_model": "distance_weighted_nearest_patterns_15m_30m_60m",
             "ai_entry_gate_enabled": AI_MARKET_GATE_ENABLED,
             "ai_probability_role": "bearish_veto_only_when_medium_or_high_confidence_and_15m_30m_agree",
