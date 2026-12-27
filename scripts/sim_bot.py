@@ -175,7 +175,7 @@ def default_wallet(rate):
     stamp = now()
     return {
         "schema_version": 2,
-        "agent_version": "27.0",
+        "agent_version": "28.0",
         "currency": "IDR",
         "initial_cash_usd": INITIAL_CASH_USD,
         "initial_usd_idr": round(rate, 2),
@@ -1541,23 +1541,25 @@ def v24_whale_flow_score(
 
 
 def v24_pre_mover_entry_reasons(signal):
-    """V27 flow-led entry before full 1h/24h trend confirmation."""
+    """V28: flow-led early entry; AI is advisory, market structure remains the safety gate."""
     reasons = []
-    if not signal.get("v24_pre_mover_candidate", False):
-        reasons.append("Belum ada kombinasi arus beli awal yang cukup")
-    if float(signal.get("v24_whale_flow_score", 0)) < V24_MIN_WHALE_SCORE:
-        reasons.append("Flow score di bawah ambang PRE-MOVER")
     taker = float(signal.get("buy_pressure_pct", 0))
     delta = float(signal.get("buy_pressure_change_pct", 0))
     accel = float(signal.get("v26_quote_acceleration_3x5m", signal.get("v24_quote_volume_acceleration_15m", 0)))
+    flow_score = float(signal.get("v24_whale_flow_score", 0))
+    strong_flow = flow_score >= 85 and taker >= 65 and accel >= 1.5
+    confirmed_flow = strong_flow or (flow_score >= 75 and taker >= 60 and accel >= 1.25)
+    if not signal.get("v24_pre_mover_candidate", False) and not confirmed_flow:
+        reasons.append("Belum ada kombinasi arus beli awal yang cukup")
+    if flow_score < V24_MIN_WHALE_SCORE:
+        reasons.append("Flow score di bawah ambang PRE-MOVER")
     if not ((taker >= 54 and (delta >= 1.0 or accel >= 1.25)) or (taker >= 58 and accel >= 1.0) or (delta >= 5.0 and accel >= 1.0)):
         reasons.append("Tekanan beli dan akselerasi belum sinkron")
     if signal.get("market_risk_off", False):
         reasons.append("BTC risk-off: entry baru diblokir")
-    if signal.get("premover_learning_blocked", False):
+    if signal.get("premover_learning_blocked", False) or signal.get("learning_blocked", False):
         reasons.append("Riwayat PRE-MOVER koin menunjukkan expectancy negatif")
-    if signal.get("ai_market_risk_blocked", False):
-        reasons.append("AI memberi veto bearish dengan confidence memadai")
+    # V28: AI bearish classification lowers ranking/confidence but cannot alone veto a strong-flow setup.
     if signal.get("trend_1h") == "BEARISH" and signal.get("trend_15m") == "BEARISH":
         reasons.append("Struktur 1H dan 15m sama-sama bearish")
     if signal.get("trend_15m") == "BEARISH" and signal.get("trend_5m") == "BEARISH":
@@ -1572,8 +1574,11 @@ def v24_pre_mover_entry_reasons(signal):
         reasons.append("Kenaikan 1H sudah melewati batas anti-kejar")
     if float(signal.get("change_24h_pct", 0)) > V24_MAX_CHANGE_24H:
         reasons.append("Kenaikan 24H sudah melewati batas anti-kejar")
-    if float(signal.get("volume_ratio_15m", 0)) < 0.35:
-        reasons.append("Likuiditas/volume 15m terlalu tipis")
+    min_rvol = 0.20 if strong_flow else 0.35
+    if float(signal.get("volume_ratio_15m", 0)) < min_rvol:
+        reasons.append("Volume 15m terlalu tipis untuk mendukung arus beli")
+    signal["v28_premover_tier"] = "PRE-MOVER CONFIRMED" if confirmed_flow else "PRE-MOVER EARLY"
+    signal["v28_ai_soft_penalty"] = 0.15 if signal.get("ai_market_risk_blocked", False) else 0.0
     return list(dict.fromkeys(reasons))
 
 
@@ -1651,7 +1656,7 @@ def open_positions(wallet, signals, rate, price_map, closed_symbols):
                 else item.get("ai_technical_probability_15m")
                 if item.get("ai_technical_probability_15m") is not None
                 else item.get("ai_rank_score") if item.get("ai_rank_score") is not None else 0.5
-            ),
+            ) - float(item.get("v28_ai_soft_penalty", 0.0)),
             float(item.get("v24_whale_flow_score", 0)),
             bool(item.get("v17_entry_ready")),
             float(item.get("v17_score", 0)),
@@ -1759,7 +1764,7 @@ def main():
         wallet.setdefault("trades", [])
         wallet.setdefault("equity_history", [])
         wallet.setdefault("cash_idr", wallet.get("initial_cash_idr", 0))
-        wallet["agent_version"] = "27.0"
+        wallet["agent_version"] = "28.0"
         print("[INFO] V22 upgrade: wallet, positions, cash, trade history and AI learning preserved.")
 
     if fresh_wallet:
@@ -1796,7 +1801,9 @@ def main():
              ("PREMOVER_WHALE_FLOW" if not v24_reasons else None))
         )
         signal["entry_filter_reasons"] = technical_reasons if technical_reasons else v24_reasons
-        signal["v27_entry_decision_reason"] = " | ".join(
+        signal["v28_premover_tier"] = signal.get("v28_premover_tier", "PRE-MOVER EARLY")
+        signal["v28_ai_soft_penalty"] = 0.15 if signal.get("ai_market_risk_blocked", False) else 0.0
+        signal["v28_entry_decision_reason"] = " | ".join(
             (v24_reasons if not signal["v24_pre_mover_entry_eligible"] else [])
             + (technical_reasons if not signal["v26_technical_entry_eligible"] else [])
         ) or "Lolos jalur entry V27"
