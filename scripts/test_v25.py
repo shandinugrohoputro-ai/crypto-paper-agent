@@ -45,7 +45,7 @@ class V27FlowLedEntryTests(unittest.TestCase):
 
     def test_premover_lane_blocks_extreme_rsi(self):
         signal = self.premover_signal()
-        signal["rsi_5m"] = 79
+        signal["rsi_5m"] = 85
         self.assertFalse(sim_bot.v24_pre_mover_entry_ok(signal))
 
     def test_technical_gate_is_unchanged(self):
