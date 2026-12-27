@@ -35,13 +35,13 @@ jobs:
       LEARNING_MAX_SAMPLES: "12000"
       MIN_QUOTE_VOLUME_USDT: "500000"
       V24_PREMOVER_ENABLED: "true"
-      V24_MIN_WHALE_SCORE: "72"
-      V24_MIN_BUY_PRESSURE: "58"
-      V24_MIN_BUY_PRESSURE_DELTA: "4"
-      V24_MIN_QUOTE_ACCELERATION: "1.6"
-      V24_MIN_RVOL: "1.3"
-      V24_MAX_RETURN_1H: "3.0"
-      V24_MAX_CHANGE_24H: "20.0"
+      V24_MIN_WHALE_SCORE: "60"
+      V24_MIN_BUY_PRESSURE: "54"
+      V24_MIN_BUY_PRESSURE_DELTA: "1"
+      V24_MIN_QUOTE_ACCELERATION: "1.2"
+      V24_MIN_RVOL: "1.0"
+      V24_MAX_RETURN_1H: "5.0"
+      V24_MAX_CHANGE_24H: "25.0"
       MIN_SIGNAL_SCORE: "68"
       STOP_LOSS_PCT: "1.8"
       TAKE_PROFIT_PCT: "12"
@@ -87,8 +87,8 @@ jobs:
           python -m pip install --upgrade pip
           pip install requests
       - name: Validate Python syntax
-        run: python -m py_compile scripts/sim_bot.py scripts/v17_engine.py scripts/test_v7.py
-      - name: Run V24 pre-mover plus V22 regression tests
+        run: python -m py_compile scripts/sim_bot.py scripts/v17_engine.py scripts/test_v7.py scripts/test_v24.py scripts/test_v25.py
+      - name: Run V25 dual-entry AI plus V22 regression tests
         run: python -m unittest discover -s scripts -p "test_*.py" -v
       - name: Full market scan, V24 pre-mover whale-flow intelligence, V22 baseline and ATR trailing
         run: python scripts/sim_bot.py

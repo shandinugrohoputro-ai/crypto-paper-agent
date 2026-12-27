@@ -1,0 +1,55 @@
+import unittest
+import sim_bot
+
+
+class V25DualEntryTests(unittest.TestCase):
+    def premover_signal(self):
+        return {
+            "v24_pre_mover_candidate": True,
+            "v24_whale_flow_score": sim_bot.V24_MIN_WHALE_SCORE + 5,
+            "market_risk_off": False, "premover_learning_blocked": False,
+            "ai_market_risk_blocked": False, "trend_1h": "NEUTRAL",
+            "trend_15m": "NEUTRAL", "trend_5m": "BULLISH",
+            "trigger_5m_confirmed": False, "v17_score": 48,
+            "volume_ratio_15m": 0.62, "rsi_5m": 61,
+            "return_15m_pct": 0.3, "return_1h_pct": 2.1,
+            "change_24h_pct": 7.0,
+        }
+
+    def test_premover_lane_does_not_require_v22_trigger_stack(self):
+        self.assertTrue(sim_bot.v24_pre_mover_entry_ok(self.premover_signal()))
+
+    def test_premover_lane_still_blocks_falling_knife(self):
+        signal = self.premover_signal()
+        signal["trend_1h"] = "BEARISH"
+        self.assertFalse(sim_bot.v24_pre_mover_entry_ok(signal))
+
+    def test_premover_lane_blocks_extreme_rsi(self):
+        signal = self.premover_signal()
+        signal["rsi_5m"] = 79
+        self.assertFalse(sim_bot.v24_pre_mover_entry_ok(signal))
+
+    def test_technical_gate_is_unchanged(self):
+        signal = {
+            "market_risk_off": False, "learning_blocked": False,
+            "ai_market_risk_blocked": False, "v17_entry_ready": True,
+            "trend_1h": "BULLISH", "trend_15m": "BULLISH",
+            "trigger_5m_confirmed": True, "v17_score": 75,
+            "volume_ratio_15m": 1.0, "return_15m_pct": 0.5,
+            "rsi_5m": 60, "strategy": "MOMENTUM", "rvol": 1.8,
+        }
+        self.assertTrue(sim_bot.entry_quality_ok(signal))
+
+    def test_coin_learning_splits_methods(self):
+        wallet = {"trades": [
+            {"symbol": "ABCUSDT", "entry_path": "TECHNICAL", "pnl_idr": 100, "pnl_pct": 1},
+            {"symbol": "ABCUSDT", "entry_path": "PREMOVER_WHALE_FLOW", "pnl_idr": -100, "pnl_pct": -1},
+        ], "positions": []}
+        report = sim_bot.learning_report(wallet)
+        methods = report["symbol_performance"]["ABCUSDT"]["strategy_performance"]
+        self.assertEqual(methods["TECHNICAL"]["wins"], 1)
+        self.assertEqual(methods["PREMOVER_WHALE_FLOW"]["losses"], 1)
+
+
+if __name__ == "__main__":
+    unittest.main()
