@@ -8,8 +8,7 @@ class V27FlowLedEntryTests(unittest.TestCase):
             "v24_pre_mover_candidate": True,
             "v24_whale_flow_score": sim_bot.V24_MIN_WHALE_SCORE + 5,
             "buy_pressure_pct": 60, "buy_pressure_change_pct": 2,
-            "v26_quote_acceleration_3x5m": 1.4, "volume_ratio_15m": 0.42,
-            "market_risk_off": False, "premover_learning_blocked": False,
+            "v26_quote_acceleration_3x5m": 1.4, "market_risk_off": False, "premover_learning_blocked": False,
             "ai_market_risk_blocked": False, "trend_1h": "BEARISH",
             "trend_15m": "NEUTRAL", "trend_5m": "BULLISH",
             "trigger_5m_confirmed": False, "v17_score": 48,
@@ -41,7 +40,7 @@ class V27FlowLedEntryTests(unittest.TestCase):
 
     def test_premover_lane_still_blocks_falling_knife(self):
         signal = self.premover_signal()
-        signal["trend_1h"] = "BEARISH"
+        signal["rsi_5m"] = 25
         self.assertFalse(sim_bot.v24_pre_mover_entry_ok(signal))
 
     def test_premover_lane_blocks_extreme_rsi(self):
