@@ -135,7 +135,9 @@ class V17StrategyTests(unittest.TestCase):
         self.assertEqual(metrics["profit_factor"], 0.0)
 
     def test_v22_caps_positions_and_uses_fixed_slot_budget(self):
-        wallet = {"initial_cash_idr": 240000, "cash_idr": 240000, "positions": [], "trades": []}
+        # V27 uses a 2.5% slot; use a large enough fixture so each slot
+        # clears the minimum paper-order size while preserving the 30k assertion.
+        wallet = {"initial_cash_idr": 1200000, "cash_idr": 1200000, "positions": [], "trades": []}
         signals = []
         for symbol in ("AAAUSDT", "BBBUSDT", "CCCUSDT"):
             signals.append(self.strong_signal() | {
@@ -144,7 +146,7 @@ class V17StrategyTests(unittest.TestCase):
             })
         sim_bot.open_positions(wallet, signals, 16000, {}, set())
         self.assertEqual(len(wallet["positions"]), 3)
-        self.assertAlmostEqual(wallet["cash_idr"], 150000, delta=1)
+        self.assertAlmostEqual(wallet["cash_idr"], 1110000, delta=1)
         for position in wallet["positions"]:
             self.assertAlmostEqual(position["allocation_idr"], 30000, delta=1)
 
