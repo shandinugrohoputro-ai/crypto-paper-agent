@@ -826,7 +826,7 @@ def learning_report(wallet):
             path = trade.get("entry_path") or ("PREMOVER_WHALE_FLOW" if "V24_PRE_MOVER" in str(trade.get("strategy", "")) else "TECHNICAL")
             if path == "V24_PRE_MOVER":
                 path = "PREMOVER_WHALE_FLOW"
-            elif path not in ("PREMOVER_WHALE_FLOW", "TECHNICAL"):
+            elif path not in ("PREMOVER_WHALE_FLOW", "TECHNICAL", "DUAL_CONFIRMATION", "LEGACY_PRE_V25"):
                 path = "TECHNICAL"
             by_entry_path.setdefault(path, []).append(trade)
         strategy_performance = {}
@@ -1087,6 +1087,8 @@ LEARNING_FEATURE_KEYS = (
     "rsi_15m", "trend_15m_bullish", "trend_1h_bullish", "ema20_distance_15m_pct",
     "macd_hist_5m_pct", "support_distance_15m_pct", "v17_score",
     "buy_pressure_change_pct", "v24_whale_flow_score", "v24_quote_volume_acceleration_15m",
+    "v26_accumulation_quality_score", "v26_flow_pressure_delta_pct",
+    "v26_quote_acceleration_3x5m", "v26_compression_range_pct",
     "return_15m_pct", "return_30m_pct", "change_24h_pct", "return_1h_pct", "change_7d_pct", "change_30d_pct",
     "distance_from_24h_low_pct", "range_12_candles_pct",
     "quote_volume_build_ratio", "trend_bullish", "rebound_confirmed", "is_breakout",
@@ -1108,6 +1110,10 @@ def learning_features(signal):
         "buy_pressure_change_pct": signal.get("buy_pressure_change_pct", 0),
         "v24_whale_flow_score": signal.get("v24_whale_flow_score", 0),
         "v24_quote_volume_acceleration_15m": signal.get("v24_quote_volume_acceleration_15m", 0),
+        "v26_accumulation_quality_score": signal.get("v26_accumulation_quality_score", 0),
+        "v26_flow_pressure_delta_pct": signal.get("v26_flow_pressure_delta_pct", 0),
+        "v26_quote_acceleration_3x5m": signal.get("v26_quote_acceleration_3x5m", 0),
+        "v26_compression_range_pct": signal.get("v26_compression_range_pct", 0),
         "return_15m_pct": signal.get("return_15m_pct", 0),
         "return_30m_pct": signal.get("return_30m_pct", 0),
         "change_24h_pct": signal.get("change_24h_pct", 0),
@@ -1188,13 +1194,24 @@ def collect_learning_observations(signals):
         key=lambda x: float(x.get("v24_whale_flow_score", 0)), reverse=True
     )[:LEARNING_SYMBOL_LIMIT]
     technical_cohort = sorted(
-        [x for x in signals if x.get("v17_entry_ready")],
+        [x for x in signals if v26_technical_entry_ok(x)],
         key=lambda x: (float(x.get("v17_score", 0)), float(x.get("rvol", 0))), reverse=True
     )[:LEARNING_SYMBOL_LIMIT]
+    # Mover Radar records early-flow leaders even before they qualify for an automatic entry.
+    radar_cohort = sorted(
+        [x for x in signals if float(x.get("v26_accumulation_quality_score", 0)) >= 35],
+        key=lambda x: (
+            float(x.get("v26_accumulation_quality_score", 0)),
+            float(x.get("v24_whale_flow_score", 0)),
+            float(x.get("rvol", 0)),
+        ), reverse=True
+    )[:min(50, LEARNING_SYMBOL_LIMIT)]
     for signal in premover_cohort:
         ranked[(signal.get("symbol"), "PREMOVER_WHALE_FLOW")] = signal
     for signal in technical_cohort:
         ranked[(signal.get("symbol"), "TECHNICAL")] = signal
+    for signal in radar_cohort:
+        ranked[(signal.get("symbol"), "PREMOVER_RADAR")] = signal
 
     bucket = int(stamp.timestamp() // 300)
     for (symbol, ranking_type), signal in ranked.items():
@@ -1221,9 +1238,14 @@ def collect_learning_observations(signals):
         "top_gainers_1h": [x.get("symbol") for x in top_1h],
         "top_premover": [x.get("symbol") for x in premover_cohort],
         "top_technical": [x.get("symbol") for x in technical_cohort],
+        "mover_radar_watchlist": [
+            {"symbol": x.get("symbol"), "score": x.get("v26_accumulation_quality_score"),
+             "return_1h_pct": x.get("return_1h_pct"), "change_24h_pct": x.get("change_24h_pct")}
+            for x in radar_cohort
+        ],
         "pending": kept[-5000:], "samples": samples[-LEARNING_MAX_SAMPLES:],
         "newly_labelled_this_scan": added, "last_collection_at": now(),
-        "label_rule": "15m/30m/60m forward net return after fee+slippage; separate GENERAL, GAIN_24H, GAIN_1H, PREMOVER_WHALE_FLOW and TECHNICAL cohorts",
+        "label_rule": "15m/30m/60m forward net return after fee+slippage; separate GENERAL, GAIN_24H, GAIN_1H, PREMOVER_WHALE_FLOW, TECHNICAL and PREMOVER_RADAR cohorts",
         "cost_model": {"fee_per_side_pct": FEE_PER_SIDE * 100, "slippage_per_side_pct": SLIPPAGE_PER_SIDE * 100, "round_trip_pct": 2 * COST * 100},
     }
     previous["market_learning"] = market
@@ -1235,6 +1257,8 @@ def _learning_vector(features):
         "momentum_score": 35, "rebound_score": 35, "rsi_5m": 25, "rvol": 2,
         "buy_pressure_pct": 20, "buy_pressure_change_pct": 8,
         "v24_whale_flow_score": 35, "v24_quote_volume_acceleration_15m": 1.5,
+        "v26_accumulation_quality_score": 35, "v26_flow_pressure_delta_pct": 8,
+        "v26_quote_acceleration_3x5m": 1.5, "v26_compression_range_pct": 3,
         "return_15m_pct": 2, "return_30m_pct": 4, "change_24h_pct": 15,
         "return_1h_pct": 5,
         "change_7d_pct": 20, "change_30d_pct": 35, "distance_from_24h_low_pct": 10,
