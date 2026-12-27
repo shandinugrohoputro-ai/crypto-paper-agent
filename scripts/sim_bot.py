@@ -23,11 +23,11 @@ SIGNALS = DATA / "signals.json"
 LEARNING = DATA / "learning.json"
 
 INITIAL_CASH_USD = float(os.getenv("INITIAL_CASH_USD", "100000"))
-MAX_POS = int(os.getenv("MAX_OPEN_POSITIONS", "8"))
+MAX_POS = int(os.getenv("MAX_OPEN_POSITIONS", "40"))
 SL = float(os.getenv("STOP_LOSS_PCT", "1.8")) / 100
 TP = float(os.getenv("TAKE_PROFIT_PCT", "12")) / 100
 FIXED_TP_ENABLED = os.getenv("FIXED_TP_ENABLED", "false").lower() in ("1", "true", "yes")
-SLOT_ALLOCATION_PCT = float(os.getenv("SLOT_ALLOCATION_PCT", "12.5")) / 100
+SLOT_ALLOCATION_PCT = float(os.getenv("SLOT_ALLOCATION_PCT", "2.5")) / 100
 MAX_DEPLOYMENT_PCT = float(os.getenv("MAX_DEPLOYMENT_PCT", "100.0")) / 100
 FEE_PER_SIDE = float(os.getenv("FEE_PER_SIDE_PCT", "0.10")) / 100
 SLIPPAGE_PER_SIDE = float(os.getenv("SLIPPAGE_PER_SIDE_PCT", "0.05")) / 100
@@ -1635,7 +1635,7 @@ def apply_momentum_timeout(wallet, signals, rate, price_map):
 
 def open_positions(wallet, signals, rate, price_map, closed_symbols):
     opened = {position["symbol"] for position in wallet["positions"]}
-    # V22: maximum 8 simultaneous positions; target 12.5% of initial equity per slot.
+    # V27 capacity: up to 40 simultaneous positions; target 2.5% of initial equity per new slot. Preserve V22 risk exits and trailing rules.
     candidates = sorted(
         [signal for signal in signals
          if signal.get("symbol") not in opened
