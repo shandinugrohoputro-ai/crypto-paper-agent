@@ -1,4 +1,4 @@
-name: Crypto Paper Agent V26
+name: Crypto Paper Agent V27
 
 on:
   push:
@@ -28,18 +28,18 @@ jobs:
       INITIAL_CASH_USD: "100000"
       MAX_OPEN_POSITIONS: "8"
       MAX_UNIVERSE: "250"
-      MAX_SIGNALS: "150"
-      LEARNING_SYMBOL_LIMIT: "150"
+      MAX_SIGNALS: "20"
+      LEARNING_SYMBOL_LIMIT: "200"
       LEARNING_MIN_COIN_SAMPLES: "8"
       LEARNING_MIN_GLOBAL_SAMPLES: "60"
       LEARNING_MAX_SAMPLES: "12000"
       MIN_QUOTE_VOLUME_USDT: "500000"
       V24_PREMOVER_ENABLED: "true"
-      V24_MIN_WHALE_SCORE: "55"
-      V24_MIN_BUY_PRESSURE: "52"
-      V24_MIN_BUY_PRESSURE_DELTA: "0"
-      V24_MIN_QUOTE_ACCELERATION: "1.1"
-      V24_MIN_RVOL: "0.9"
+      V24_MIN_WHALE_SCORE: "45"
+      V24_MIN_BUY_PRESSURE: "54"
+      V24_MIN_BUY_PRESSURE_DELTA: "1.0"
+      V24_MIN_QUOTE_ACCELERATION: "1.0"
+      V24_MIN_RVOL: "0.65"
       V24_MAX_RETURN_1H: "3.5"
       V24_MAX_CHANGE_24H: "20.0"
       MIN_SIGNAL_SCORE: "68"
@@ -88,9 +88,9 @@ jobs:
           pip install requests
       - name: Validate Python syntax
         run: python -m py_compile scripts/sim_bot.py scripts/v17_engine.py scripts/test_v7.py scripts/test_v24.py scripts/test_v25.py
-      - name: Run V26 dual-entry, Mover Radar and regression tests
+      - name: Run V27 flow-led entry, Top 20 mover learning and regression tests
         run: python -m unittest discover -s scripts -p "test_*.py" -v
-      - name: Full market scan, V26 pre-mover and Mover Radar, V22 risk baseline and ATR trailing
+      - name: Full market scan, V27 flow-led pre-mover, Top 20 mover learning, V22 risk baseline and ATR trailing
         run: python scripts/sim_bot.py
       - name: Publish dashboard data
         run: |
