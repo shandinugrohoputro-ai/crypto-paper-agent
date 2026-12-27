@@ -1,4 +1,4 @@
-name: Crypto Paper Agent V24
+name: Crypto Paper Agent V26
 
 on:
   push:
@@ -40,8 +40,8 @@ jobs:
       V24_MIN_BUY_PRESSURE_DELTA: "1"
       V24_MIN_QUOTE_ACCELERATION: "1.2"
       V24_MIN_RVOL: "1.0"
-      V24_MAX_RETURN_1H: "5.0"
-      V24_MAX_CHANGE_24H: "25.0"
+      V24_MAX_RETURN_1H: "3.5"
+      V24_MAX_CHANGE_24H: "20.0"
       MIN_SIGNAL_SCORE: "68"
       STOP_LOSS_PCT: "1.8"
       TAKE_PROFIT_PCT: "12"
@@ -88,9 +88,9 @@ jobs:
           pip install requests
       - name: Validate Python syntax
         run: python -m py_compile scripts/sim_bot.py scripts/v17_engine.py scripts/test_v7.py scripts/test_v24.py scripts/test_v25.py
-      - name: Run V25 dual-entry AI plus V22 regression tests
+      - name: Run V26 dual-entry, Mover Radar and regression tests
         run: python -m unittest discover -s scripts -p "test_*.py" -v
-      - name: Full market scan, V24 pre-mover whale-flow intelligence, V22 baseline and ATR trailing
+      - name: Full market scan, V26 pre-mover and Mover Radar, V22 risk baseline and ATR trailing
         run: python scripts/sim_bot.py
       - name: Publish dashboard data
         run: |
