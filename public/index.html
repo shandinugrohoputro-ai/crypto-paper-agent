@@ -39,12 +39,12 @@ h2{font-size:18px;margin:0}.pill{display:inline-block;border-radius:999px;paddin
 <section class="section card"><div class="section-head"><h2>AI Learning per Koin</h2><div class="chart-tools"><span class="pill">Sampel historis terlabel</span><button type="button" id="toggleAiLearning" aria-expanded="true">Sembunyikan</button></div></div>
 <div id="aiLearningContent">
 <p class="sub" id="aiStatus">AI learning memakai hasil forward net dari observasi pasar; data pending belum dihitung sebagai win atau loss.</p>
-<div class="chart-tools" style="margin:10px 0"><label>Dari <input type="date" id="aiDateFrom" value="2026-12-25"></label><label>Sampai <input type="date" id="aiDateTo" value="2026-12-26"></label><button type="button" id="downloadAiCsv">Download CSV AI Learning</button></div>
+<div class="chart-tools" style="margin:10px 0"><label>Dari <input type="date" id="aiDateFrom"></label><label>Sampai <input type="date" id="aiDateTo"></label><button type="button" id="downloadAiCsv">Download CSV AI Learning</button></div>
 <div class="sub" id="aiDateSummary"></div>
 <p class="sub">AI PRE-MOVER dan AI TEKNIKAL dilatih dari hasil pergerakan 15 menit setelah pola terdeteksi. Hasil transaksi paper dipisahkan per metode. Sampel pending belum dihitung sebagai win atau loss.</p><div class="table-wrap"><table class="table learning-table"><thead><tr><th>Pair</th><th>PRE-MOVER sampel</th><th>Win rate</th><th>Avg forward net</th><th>TEKNIKAL sampel</th><th>Win rate</th><th>Avg forward net</th><th>Trade PRE-MOVER</th><th>PnL PRE-MOVER</th><th>Trade TEKNIKAL</th><th>PnL TEKNIKAL</th><th>Trade DUAL</th><th>PnL DUAL</th><th>Pending</th></tr></thead><tbody id="coinLearning"></tbody></table></div>
 </div></section>
 <section class="section card"><div class="section-head"><h2>Riwayat Trade Terakhir</h2><span class="pill">Trade ditutup</span></div>
-<div class="chart-tools" style="margin:10px 0"><label>Dari <input type="date" id="tradeDateFrom" value="2026-12-25"></label><label>Sampai <input type="date" id="tradeDateTo" value="2026-12-26"></label><button type="button" id="downloadTradesCsv">Download CSV Trade</button></div>
+<div class="chart-tools" style="margin:10px 0"><label>Dari <input type="date" id="tradeDateFrom"></label><label>Sampai <input type="date" id="tradeDateTo"></label><button type="button" id="downloadTradesCsv">Download CSV Trade</button></div>
 <div class="sub" id="tradeDateSummary"></div>
 <div class="table-wrap"><table class="table"><thead><tr><th>Pair</th><th>Harga Entry (USDT)</th><th>Harga Tutup (USDT)</th><th>Exit</th><th>PnL IDR</th><th>PnL %</th><th>Waktu Entry</th><th>Waktu Tutup</th></tr></thead><tbody id="trades"></tbody></table></div></section>
 <p class="foot">V26 memakai jalur PRE-MOVER / WHALE FLOW dan TEKNIKAL yang lebih responsif; jika keduanya lolos, satu posisi diberi label DUAL CONFIRMATION. Mover Radar merekam kandidat flow sebelum menjadi mover dan AI mengukur hasil forward 15/30/60 menit. Whale flow adalah proxy taker-buy Binance, bukan identifikasi wallet. Exit memakai hard stop dan ATR trailing. Semua transaksi hanya paper trading, tidak mengirim order sungguhan dan tidak menjamin profit.</p>
@@ -76,6 +76,8 @@ async function getJSON(p){
 }
 const empty=(n,s)=>`<tr><td class="empty" colspan="${n}">${s}</td></tr>`;
 const dateKeyWib=value=>{if(!value)return '';const d=new Date(value);if(Number.isNaN(d.getTime()))return '';return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta',year:'numeric',month:'2-digit',day:'2-digit'}).format(d)};
+const todayWib=dateKeyWib(new Date());
+['aiDateFrom','aiDateTo','tradeDateFrom','tradeDateTo'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=todayWib;});
 const inDateRange=(v,from,to)=>{const k=dateKeyWib(v);return !!k&&(!from||k>=from)&&(!to||k<=to)};
 const csvCell=v=>{const s=v==null?'':typeof v==='object'?JSON.stringify(v):String(v);return '"'+s.replace(/"/g,'""')+'"'};
 function downloadCsv(name,rows){if(!rows.length){alert('Tidak ada data pada rentang tanggal yang dipilih.');return}const cols=[...new Set(rows.flatMap(r=>Object.keys(r)))];const csv='\uFEFF'+[cols.map(csvCell).join(','),...rows.map(r=>cols.map(k=>csvCell(r[k])).join(','))].join('\r\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
