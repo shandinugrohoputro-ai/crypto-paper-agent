@@ -812,6 +812,10 @@ def learning_report(wallet):
         by_entry_path = {}
         for trade in rows:
             path = trade.get("entry_path") or ("PREMOVER_WHALE_FLOW" if "V24_PRE_MOVER" in str(trade.get("strategy", "")) else "TECHNICAL")
+            if path == "V24_PRE_MOVER":
+                path = "PREMOVER_WHALE_FLOW"
+            elif path not in ("PREMOVER_WHALE_FLOW", "TECHNICAL"):
+                path = "TECHNICAL"
             by_entry_path.setdefault(path, []).append(trade)
         strategy_performance = {}
         for path, path_rows in by_entry_path.items():
