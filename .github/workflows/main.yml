@@ -1,4 +1,4 @@
-name: Crypto Paper Agent V29
+name: Crypto Paper Agent V30
 
 on:
   push:
@@ -48,8 +48,7 @@ jobs:
       FIXED_TP_ENABLED: "false"
       SLOT_ALLOCATION_PCT: "2.5"
       MAX_DEPLOYMENT_PCT: "50.0"
-      V29_OPERATION_ID: "V29_RESET_AND_TOPUP_100B_20261228"
-      V29_CAPITAL_TOPUP_IDR: "100000000000"
+      V30_RISK_OFF_MAX_EXPOSURE_PCT: "10"
       FEE_PER_SIDE_PCT: "0.10"
       SLIPPAGE_PER_SIDE_PCT: "0.05"
       AI_MARKET_GATE_ENABLED: "true"
@@ -90,9 +89,9 @@ jobs:
           pip install requests
       - name: Validate Python syntax
         run: python -m py_compile scripts/sim_bot.py scripts/v17_engine.py scripts/test_v7.py scripts/test_v24.py scripts/test_v25.py
-      - name: Run V29 tiered sizing, V28 flow-led entry, Top 20 mover learning and regression tests
+      - name: Run V30 selective risk-off PRE-MOVER, V29 sizing, V28 flow-led entry and regression tests
         run: python -m unittest discover -s scripts -p "test_*.py" -v
-      - name: Full market scan, V29 tiered sizing and capital reset, V28 flow-led pre-mover, Top 20 mover learning and ATR trailing
+      - name: Full market scan, V30 selective risk-off PRE-MOVER, V29 tiered sizing, Top 20 mover learning and ATR trailing
         run: python scripts/sim_bot.py
       - name: Publish dashboard data
         run: |
