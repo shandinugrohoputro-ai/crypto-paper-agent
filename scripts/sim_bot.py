@@ -607,7 +607,7 @@ def close_position(wallet, position, price, rate, reason):
         "entry_features": position.get("entry_features"),
         "cost_per_side": COST,
     })
-    wallet["trades"] = wallet["trades"][-500:]
+    wallet["trades"] = wallet["trades"][-2000:]
     print(f"[SELL PAPER] {position['symbol']} {reason} pnl={pnl:.0f} IDR")
 
 
@@ -877,7 +877,7 @@ def learning_report(wallet):
 
     return {
         "updated_at": now(),
-        "agent_version": "27.0",
+        "agent_version": "29.0",
         "method": "profit_factor_expectancy_and_ai_market_veto",
         "learning_description": "Profit factor, average win/loss and expectancy use completed paper trades net of simulated costs. Forward market samples are separate.",
         "not_a_predictive_probability_model": False,
@@ -970,7 +970,7 @@ def update_wallet_summary(wallet, rate, price_map):
         "total_pnl_idr": summary["total_pnl_idr"],
         "total_pnl_pct": summary["total_pnl_pct"],
     })
-    wallet["equity_history"] = wallet["equity_history"][-1000:]
+    wallet["equity_history"] = wallet["equity_history"][-2000:]
     wallet["schema_version"] = 2
     wallet["updated_at"] = now()
     wallet["last_run"] = summary
@@ -1669,8 +1669,28 @@ def open_positions(wallet, signals, rate, price_map, closed_symbols):
             break
         symbol = signal["symbol"]
         available_cash = max(0.0, float(wallet.get("cash_idr", 0)))
-        slot_budget = float(wallet.get("initial_cash_idr", 0)) * SLOT_ALLOCATION_PCT
-        allocation = min(available_cash, slot_budget)
+        capital_base = float(wallet.get("initial_cash_idr", 0))
+        score = float(signal.get("score", 0))
+        flow_score = float(signal.get("v24_whale_flow_score", 0))
+        ai_probability = max(
+            float(signal.get("ai_premover_probability_15m") or 0),
+            float(signal.get("ai_technical_probability_15m") or 0),
+        )
+        high_quality = (
+            score >= 90 and flow_score >= 85 and ai_probability >= 0.62
+            and signal.get("trend_15m") == "BULLISH"
+            and signal.get("trend_1h") == "BULLISH"
+        )
+        strong_quality = (
+            score >= 85 and flow_score >= 75 and ai_probability >= 0.55
+            and signal.get("trend_15m") == "BULLISH"
+        )
+        # V29 tiered paper sizing: strongest multi-timeframe + flow setups may exceed Rp1B.
+        tier_pct = 1.25 if high_quality else (0.90 if strong_quality else 0.50)
+        slot_budget = capital_base * tier_pct / 100
+        deployed = sum(float(p.get("entry_total_idr", 0)) for p in wallet["positions"])
+        deployment_room = max(0.0, capital_base * MAX_DEPLOYMENT_PCT - deployed)
+        allocation = min(available_cash, slot_budget, deployment_room)
         if allocation < 25000:
             print(f"[SKIP BUY] {symbol}: remaining cash below minimum paper order; available={available_cash:.0f} IDR")
             break
@@ -1764,13 +1784,50 @@ def main():
         wallet.setdefault("trades", [])
         wallet.setdefault("equity_history", [])
         wallet.setdefault("cash_idr", wallet.get("initial_cash_idr", 0))
-        wallet["agent_version"] = "28.0"
-        print("[INFO] V22 upgrade: wallet, positions, cash, trade history and AI learning preserved.")
+        wallet["agent_version"] = "29.0"
+        print("[INFO] V29 upgrade: preserve wallet history and AI learning; tiered sizing and risk caps enabled.")
 
+    v29_skip_entries = False
     if fresh_wallet:
         price_map, closed_symbols = {}, set()
     else:
-        price_map, closed_symbols = manage_positions(wallet, rate)
+        operation_id = os.getenv("V29_OPERATION_ID", "").strip()
+        topup_idr = float(os.getenv("V29_CAPITAL_TOPUP_IDR", "0"))
+        applied = wallet.setdefault("capital_adjustment_ids", [])
+        if operation_id and operation_id not in applied:
+            current_positions = list(wallet.get("positions", []))
+            live_prices = prices([p["symbol"] for p in current_positions])
+            missing_prices = [p["symbol"] for p in current_positions if p["symbol"] not in live_prices]
+            if missing_prices:
+                raise RuntimeError(
+                    "V29 reset aborted: live price unavailable for " + ", ".join(missing_prices)
+                )
+            for position in current_positions:
+                close_position(
+                    wallet, position, live_prices[position["symbol"]], rate,
+                    "V29_MANUAL_STRATEGY_RESET",
+                )
+            wallet["positions"] = []
+            if topup_idr > 0:
+                wallet["cash_idr"] = float(wallet.get("cash_idr", 0)) + topup_idr
+                wallet["initial_cash_idr"] = float(wallet.get("initial_cash_idr", 0)) + topup_idr
+                wallet["initial_cash_usd"] = float(wallet.get("initial_cash_usd", INITIAL_CASH_USD)) + topup_idr / rate
+                wallet.setdefault("capital_contributions", []).append({
+                    "operation_id": operation_id,
+                    "amount_idr": round(topup_idr, 2),
+                    "timestamp": now(),
+                    "reason": "V29 paper capital contribution; historical PnL basis adjusted transparently",
+                })
+            applied.append(operation_id)
+            wallet["capital_adjustment_ids"] = applied[-100:]
+            v29_skip_entries = True
+            price_map, closed_symbols = {}, {p["symbol"] for p in current_positions}
+            print(
+                f"[V29 RESET] closed={len(current_positions)} "
+                f"topup=Rp{topup_idr:,.0f}; new entries paused for this reset scan."
+            )
+        else:
+            price_map, closed_symbols = manage_positions(wallet, rate)
 
     signals, universe_count = scan(rate, [p["symbol"] for p in wallet["positions"]])
     market_learning = collect_learning_observations(signals)
@@ -1807,10 +1864,12 @@ def main():
             (v24_reasons if not signal["v24_pre_mover_entry_eligible"] else [])
             + (technical_reasons if not signal["v26_technical_entry_eligible"] else [])
         ) or "Lolos jalur entry V27"
-    if not fresh_wallet:
+    if not fresh_wallet and not v29_skip_entries:
         timed_out = apply_momentum_timeout(wallet, signals, rate, price_map)
         closed_symbols.update(timed_out)
         open_positions(wallet, signals, rate, price_map, closed_symbols)
+    elif v29_skip_entries:
+        print("[V29 RESET] Skip fresh entries for one scan after closing legacy positions.")
     else:
         print("[INFO] Reset scan only: skip new entries until the next scheduled scan.")
 
@@ -1864,7 +1923,7 @@ def main():
             "history_1h_candles": KLINES_1H_LIMIT,
             "closed_candles_only": True,
             "scan_interval_minutes": 5,
-            "strategy_version": "V27_FLOW_LED_PREMOVER_AND_TOP20_MOVER_CAPTURE",
+            "strategy_version": "V29_TIERED_CAPITAL_AND_RISK_RESET_ONCE",
             "entry_methods": ["PREMOVER_WHALE_FLOW", "TECHNICAL", "DUAL_CONFIRMATION"],
             "technical_lane": "V26_RESPONSIVE_EARLY_TRIGGER_NOT_FULL_V22_STACK",
             "premover_lane": "V27_FLOW_LED_ENTRY_RVOL_SUPPORTING_NOT_MANDATORY",

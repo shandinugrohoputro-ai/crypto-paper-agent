@@ -91,7 +91,7 @@ class V17StrategyTests(unittest.TestCase):
     def test_wallet_factory_version(self):
         wallet=sim_bot.default_wallet(18000)
         self.assertEqual(wallet["initial_cash_usd"],100000);self.assertEqual(wallet["initial_cash_idr"],1800000000)
-        self.assertEqual(wallet["positions"],[]);self.assertEqual(wallet["trades"],[]);self.assertEqual(wallet["agent_version"],"28.0")
+        self.assertEqual(wallet["positions"],[]);self.assertEqual(wallet["trades"],[]);self.assertEqual(wallet["agent_version"],"29.0")
 
     def test_v19_profit_factor_and_expectancy_metrics(self):
         rows = [
@@ -134,9 +134,8 @@ class V17StrategyTests(unittest.TestCase):
         self.assertFalse(blocked)
         self.assertEqual(metrics["profit_factor"], 0.0)
 
-    def test_v22_caps_positions_and_uses_fixed_slot_budget(self):
-        # V27 uses a 2.5% slot; use a large enough fixture so each slot
-        # clears the minimum paper-order size while preserving the 30k assertion.
+    def test_v29_caps_positions_and_uses_conservative_default_slot_budget(self):
+        # Standard-quality entries use 0.50% of the paper capital.
         wallet = {"initial_cash_idr": 1200000, "cash_idr": 1200000, "positions": [], "trades": []}
         signals = []
         for symbol in ("AAAUSDT", "BBBUSDT", "CCCUSDT"):
@@ -146,9 +145,20 @@ class V17StrategyTests(unittest.TestCase):
             })
         sim_bot.open_positions(wallet, signals, 16000, {}, set())
         self.assertEqual(len(wallet["positions"]), 3)
-        self.assertAlmostEqual(wallet["cash_idr"], 1110000, delta=1)
+        self.assertAlmostEqual(wallet["cash_idr"], 1182000, delta=1)
         for position in wallet["positions"]:
-            self.assertAlmostEqual(position["allocation_idr"], 30000, delta=1)
+            self.assertAlmostEqual(position["allocation_idr"], 6000, delta=1)
+
+    def test_v29_highest_confluence_can_size_above_one_billion(self):
+        wallet = {"initial_cash_idr": 112000000000, "cash_idr": 112000000000, "positions": [], "trades": []}
+        signal = self.strong_signal() | {
+            "symbol": "AAAUSDT", "price_usdt": 1.0, "price_idr": 16000.0,
+            "score": 95, "v24_whale_flow_score": 90,
+            "ai_technical_probability_15m": 0.70, "strategy": "MOMENTUM",
+        }
+        sim_bot.open_positions(wallet, [signal], 16000, {}, set())
+        self.assertEqual(len(wallet["positions"]), 1)
+        self.assertAlmostEqual(wallet["positions"][0]["allocation_idr"], 1400000000, delta=1000)
 
     def test_v21_ai_observations_track_all_scanned_symbols(self):
         signals = [self.strong_signal() | {
