@@ -45,6 +45,7 @@ class V30RiskOffSelectivePremoverTests(unittest.TestCase):
         self.assertFalse(sim_bot.v24_pre_mover_entry_ok(signal))
         signal = self.strong_risk_off_signal()
         signal["trigger_5m_confirmed"] = False
+        signal["trend_5m"] = "NEUTRAL"
         self.assertFalse(sim_bot.v24_pre_mover_entry_ok(signal))
         signal = self.strong_risk_off_signal()
         signal["trend_5m"] = "BEARISH"
@@ -56,7 +57,7 @@ class V30RiskOffSelectivePremoverTests(unittest.TestCase):
         self.assertFalse(sim_bot.v30_risk_off_premover_exception(signal))
         self.assertFalse(sim_bot.v24_pre_mover_entry_ok(signal))
 
-    def test_risk_off_entry_uses_quarter_percent_position_size(self):
+    def test_v31_risk_off_entry_uses_035_percent_position_size(self):
         wallet = {
             "initial_cash_idr": 112000000000,
             "cash_idr": 112000000000,
@@ -68,7 +69,7 @@ class V30RiskOffSelectivePremoverTests(unittest.TestCase):
         self.assertEqual(len(wallet["positions"]), 1)
         self.assertTrue(wallet["positions"][0]["risk_off_entry"])
         self.assertAlmostEqual(
-            wallet["positions"][0]["allocation_idr"], 280000000, delta=1000
+            wallet["positions"][0]["allocation_idr"], 392000000, delta=1000
         )
 
 
