@@ -136,7 +136,7 @@ class V17StrategyTests(unittest.TestCase):
 
     def test_v29_caps_positions_and_uses_conservative_default_slot_budget(self):
         # Standard-quality entries use 0.50% of the paper capital.
-        wallet = {"initial_cash_idr": 1200000, "cash_idr": 1200000, "positions": [], "trades": []}
+        wallet = {"initial_cash_idr": 6000000, "cash_idr": 6000000, "positions": [], "trades": []}
         signals = []
         for symbol in ("AAAUSDT", "BBBUSDT", "CCCUSDT"):
             signals.append(self.strong_signal() | {
@@ -145,9 +145,9 @@ class V17StrategyTests(unittest.TestCase):
             })
         sim_bot.open_positions(wallet, signals, 16000, {}, set())
         self.assertEqual(len(wallet["positions"]), 3)
-        self.assertAlmostEqual(wallet["cash_idr"], 1182000, delta=1)
+        self.assertAlmostEqual(wallet["cash_idr"], 5910000, delta=1)
         for position in wallet["positions"]:
-            self.assertAlmostEqual(position["allocation_idr"], 6000, delta=1)
+            self.assertAlmostEqual(position["allocation_idr"], 30000, delta=1)
 
     def test_v29_highest_confluence_can_size_above_one_billion(self):
         wallet = {"initial_cash_idr": 112000000000, "cash_idr": 112000000000, "positions": [], "trades": []}
