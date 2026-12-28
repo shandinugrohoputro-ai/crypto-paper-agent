@@ -1,4 +1,4 @@
-name: Crypto Paper Agent V31
+name: Crypto Paper Agent V32
 
 on:
   push:
@@ -26,6 +26,8 @@ jobs:
     timeout-minutes: 15
     env:
       INITIAL_CASH_USD: "100000"
+      V32_OPERATION_ID: "V32_TOPUP_500B_20261228"
+      V32_CAPITAL_TOPUP_IDR: "500000000000"
       MAX_OPEN_POSITIONS: "40"
       MAX_UNIVERSE: "250"
       MAX_SIGNALS: "20"
@@ -89,9 +91,9 @@ jobs:
           pip install requests
       - name: Validate Python syntax
         run: python -m py_compile scripts/sim_bot.py scripts/v17_engine.py scripts/test_v7.py scripts/test_v24.py scripts/test_v25.py
-      - name: Run V31 balanced risk-off PRE-MOVER, V29 sizing, V28 flow-led entry and regression tests
+      - name: Run V32 capital top-up + V31 balanced risk-off PRE-MOVER, V29 sizing, V28 flow-led entry and regression tests
         run: python -m unittest discover -s scripts -p "test_*.py" -v
-      - name: Full market scan, V31 balanced risk-off PRE-MOVER, V29 tiered sizing, Top 20 mover learning and ATR trailing
+      - name: Full market scan, V32 capital top-up, V31 balanced risk-off PRE-MOVER, V29 tiered sizing, Top 20 mover learning and ATR trailing
         run: python scripts/sim_bot.py
       - name: Publish dashboard data
         run: |
