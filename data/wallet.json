@@ -70,11 +70,11 @@
       "last_momentum_strong_at": "2026-12-28T04:27:02+07:00",
       "momentum_weak_since": null,
       "negative_since": null,
-      "last_risk_check_at": "2026-12-28T14:25:32+07:00",
+      "last_risk_check_at": "2026-12-28T14:30:42+07:00",
       "last_risk_low_1m": 0.9995,
       "last_risk_high_1m": 0.9995,
       "unrealized_pnl_pct": -0.16,
-      "structure_break_count": 1
+      "structure_break_count": 2
     }
   ],
   "trades": [
@@ -30131,10 +30131,17 @@
       "cash_idr": 11162025587.8,
       "total_pnl_idr": -573441829.28,
       "total_pnl_pct": -4.768
+    },
+    {
+      "timestamp": "2026-12-28T14:32:20+07:00",
+      "equity_idr": 11453735918.92,
+      "cash_idr": 11162025587.8,
+      "total_pnl_idr": -573441829.28,
+      "total_pnl_pct": -4.768
     }
   ],
   "created_at": "2026-12-25T10:33:51+07:00",
-  "updated_at": "2026-12-28T14:26:54+07:00",
+  "updated_at": "2026-12-28T14:32:20+07:00",
   "last_run": {
     "equity_idr": 11453735918.92,
     "cash_idr": 11162025587.8,
@@ -30145,7 +30152,7 @@
     "win_rate_pct": 51.2,
     "open_positions": 1,
     "max_open_positions": 40,
-    "updated_at": "2026-12-28T14:26:54+07:00",
+    "updated_at": "2026-12-28T14:32:20+07:00",
     "usd_idr": 18438.86,
     "initial_cash_usd": 652632.1675604723
   }
