@@ -613,6 +613,8 @@ def close_position(wallet, position, price, rate, reason):
         "entry_features": position.get("entry_features"),
         "cost_per_side": COST,
     })
+    if position.get("v33_trade"):
+        wallet["trades"][-1]["v33_trade"] = True
     wallet["trades"] = wallet["trades"][-2000:]
     print(f"[SELL PAPER] {position['symbol']} {reason} pnl={pnl:.0f} IDR")
 
