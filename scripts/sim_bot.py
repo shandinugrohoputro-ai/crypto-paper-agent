@@ -175,7 +175,7 @@ def default_wallet(rate):
     stamp = now()
     return {
         "schema_version": 2,
-        "agent_version": "31.0",
+        "agent_version": "32.0",
         "currency": "IDR",
         "initial_cash_usd": INITIAL_CASH_USD,
         "initial_usd_idr": round(rate, 2),
@@ -1826,8 +1826,29 @@ def main():
         wallet.setdefault("trades", [])
         wallet.setdefault("equity_history", [])
         wallet.setdefault("cash_idr", wallet.get("initial_cash_idr", 0))
-        wallet["agent_version"] = "31.0"
-        print("[INFO] V31 upgrade: preserve wallet history and AI learning; balanced risk-off recovery enabled.")
+        wallet["agent_version"] = "32.0"
+        print("[INFO] V32 upgrade: preserve wallet history and AI learning; V31 balanced momentum strategy retained.")
+
+    # V32 one-time paper-capital contribution. Add to cash and cost basis without
+    # closing positions, clearing trades, or resetting AI learning/history.
+    v32_operation_id = os.getenv("V32_OPERATION_ID", "").strip()
+    v32_topup_idr = float(os.getenv("V32_CAPITAL_TOPUP_IDR", "0"))
+    applied_adjustments = wallet.setdefault("capital_adjustment_ids", [])
+    if v32_operation_id and v32_operation_id not in applied_adjustments:
+        if v32_topup_idr <= 0:
+            raise RuntimeError("V32 capital top-up must be greater than zero.")
+        wallet["cash_idr"] = float(wallet.get("cash_idr", 0)) + v32_topup_idr
+        wallet["initial_cash_idr"] = float(wallet.get("initial_cash_idr", 0)) + v32_topup_idr
+        wallet["initial_cash_usd"] = float(wallet.get("initial_cash_usd", INITIAL_CASH_USD)) + v32_topup_idr / rate
+        wallet.setdefault("capital_contributions", []).append({
+            "operation_id": v32_operation_id,
+            "amount_idr": round(v32_topup_idr, 2),
+            "timestamp": now(),
+            "reason": "V32 paper capital contribution; historical PnL basis adjusted transparently",
+        })
+        applied_adjustments.append(v32_operation_id)
+        wallet["capital_adjustment_ids"] = applied_adjustments[-100:]
+        print(f"[V32 CAPITAL] Added Rp{v32_topup_idr:,.0f}; existing positions and history preserved.")
 
     v29_skip_entries = False
     if fresh_wallet:
@@ -1921,7 +1942,7 @@ def main():
 
     save(SIGNALS, {
         "generated_at": now(),
-        "agent_version": "31.0",
+        "agent_version": "32.0",
         "currency": "IDR",
         "usd_idr": round(rate, 2),
         "universe_pairs_considered": universe_count,
