@@ -41,6 +41,12 @@ V33_DAILY_ENTRY_LOSS_PCT = float(os.getenv("V33_DAILY_ENTRY_LOSS_PCT", "2.0")) /
 V33_FIXED_SL_PCT = float(os.getenv("V33_FIXED_SL_PCT", "1.8")) / 100
 V33_FIXED_TP_R_MULTIPLE = float(os.getenv("V33_FIXED_TP_R_MULTIPLE", "3.0"))
 V33_MAX_PORTFOLIO_RISK_PCT = float(os.getenv("V33_MAX_PORTFOLIO_RISK_PCT", "8.0")) / 100
+V34_ENTRY_IDR = float(os.getenv("V34_ENTRY_IDR", "100000000000"))
+V34_FIXED_SL_PCT = float(os.getenv("V34_FIXED_SL_PCT", "1.8")) / 100
+V34_FIXED_TP_R_MULTIPLE = float(os.getenv("V34_FIXED_TP_R_MULTIPLE", "3.0"))
+V34_COIN_MIN_SAMPLES = int(os.getenv("V34_COIN_MIN_SAMPLES", "10"))
+V34_COIN_MAX_WIN_RATE = float(os.getenv("V34_COIN_MAX_WIN_RATE", "50.0"))
+V34_EXIT_LOSS_THRESHOLD_PCT = float(os.getenv("V34_EXIT_LOSS_THRESHOLD_PCT", "-0.35"))
 
 
 MAX_ENTRY_RET15_PCT = float(os.getenv("MAX_ENTRY_RET15_PCT", "3.0"))
@@ -1739,7 +1745,7 @@ def open_positions(wallet, signals, rate, price_map, closed_symbols):
         print("[V33 RISK STOP] Entries disabled for this WIB day.")
         return
     opened = {position["symbol"] for position in wallet["positions"]}
-    # V27 capacity: up to 40 simultaneous positions; target 2.5% of initial equity per new slot. Preserve V22 risk exits and trailing rules.
+    # V34: fixed Rp100B nominal entry; preserve hard SL, RR 1:3 and portfolio risk budget.
     candidates = sorted(
         [signal for signal in signals
          if signal.get("symbol") not in opened
@@ -1785,9 +1791,9 @@ def open_positions(wallet, signals, rate, price_map, closed_symbols):
             and signal.get("trend_15m") == "BULLISH"
         )
         risk_off_entry = bool(signal.get("v31_risk_off_recovery_eligible", False))
-        slot_budget = V33_ENTRY_IDR
-        open_risk = sum(float(p.get("risk_amount_idr", 0)) for p in wallet["positions"] if p.get("v33_trade"))
-        requested_risk = min(available_cash, slot_budget) * V33_FIXED_SL_PCT
+        slot_budget = V34_ENTRY_IDR
+        open_risk = sum(float(p.get("risk_amount_idr", 0)) for p in wallet["positions"] if p.get("v33_trade") or p.get("v34_trade"))
+        requested_risk = min(available_cash, slot_budget) * V34_FIXED_SL_PCT
         if open_risk + requested_risk > capital_base * V33_MAX_PORTFOLIO_RISK_PCT:
             print(f"[SKIP BUY] {symbol}: portfolio stop-risk budget reached")
             continue
@@ -1802,9 +1808,9 @@ def open_positions(wallet, signals, rate, price_map, closed_symbols):
             - risk_off_deployed
         ) if risk_off_entry else deployment_room
         allocation = min(available_cash, slot_budget, deployment_room, risk_off_room)
-        if allocation < 25000:
-            print(f"[SKIP BUY] {symbol}: remaining cash below minimum paper order; available={available_cash:.0f} IDR")
-            break
+        if allocation < slot_budget:
+            print(f"[SKIP BUY] {symbol}: full V34 nominal entry Rp{slot_budget:,.0f} unavailable; room={allocation:,.0f} IDR")
+            continue
 
         market_price = float(signal["price_usdt"])
         market_price_idr = float(signal["price_idr"])
@@ -1829,12 +1835,13 @@ def open_positions(wallet, signals, rate, price_map, closed_symbols):
             "entry_price_idr": fill_price * rate,
             "entry_total_idr": round(debit, 2),
             "allocation_idr": round(debit, 2),
-            "stop_loss_usdt": fill_price * (1 - V33_FIXED_SL_PCT),
-            "active_stop_loss_usdt": fill_price * (1 - V33_FIXED_SL_PCT),
-            "take_profit_usdt": fill_price * (1 + V33_FIXED_SL_PCT * V33_FIXED_TP_R_MULTIPLE),
+            "stop_loss_usdt": fill_price * (1 - V34_FIXED_SL_PCT),
+            "active_stop_loss_usdt": fill_price * (1 - V34_FIXED_SL_PCT),
+            "take_profit_usdt": fill_price * (1 + V34_FIXED_SL_PCT * V34_FIXED_TP_R_MULTIPLE),
             "v33_trade": True,
-            "risk_amount_idr": round(debit * V33_FIXED_SL_PCT, 2),
-            "risk_reward_ratio": V33_FIXED_TP_R_MULTIPLE,
+            "v34_trade": True,
+            "risk_amount_idr": round(debit * V34_FIXED_SL_PCT, 2),
+            "risk_reward_ratio": V34_FIXED_TP_R_MULTIPLE,
             "peak_price_usdt": market_price,
             "trailing_active": False,
             "opened_at": now(),
