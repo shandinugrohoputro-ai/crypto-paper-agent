@@ -2146,7 +2146,7 @@ def main():
 
     save(SIGNALS, {
         "generated_at": now(),
-        "agent_version": "33.0",
+        "agent_version": "34.0",
         "currency": "IDR",
         "usd_idr": round(rate, 2),
         "universe_pairs_considered": universe_count,
