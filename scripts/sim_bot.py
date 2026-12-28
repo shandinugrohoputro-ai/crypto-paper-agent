@@ -2023,11 +2023,17 @@ def main():
     if not fresh_wallet and wallet.get("v34_transition_id") != v34_operation_id:
         current_positions = list(wallet.get("positions", []))
         live = prices([p["symbol"] for p in current_positions]) if current_positions else {}
-        missing = [p["symbol"] for p in current_positions if p["symbol"] not in live]
-        if missing:
-            raise RuntimeError("V34 transition aborted; live prices unavailable: " + ", ".join(missing))
         for p in current_positions:
-            close_position(wallet, p, live[p["symbol"]], rate, "V34_TRANSITION_CLOSE_ALL_V33")
+            symbol = p["symbol"]
+            mark = live.get(symbol)
+            source = "BINANCE_LIVE"
+            if not mark:
+                mark = p.get("last_price_usdt") or p.get("market_entry_price_usdt") or p.get("entry_price_usdt")
+                source = "LAST_KNOWN_PAPER_MARK"
+            if not mark:
+                raise RuntimeError("V34 transition cannot value position: " + symbol)
+            close_position(wallet, p, float(mark), rate, "V34_TRANSITION_CLOSE_ALL_V33")
+            wallet["trades"][-1]["exit_price_source"] = source
         wallet["positions"] = []
         if v34_topup_idr > 0:
             wallet["cash_idr"] = float(wallet.get("cash_idr", 0)) + v34_topup_idr
