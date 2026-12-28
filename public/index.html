@@ -21,6 +21,7 @@ h2{font-size:18px;margin:0}.pill{display:inline-block;border-radius:999px;paddin
 </style></head>
 <body><main class="wrap">
 <header class="top"><div><h1>Crypto Paper Agent</h1><div class="sub">Binance market scanner · Paper wallet IDR · Tidak mengirim order sungguhan</div></div><div class="stamp"><div id="updated">Memuat data…</div><div style="margin-top:6px"><span class="pill offline" id="liveStatus">BINANCE CONNECTING</span> <span id="liveUpdated">Menunggu harga live…</span></div></div></header>
+<section class="section card" id="takeshiRisk"><div class="section-head"><h2>TAKESHI KOTEGAWA — AI RISK MANAGEMENT · V33</h2><span class="pill" id="v33RiskStatus">RISK MONITOR</span></div><div class="grid" style="grid-template-columns:repeat(4,minmax(0,1fr))"><article><div class="metric-label">PnL Today V33</div><div class="metric" id="v33TodayPnl">—</div></article><article><div class="metric-label">Total Entry Hari Ini</div><div class="metric" id="v33EntryTotal">—</div></article><article><div class="metric-label">Batas Rugi Harian 2%</div><div class="metric" id="v33LossLimit">—</div></article><article><div class="metric-label">Risk Terpakai</div><div class="metric" id="v33RiskUsed">—</div></article></div><p class="sub" id="v33RiskDetail">Menunggu data V33…</p></section>
 <section class="section card" id="scanMonitor"><div class="section-head"><h2>Status Scan Otomatis</h2><span class="pill" id="scanResult">MENUNGGU</span></div><div id="scanDetail" class="sub">Memeriksa hasil scan terakhir…</div><div class="sub" id="nextScan" style="margin-top:6px">Jadwal scan berikutnya: menghitung…</div></section>
 <section class="grid">
 <article class="card"><div class="metric-label">Total Equity <span style="font-weight:400">(harga live)</span></div><div class="metric" id="equity">—</div></article>
@@ -207,7 +208,12 @@ function renderLiveValues(){
  const todayKey=dateKeyWib(new Date());
  const realizedToday=(w.trades||[]).filter(t=>dateKeyWib(t.closed_at)===todayKey).reduce((sum,t)=>sum+Number(t.pnl_idr||0),0);
  const pnlToday=realizedToday+openUnrealizedPnl;
- const todayEl=document.getElementById('pnlToday');todayEl.textContent=money(pnlToday);todayEl.className='metric '+cls(pnlToday);
+ const v33Today=Number(x.v33_daily_pnl_idr??pnlToday),v33Entry=Number(x.v33_daily_entry_notional_idr||0),v33Limit=Number(x.v33_daily_loss_limit_idr||0),v33Used=Number(x.v33_daily_loss_used_pct||0);
+ const v33p=document.getElementById("v33TodayPnl");v33p.textContent=money(v33Today);v33p.className="metric "+cls(v33Today);
+ document.getElementById("v33EntryTotal").textContent=money(v33Entry);document.getElementById("v33LossLimit").textContent=money(v33Limit);document.getElementById("v33RiskUsed").textContent=number(v33Used,1)+"%";
+ const stopped=!!x.v33_daily_stop_triggered;const rb=document.getElementById("v33RiskStatus");rb.textContent=stopped?"CIRCUIT BREAKER AKTIF":"RISK MONITOR";rb.className="pill "+(stopped?"offline":"strong");
+ document.getElementById("v33RiskDetail").textContent="Batas rugi = 2% × akumulasi nominal entry hari ini · Entry Rp10 miliar · RR 1:3 · "+(stopped?"Entry baru dihentikan sampai hari WIB berikutnya.":"PnL dihitung dari transaksi V33 dan posisi aktif V33.");
+ const todayEl=document.getElementById('pnlToday');todayEl.textContent=money(v33Today);todayEl.className='metric '+cls(v33Today);
  document.getElementById('pnlTodayDetail').textContent='Realisasi '+money(realizedToday)+' · Aktif '+money(openUnrealizedPnl)+' · '+todayKey+' WIB';
  document.getElementById('equity').textContent=money(equity);
  const pe=document.getElementById('pnl');pe.textContent=money(pnl);pe.className='metric '+cls(pnl);
@@ -254,7 +260,7 @@ function renderLearningData(ld,sd){
  const aiState=firstSignal.ai_model_status||"COLD_START";
   const learnSummary=learningData?.ai_learning_summary||{}, labelled=Number(learnSummary.labelled_samples||0), pending=Number(learnSummary.pending_observations||0), tracked=(learnSummary.tracked_symbols||[]).length;
   const overall=learningData?.overall_performance_last_50||{};const pfOverall=overall.profit_factor==="inf"?"∞":(overall.profit_factor==null?"—":number(overall.profit_factor,2));
-  document.getElementById("aiStatus").textContent="V24 · "+tracked+"/150 koin dipantau · "+labelled+" sampel observasi pasar berlabel · "+pending+" pending. Kinerja "+(overall.closed_trades||0)+" trade terakhir: Profit Factor "+pfOverall+" · Expectancy "+number(overall.expectancy_pct||0,3)+"% per trade · Avg win "+number(overall.avg_win_pct||0,3)+"% · Avg loss "+number(overall.avg_loss_pct||0,3)+"%. Tabel di bawah memakai transaksi paper yang sudah ditutup; sampel observasi AI tetap terpisah dan tidak dihitung sebagai trade/PnL. AI bearish hanya memblokir entry baru jika confidence minimal MEDIUM dan prediksi 15m serta 30m sama-sama lemah.";
+  document.getElementById("aiStatus").textContent="V33 · "+tracked+"/150 koin dipantau · "+labelled+" sampel observasi pasar berlabel · "+pending+" pending. Kinerja "+(overall.closed_trades||0)+" trade terakhir: Profit Factor "+pfOverall+" · Expectancy "+number(overall.expectancy_pct||0,3)+"% per trade · Avg win "+number(overall.avg_win_pct||0,3)+"% · Avg loss "+number(overall.avg_loss_pct||0,3)+"%. Tabel di bawah memakai transaksi paper yang sudah ditutup; sampel observasi AI tetap terpisah dan tidak dihitung sebagai trade/PnL. AI bearish hanya memblokir entry baru jika confidence minimal MEDIUM dan prediksi 15m serta 30m sama-sama lemah.";
 
   document.getElementById('coinLearning').innerHTML=coinRows.length?coinRows.map(([symbol,v])=>{
    const count=Number(v.closed_trades||0),wins=Number(v.wins||0),losses=Number(v.losses||0),wr=Number(v.win_rate_pct||0);

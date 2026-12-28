@@ -36,6 +36,12 @@ MIN_VOL = float(os.getenv("MIN_QUOTE_VOLUME_USDT", "1000000"))
 MAX_UNIVERSE = int(os.getenv("MAX_UNIVERSE", "10000"))
 MIN_SCORE = int(os.getenv("MIN_SIGNAL_SCORE", "72"))
 MAX_SIGNALS = int(os.getenv("MAX_SIGNALS", "30"))
+V33_ENTRY_IDR = float(os.getenv("V33_ENTRY_IDR", "10000000000"))
+V33_DAILY_ENTRY_LOSS_PCT = float(os.getenv("V33_DAILY_ENTRY_LOSS_PCT", "2.0")) / 100
+V33_FIXED_SL_PCT = float(os.getenv("V33_FIXED_SL_PCT", "1.8")) / 100
+V33_FIXED_TP_R_MULTIPLE = float(os.getenv("V33_FIXED_TP_R_MULTIPLE", "3.0"))
+V33_MAX_PORTFOLIO_RISK_PCT = float(os.getenv("V33_MAX_PORTFOLIO_RISK_PCT", "8.0")) / 100
+
 
 MAX_ENTRY_RET15_PCT = float(os.getenv("MAX_ENTRY_RET15_PCT", "3.0"))
 MAX_ENTRY_RET30_PCT = float(os.getenv("MAX_ENTRY_RET30_PCT", "6.0"))
@@ -175,7 +181,7 @@ def default_wallet(rate):
     stamp = now()
     return {
         "schema_version": 2,
-        "agent_version": "32.0",
+        "agent_version": "33.0",
         "currency": "IDR",
         "initial_cash_usd": INITIAL_CASH_USD,
         "initial_usd_idr": round(rate, 2),
@@ -607,6 +613,8 @@ def close_position(wallet, position, price, rate, reason):
         "entry_features": position.get("entry_features"),
         "cost_per_side": COST,
     })
+    if position.get("v33_trade"):
+        wallet["trades"][-1]["v33_trade"] = True
     wallet["trades"] = wallet["trades"][-2000:]
     print(f"[SELL PAPER] {position['symbol']} {reason} pnl={pnl:.0f} IDR")
 
@@ -949,7 +957,15 @@ def update_wallet_summary(wallet, rate, price_map):
     closed_trades = wallet["trades"]
     closed_count = len(closed_trades)
     wins = sum(1 for trade in closed_trades if trade["pnl_idr"] > 0)
+    daily = v33_daily_metrics(wallet, price_map, rate)
     summary = {
+        "v33_daily_pnl_idr": daily["pnl_idr"],
+        "v33_daily_realized_pnl_idr": daily["realized_pnl_idr"],
+        "v33_daily_unrealized_pnl_idr": daily["unrealized_pnl_idr"],
+        "v33_daily_entry_notional_idr": daily["entry_notional_idr"],
+        "v33_daily_loss_limit_idr": daily["loss_limit_idr"],
+        "v33_daily_loss_used_pct": daily["loss_used_pct"],
+        "v33_daily_stop_triggered": bool(wallet.get("v33_daily_stop_triggered", False)),
         "equity_idr": round(total_equity, 2),
         "cash_idr": round(wallet["cash_idr"], 2),
         "total_pnl_idr": round(total_equity - initial, 2),
@@ -1670,7 +1686,58 @@ def apply_momentum_timeout(wallet, signals, rate, price_map):
     return closed_symbols
 
 
+def v33_daily_rollover(wallet):
+    today = datetime.now(ZoneInfo("Asia/Jakarta")).date().isoformat()
+    if wallet.get("v33_daily_date") != today:
+        wallet["v33_daily_date"] = today
+        wallet["v33_daily_entry_notional_idr"] = 0.0
+        wallet["v33_daily_stop_triggered"] = False
+        wallet["v33_daily_reset_at"] = now()
+
+
+def v33_daily_metrics(wallet, price_map, rate):
+    v33_daily_rollover(wallet)
+    today = wallet.get("v33_daily_date")
+    realized = sum(float(t.get("pnl_idr", 0)) for t in wallet.get("trades", [])
+        if t.get("v33_trade") and str(t.get("closed_at", "")).startswith(today))
+    unrealized = 0.0
+    for p in wallet.get("positions", []):
+        if p.get("v33_trade"):
+            mark = float(price_map.get(p["symbol"], p.get("last_price_usdt", p["entry_price_usdt"])))
+            unrealized += float(p["quantity"]) * mark * rate * (1 - COST) - float(p.get("entry_total_idr", 0))
+    entry_total = float(wallet.get("v33_daily_entry_notional_idr", 0))
+    limit = entry_total * V33_DAILY_ENTRY_LOSS_PCT
+    pnl = realized + unrealized
+    return {"pnl_idr": round(pnl, 2), "realized_pnl_idr": round(realized, 2),
+        "unrealized_pnl_idr": round(unrealized, 2), "entry_notional_idr": round(entry_total, 2),
+        "loss_limit_idr": round(limit, 2),
+        "loss_used_pct": round(abs(min(0.0, pnl)) / limit * 100, 2) if limit else 0.0}
+
+
+def enforce_v33_daily_stop(wallet, price_map, rate):
+    m = v33_daily_metrics(wallet, price_map, rate)
+    if m["loss_limit_idr"] > 0 and m["pnl_idr"] <= -m["loss_limit_idr"]:
+        live = prices([p["symbol"] for p in wallet.get("positions", []) if p.get("v33_trade")])
+        keep = []
+        for p in wallet.get("positions", []):
+            if not p.get("v33_trade"):
+                keep.append(p)
+                continue
+            px = live.get(p["symbol"], price_map.get(p["symbol"]))
+            if px:
+                close_position(wallet, p, px, rate, "V33_DAILY_RISK_CIRCUIT_BREAKER")
+            else:
+                keep.append(p)
+        wallet["positions"] = keep
+        wallet["v33_daily_stop_triggered"] = True
+    return m
+
+
 def open_positions(wallet, signals, rate, price_map, closed_symbols):
+    v33_daily_rollover(wallet)
+    if wallet.get("v33_daily_stop_triggered"):
+        print("[V33 RISK STOP] Entries disabled for this WIB day.")
+        return
     opened = {position["symbol"] for position in wallet["positions"]}
     # V27 capacity: up to 40 simultaneous positions; target 2.5% of initial equity per new slot. Preserve V22 risk exits and trailing rules.
     candidates = sorted(
@@ -1717,10 +1784,13 @@ def open_positions(wallet, signals, rate, price_map, closed_symbols):
             score >= 85 and flow_score >= 75 and ai_probability >= 0.55
             and signal.get("trend_15m") == "BULLISH"
         )
-        # V30: risk-off recovery entries are deliberately smaller and capped separately.
         risk_off_entry = bool(signal.get("v31_risk_off_recovery_eligible", False))
-        tier_pct = 0.35 if risk_off_entry else (1.25 if high_quality else (0.90 if strong_quality else 0.50))
-        slot_budget = capital_base * tier_pct / 100
+        slot_budget = V33_ENTRY_IDR
+        open_risk = sum(float(p.get("risk_amount_idr", 0)) for p in wallet["positions"] if p.get("v33_trade"))
+        requested_risk = min(available_cash, slot_budget) * V33_FIXED_SL_PCT
+        if open_risk + requested_risk > capital_base * V33_MAX_PORTFOLIO_RISK_PCT:
+            print(f"[SKIP BUY] {symbol}: portfolio stop-risk budget reached")
+            continue
         deployed = sum(float(p.get("entry_total_idr", 0)) for p in wallet["positions"])
         deployment_room = max(0.0, capital_base * MAX_DEPLOYMENT_PCT - deployed)
         risk_off_deployed = sum(
@@ -1759,9 +1829,12 @@ def open_positions(wallet, signals, rate, price_map, closed_symbols):
             "entry_price_idr": fill_price * rate,
             "entry_total_idr": round(debit, 2),
             "allocation_idr": round(debit, 2),
-            "stop_loss_usdt": fill_price * (1 - SL),
-            "active_stop_loss_usdt": fill_price * (1 - SL),
-            "take_profit_usdt": (fill_price * (1 + TP)) if FIXED_TP_ENABLED else None,
+            "stop_loss_usdt": fill_price * (1 - V33_FIXED_SL_PCT),
+            "active_stop_loss_usdt": fill_price * (1 - V33_FIXED_SL_PCT),
+            "take_profit_usdt": fill_price * (1 + V33_FIXED_SL_PCT * V33_FIXED_TP_R_MULTIPLE),
+            "v33_trade": True,
+            "risk_amount_idr": round(debit * V33_FIXED_SL_PCT, 2),
+            "risk_reward_ratio": V33_FIXED_TP_R_MULTIPLE,
             "peak_price_usdt": market_price,
             "trailing_active": False,
             "opened_at": now(),
@@ -1796,6 +1869,7 @@ def open_positions(wallet, signals, rate, price_map, closed_symbols):
             "momentum_weak_since": None,
             "negative_since": None,
         })
+        wallet["v33_daily_entry_notional_idr"] = float(wallet.get("v33_daily_entry_notional_idr", 0)) + debit
         opened.add(symbol)
         price_map[symbol] = market_price
         print(
@@ -1826,8 +1900,8 @@ def main():
         wallet.setdefault("trades", [])
         wallet.setdefault("equity_history", [])
         wallet.setdefault("cash_idr", wallet.get("initial_cash_idr", 0))
-        wallet["agent_version"] = "32.0"
-        print("[INFO] V32 upgrade: preserve wallet history and AI learning; V31 balanced momentum strategy retained.")
+        wallet.setdefault("v33_daily_entry_notional_idr", 0.0)
+        print("[INFO] Upgrade: preserve wallet history and AI learning.")
 
     # V32 one-time paper-capital contribution. Add to cash and cost basis without
     # closing positions, clearing trades, or resetting AI learning/history.
@@ -1850,6 +1924,31 @@ def main():
         wallet["capital_adjustment_ids"] = applied_adjustments[-100:]
         print(f"[V32 CAPITAL] Added Rp{v32_topup_idr:,.0f}; existing positions and history preserved.")
 
+    v33_transition_id = "V33_TRANSITION_CLOSE_RESET_20261228"
+    if not fresh_wallet and not wallet.get("v33_transition_id"):
+        legacy = list(wallet.get("positions", []))
+        live = prices([p["symbol"] for p in legacy]) if legacy else {}
+        missing = [p["symbol"] for p in legacy if p["symbol"] not in live]
+        if missing:
+            raise RuntimeError("V33 transition aborted; live prices unavailable: " + ", ".join(missing))
+        for p in legacy:
+            close_position(wallet, p, live[p["symbol"]], rate, "V33_TRANSITION_CLOSE_V32")
+        wallet["positions"] = []
+        wallet["v33_transition_id"] = v33_transition_id
+        wallet["v33_started_at"] = now()
+        wallet["v33_daily_date"] = datetime.now(ZoneInfo("Asia/Jakarta")).date().isoformat()
+        wallet["v33_daily_entry_notional_idr"] = 0.0
+        wallet["v33_daily_stop_triggered"] = False
+        wallet["v33_daily_reset_at"] = now()
+        print(f"[V33 TRANSITION] closed={len(legacy)}; V33 daily PnL reset; historical total retained.")
+    elif fresh_wallet:
+        wallet["v33_transition_id"] = v33_transition_id
+        wallet["v33_started_at"] = now()
+        wallet["v33_daily_date"] = datetime.now(ZoneInfo("Asia/Jakarta")).date().isoformat()
+        wallet["v33_daily_entry_notional_idr"] = 0.0
+        wallet["v33_daily_stop_triggered"] = False
+    wallet["agent_version"] = "33.0"
+    v33_daily_rollover(wallet)
     v29_skip_entries = False
     if fresh_wallet:
         price_map, closed_symbols = {}, set()
@@ -1891,6 +1990,7 @@ def main():
             )
         else:
             price_map, closed_symbols = manage_positions(wallet, rate)
+            enforce_v33_daily_stop(wallet, price_map, rate)
 
     signals, universe_count = scan(rate, [p["symbol"] for p in wallet["positions"]])
     market_learning = collect_learning_observations(signals)
@@ -1942,7 +2042,7 @@ def main():
 
     save(SIGNALS, {
         "generated_at": now(),
-        "agent_version": "32.0",
+        "agent_version": "33.0",
         "currency": "IDR",
         "usd_idr": round(rate, 2),
         "universe_pairs_considered": universe_count,
@@ -1953,9 +2053,13 @@ def main():
             "fee_per_side_pct": FEE_PER_SIDE * 100,
             "slippage_per_side_pct": SLIPPAGE_PER_SIDE * 100,
             "cost_model_version": "V19_FEE_SLIPPAGE",
-            "stop_loss_pct": SL * 100,
-            "take_profit_pct": (TP * 100) if FIXED_TP_ENABLED else None,
-            "fixed_take_profit_enabled": FIXED_TP_ENABLED,
+            "stop_loss_pct": V33_FIXED_SL_PCT * 100,
+            "take_profit_pct": V33_FIXED_SL_PCT * V33_FIXED_TP_R_MULTIPLE * 100,
+            "fixed_take_profit_enabled": True,
+            "v33_entry_nominal_idr": V33_ENTRY_IDR,
+            "v33_daily_loss_pct_of_entry_notional": V33_DAILY_ENTRY_LOSS_PCT * 100,
+            "v33_risk_reward_ratio": V33_FIXED_TP_R_MULTIPLE,
+            "v33_portfolio_stop_risk_cap_pct": V33_MAX_PORTFOLIO_RISK_PCT * 100,
             "signal_score_is_probability": False,
             "max_open_positions": MAX_POS,
             "slot_allocation_pct_initial_equity": SLOT_ALLOCATION_PCT * 100,

@@ -1,4 +1,4 @@
-name: Crypto Paper Agent V32
+name: Crypto Paper Agent V33
 
 on:
   push:
@@ -29,6 +29,11 @@ jobs:
       V32_OPERATION_ID: "V32_TOPUP_500B_20261228"
       V32_CAPITAL_TOPUP_IDR: "500000000000"
       MAX_OPEN_POSITIONS: "40"
+      V33_ENTRY_IDR: "10000000000"
+      V33_DAILY_ENTRY_LOSS_PCT: "2.0"
+      V33_FIXED_SL_PCT: "1.8"
+      V33_FIXED_TP_R_MULTIPLE: "3.0"
+      V33_MAX_PORTFOLIO_RISK_PCT: "8.0"
       MAX_UNIVERSE: "250"
       MAX_SIGNALS: "20"
       LEARNING_SYMBOL_LIMIT: "200"
@@ -46,10 +51,10 @@ jobs:
       V24_MAX_CHANGE_24H: "20.0"
       MIN_SIGNAL_SCORE: "68"
       STOP_LOSS_PCT: "1.8"
-      TAKE_PROFIT_PCT: "12"
-      FIXED_TP_ENABLED: "false"
+      TAKE_PROFIT_PCT: "5.4"
+      FIXED_TP_ENABLED: "true"
       SLOT_ALLOCATION_PCT: "2.5"
-      MAX_DEPLOYMENT_PCT: "50.0"
+      MAX_DEPLOYMENT_PCT: "65.0"
       V31_RISK_OFF_MAX_EXPOSURE_PCT: "12"
       FEE_PER_SIDE_PCT: "0.10"
       SLIPPAGE_PER_SIDE_PCT: "0.05"
@@ -91,9 +96,9 @@ jobs:
           pip install requests
       - name: Validate Python syntax
         run: python -m py_compile scripts/sim_bot.py scripts/v17_engine.py scripts/test_v7.py scripts/test_v24.py scripts/test_v25.py
-      - name: Run V32 capital top-up + V31 balanced risk-off PRE-MOVER, V29 sizing, V28 flow-led entry and regression tests
+      - name: Run V33 dual risk protection and regression tests
         run: python -m unittest discover -s scripts -p "test_*.py" -v
-      - name: Full market scan, V32 capital top-up, V31 balanced risk-off PRE-MOVER, V29 tiered sizing, Top 20 mover learning and ATR trailing
+      - name: Full market scan, V33 fixed nominal entries, dual risk protection and Top 20 mover learning
         run: python scripts/sim_bot.py
       - name: Publish dashboard data
         run: |
