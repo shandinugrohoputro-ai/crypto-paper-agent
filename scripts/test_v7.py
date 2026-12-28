@@ -143,7 +143,7 @@ class V17StrategyTests(unittest.TestCase):
                 "symbol": symbol, "price_usdt": 1.0, "price_idr": 16000.0,
                 "score": 90, "strategy": "MOMENTUM",
             })
-        with patch.object(sim_bot, "V34_ENTRY_IDR", 30000):
+        with patch.object(sim_bot, "V34_ENTRY_IDR", 30000), patch.object(sim_bot, "V34_FIXED_SL_PCT", 0.01):
             sim_bot.open_positions(wallet, signals, 16000, {}, set())
         self.assertEqual(len(wallet["positions"]), 3)
         self.assertAlmostEqual(wallet["cash_idr"], 5910000, delta=1)
