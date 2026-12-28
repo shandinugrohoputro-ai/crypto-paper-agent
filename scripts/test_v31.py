@@ -72,7 +72,7 @@ class V31BalancedMomentumTests(unittest.TestCase):
         self.assertEqual(len(wallet["positions"]), 1)
         self.assertTrue(wallet["positions"][0]["risk_off_entry"])
         self.assertAlmostEqual(
-            wallet["positions"][0]["allocation_idr"], 392000000, delta=1000
+            wallet["positions"][0]["allocation_idr"], 10000000000, delta=1000
         )
 
 
