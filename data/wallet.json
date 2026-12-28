@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "agent_version": "29.0",
+  "agent_version": "30.0",
   "currency": "IDR",
   "initial_cash_usd": 6075962.0696515,
   "initial_usd_idr": 18428.69,
@@ -30223,10 +30223,17 @@
       "cash_idr": 111453735918.92,
       "total_pnl_idr": -573441829.28,
       "total_pnl_pct": -0.512
+    },
+    {
+      "timestamp": "2026-12-28T15:45:05+07:00",
+      "equity_idr": 111453735918.92,
+      "cash_idr": 111453735918.92,
+      "total_pnl_idr": -573441829.28,
+      "total_pnl_pct": -0.512
     }
   ],
   "created_at": "2026-12-25T10:33:51+07:00",
-  "updated_at": "2026-12-28T15:42:00+07:00",
+  "updated_at": "2026-12-28T15:45:05+07:00",
   "last_run": {
     "equity_idr": 111453735918.92,
     "cash_idr": 111453735918.92,
@@ -30237,7 +30244,7 @@
     "win_rate_pct": 51.1,
     "open_positions": 0,
     "max_open_positions": 40,
-    "updated_at": "2026-12-28T15:42:00+07:00",
+    "updated_at": "2026-12-28T15:45:05+07:00",
     "usd_idr": 18438.86,
     "initial_cash_usd": 6075962.0696515
   },
