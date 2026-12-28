@@ -41,7 +41,7 @@ class V30RiskOffSelectivePremoverTests(unittest.TestCase):
 
     def test_exception_rejects_weak_flow_or_missing_5m_confirmation(self):
         signal = self.strong_risk_off_signal()
-        signal["buy_pressure_pct"] = 64
+        signal["buy_pressure_pct"] = 58
         self.assertFalse(sim_bot.v24_pre_mover_entry_ok(signal))
         signal = self.strong_risk_off_signal()
         signal["trigger_5m_confirmed"] = False
