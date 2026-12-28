@@ -91,7 +91,7 @@ class V17StrategyTests(unittest.TestCase):
     def test_wallet_factory_version(self):
         wallet=sim_bot.default_wallet(18000)
         self.assertEqual(wallet["initial_cash_usd"],100000);self.assertEqual(wallet["initial_cash_idr"],1800000000)
-        self.assertEqual(wallet["positions"],[]);self.assertEqual(wallet["trades"],[]);self.assertEqual(wallet["agent_version"],"33.0")
+        self.assertEqual(wallet["positions"],[]);self.assertEqual(wallet["trades"],[]);self.assertEqual(wallet["agent_version"],"34.0")
 
     def test_v19_profit_factor_and_expectancy_metrics(self):
         rows = [
@@ -143,7 +143,7 @@ class V17StrategyTests(unittest.TestCase):
                 "symbol": symbol, "price_usdt": 1.0, "price_idr": 16000.0,
                 "score": 90, "strategy": "MOMENTUM",
             })
-        with patch.object(sim_bot, "V33_ENTRY_IDR", 30000):
+        with patch.object(sim_bot, "V34_ENTRY_IDR", 30000):
             sim_bot.open_positions(wallet, signals, 16000, {}, set())
         self.assertEqual(len(wallet["positions"]), 3)
         self.assertAlmostEqual(wallet["cash_idr"], 5910000, delta=1)
@@ -157,7 +157,7 @@ class V17StrategyTests(unittest.TestCase):
             "score": 95, "v24_whale_flow_score": 90,
             "ai_technical_probability_15m": 0.70, "strategy": "MOMENTUM",
         }
-        with patch.object(sim_bot, "V33_ENTRY_IDR", 1400000000):
+        with patch.object(sim_bot, "V34_ENTRY_IDR", 1400000000):
             sim_bot.open_positions(wallet, [signal], 16000, {}, set())
         self.assertEqual(len(wallet["positions"]), 1)
         self.assertAlmostEqual(wallet["positions"][0]["allocation_idr"], 1400000000, delta=1000)
