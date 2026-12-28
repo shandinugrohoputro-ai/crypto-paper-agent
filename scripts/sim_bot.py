@@ -175,7 +175,7 @@ def default_wallet(rate):
     stamp = now()
     return {
         "schema_version": 2,
-        "agent_version": "29.0",
+        "agent_version": "31.0",
         "currency": "IDR",
         "initial_cash_usd": INITIAL_CASH_USD,
         "initial_usd_idr": round(rate, 2),
@@ -1581,6 +1581,7 @@ def v24_pre_mover_entry_reasons(signal):
     confirmed_flow = strong_flow or (flow_score >= 75 and taker >= 60 and accel >= 1.25)
     risk_off_exception = v31_risk_off_recovery_eligible(signal)
     signal["v31_risk_off_recovery_eligible"] = risk_off_exception
+    signal["v30_risk_off_exception_eligible"] = risk_off_exception
     if not signal.get("v24_pre_mover_candidate", False) and not confirmed_flow:
         reasons.append("Belum ada kombinasi arus beli awal yang cukup")
     if flow_score < V24_MIN_WHALE_SCORE:
