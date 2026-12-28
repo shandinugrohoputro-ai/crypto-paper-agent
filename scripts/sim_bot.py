@@ -1482,30 +1482,33 @@ def entry_quality_ok(signal):
 
 
 def v26_technical_entry_reasons(signal):
-    """Responsive technical lane: earlier trigger than V22, with hard safety vetoes."""
+    """V31 balanced technical lane: BTC risk-off is a conditional filter, not a blanket veto."""
     reasons = []
-    if signal.get("market_risk_off", False):
-        reasons.append("BTC risk-off")
+    risk_off_recovery = v31_risk_off_recovery_eligible(signal)
+    signal["v31_risk_off_recovery_eligible"] = risk_off_recovery
+    if signal.get("market_risk_off", False) and not risk_off_recovery:
+        reasons.append("BTC risk-off: momentum dan arus beli koin belum cukup kuat")
     if signal.get("learning_blocked", False):
         reasons.append("Riwayat metode teknikal koin masih lemah")
-    if signal.get("ai_market_risk_blocked", False):
+    if signal.get("ai_market_risk_blocked", False) and not risk_off_recovery:
         reasons.append("AI mendeteksi risiko bearish")
     trend5 = signal.get("trend_5m")
     trend15 = signal.get("trend_15m")
     trend1h = signal.get("trend_1h")
-    if trend1h == "BEARISH" and trend15 == "BEARISH":
+    if trend1h == "BEARISH" and trend15 == "BEARISH" and not risk_off_recovery:
         reasons.append("Tren 1H dan 15m sama-sama bearish")
     if trend5 == "BEARISH" and trend15 == "BEARISH":
         reasons.append("Momentum 5m dan 15m sama-sama bearish")
     if float(signal.get("v17_score", 0)) < 58:
         reasons.append("Skor momentum dasar di bawah 58")
-    if float(signal.get("volume_ratio_15m", 0)) < 0.65:
+    min_volume = 0.50 if risk_off_recovery else 0.65
+    if float(signal.get("volume_ratio_15m", 0)) < min_volume:
         reasons.append("Volume 15m terlalu tipis")
     if float(signal.get("rsi_5m", 50)) > 78:
         reasons.append("RSI terlalu panas")
     if float(signal.get("rsi_5m", 50)) < 28:
         reasons.append("Risiko falling knife: RSI sangat rendah")
-    if float(signal.get("return_15m_pct", 0)) > 2.2:
+    if float(signal.get("return_15m_pct", 0)) > 2.5:
         reasons.append("Kenaikan 15m sudah terlalu jauh")
     if float(signal.get("return_1h_pct", 0)) > 8.0:
         reasons.append("Kenaikan 1H sudah terlalu jauh")
@@ -1540,8 +1543,8 @@ def v24_whale_flow_score(
     ]
 
 
-def v30_risk_off_premover_exception(signal):
-    """V30: narrowly allow a confirmed 5m recovery with exceptional taker flow during BTC risk-off."""
+def v31_risk_off_recovery_eligible(signal):
+    """Balanced recovery exception: require aligned short-term demand, but not perfect flow."""
     if not signal.get("market_risk_off", False):
         return False
     taker = float(signal.get("buy_pressure_pct", 0))
@@ -1551,19 +1554,24 @@ def v30_risk_off_premover_exception(signal):
     rsi = float(signal.get("rsi_5m", 50))
     ret15 = float(signal.get("return_15m_pct", 0))
     return bool(
-        flow_score >= 88 and taker >= 68 and delta >= 2.0 and accel >= 1.5
-        and signal.get("trend_5m") == "BULLISH"
-        and signal.get("trigger_5m_confirmed", False)
-        and 38 <= rsi <= 76
-        and -0.5 <= ret15 <= 2.0
-        and float(signal.get("volume_ratio_15m", 0)) >= 0.50
+        flow_score >= 80 and taker >= 62 and delta >= 1.0 and accel >= 1.2
+        and (signal.get("trend_5m") == "BULLISH" or signal.get("trigger_5m_confirmed", False))
+        and not (signal.get("trend_5m") == "BEARISH" and signal.get("trend_15m") == "BEARISH")
+        and 35 <= rsi <= 78
+        and -0.8 <= ret15 <= 2.5
+        and float(signal.get("volume_ratio_15m", 0)) >= 0.35
         and not signal.get("learning_blocked", False)
         and not signal.get("premover_learning_blocked", False)
     )
 
 
+def v30_risk_off_premover_exception(signal):
+    """Backward-compatible alias for existing V30 regression tests."""
+    return v31_risk_off_recovery_eligible(signal)
+
+
 def v24_pre_mover_entry_reasons(signal):
-    """V30: flow-led early entry with a strict, reduced-size risk-off recovery exception."""
+    """V31: flow-led entry with a balanced, evidence-based risk-off recovery exception."""
     reasons = []
     taker = float(signal.get("buy_pressure_pct", 0))
     delta = float(signal.get("buy_pressure_change_pct", 0))
@@ -1571,8 +1579,8 @@ def v24_pre_mover_entry_reasons(signal):
     flow_score = float(signal.get("v24_whale_flow_score", 0))
     strong_flow = flow_score >= 85 and taker >= 65 and accel >= 1.5
     confirmed_flow = strong_flow or (flow_score >= 75 and taker >= 60 and accel >= 1.25)
-    risk_off_exception = v30_risk_off_premover_exception(signal)
-    signal["v30_risk_off_exception_eligible"] = risk_off_exception
+    risk_off_exception = v31_risk_off_recovery_eligible(signal)
+    signal["v31_risk_off_recovery_eligible"] = risk_off_exception
     if not signal.get("v24_pre_mover_candidate", False) and not confirmed_flow:
         reasons.append("Belum ada kombinasi arus beli awal yang cukup")
     if flow_score < V24_MIN_WHALE_SCORE:
@@ -1580,7 +1588,7 @@ def v24_pre_mover_entry_reasons(signal):
     if not ((taker >= 54 and (delta >= 1.0 or accel >= 1.25)) or (taker >= 58 and accel >= 1.0) or (delta >= 5.0 and accel >= 1.0)):
         reasons.append("Tekanan beli dan akselerasi belum sinkron")
     if signal.get("market_risk_off", False) and not risk_off_exception:
-        reasons.append("BTC risk-off: tidak lolos pengecualian PRE-MOVER ketat V30")
+        reasons.append("BTC risk-off: belum memenuhi syarat recovery V31")
     if signal.get("premover_learning_blocked", False) or signal.get("learning_blocked", False):
         reasons.append("Riwayat PRE-MOVER koin menunjukkan expectancy negatif")
     if signal.get("trend_1h") == "BEARISH" and signal.get("trend_15m") == "BEARISH" and not risk_off_exception:
@@ -1600,7 +1608,7 @@ def v24_pre_mover_entry_reasons(signal):
     min_rvol = 0.20 if strong_flow else 0.35
     if float(signal.get("volume_ratio_15m", 0)) < min_rvol:
         reasons.append("Volume 15m terlalu tipis untuk mendukung arus beli")
-    signal["v28_premover_tier"] = "PRE-MOVER RISK-OFF RECOVERY" if risk_off_exception else ("PRE-MOVER CONFIRMED" if confirmed_flow else "PRE-MOVER EARLY")
+    signal["v28_premover_tier"] = "PRE-MOVER RISK-OFF RECOVERY V31" if risk_off_exception else ("PRE-MOVER CONFIRMED" if confirmed_flow else "PRE-MOVER EARLY")
     signal["v28_ai_soft_penalty"] = 0.15 if signal.get("ai_market_risk_blocked", False) else 0.0
     return list(dict.fromkeys(reasons))
 
@@ -1709,8 +1717,8 @@ def open_positions(wallet, signals, rate, price_map, closed_symbols):
             and signal.get("trend_15m") == "BULLISH"
         )
         # V30: risk-off recovery entries are deliberately smaller and capped separately.
-        risk_off_entry = bool(signal.get("v30_risk_off_exception_eligible", False))
-        tier_pct = 0.25 if risk_off_entry else (1.25 if high_quality else (0.90 if strong_quality else 0.50))
+        risk_off_entry = bool(signal.get("v31_risk_off_recovery_eligible", False))
+        tier_pct = 0.35 if risk_off_entry else (1.25 if high_quality else (0.90 if strong_quality else 0.50))
         slot_budget = capital_base * tier_pct / 100
         deployed = sum(float(p.get("entry_total_idr", 0)) for p in wallet["positions"])
         deployment_room = max(0.0, capital_base * MAX_DEPLOYMENT_PCT - deployed)
@@ -1719,7 +1727,7 @@ def open_positions(wallet, signals, rate, price_map, closed_symbols):
             if p.get("risk_off_entry", False)
         )
         risk_off_room = max(
-            0.0, capital_base * (float(os.getenv("V30_RISK_OFF_MAX_EXPOSURE_PCT", "10")) / 100)
+            0.0, capital_base * (float(os.getenv("V31_RISK_OFF_MAX_EXPOSURE_PCT", "12")) / 100)
             - risk_off_deployed
         ) if risk_off_entry else deployment_room
         allocation = min(available_cash, slot_budget, deployment_room, risk_off_room)
@@ -1817,8 +1825,8 @@ def main():
         wallet.setdefault("trades", [])
         wallet.setdefault("equity_history", [])
         wallet.setdefault("cash_idr", wallet.get("initial_cash_idr", 0))
-        wallet["agent_version"] = "30.0"
-        print("[INFO] V30 upgrade: preserve wallet history and AI learning; selective risk-off PRE-MOVER enabled.")
+        wallet["agent_version"] = "31.0"
+        print("[INFO] V31 upgrade: preserve wallet history and AI learning; balanced risk-off recovery enabled.")
 
     v29_skip_entries = False
     if fresh_wallet:
@@ -1874,7 +1882,7 @@ def main():
         signal["global_trade_profit_factor"] = global_metrics["profit_factor"]
     risk_off = apply_market_regime_filter(signals)
     if risk_off:
-        print("[RISK-OFF] BTC 1H + 15m bearish; only strict V30 PRE-MOVER recovery exceptions may enter.")
+        print("[RISK-OFF] V31 balanced mode: allow only coins with confirmed short-term recovery and strong buy flow.")
     for signal in signals:
         entry_reasons = entry_quality_reasons(signal)
         v24_reasons = v24_pre_mover_entry_reasons(signal)
@@ -1912,7 +1920,7 @@ def main():
 
     save(SIGNALS, {
         "generated_at": now(),
-        "agent_version": "30.0",
+        "agent_version": "31.0",
         "currency": "IDR",
         "usd_idr": round(rate, 2),
         "universe_pairs_considered": universe_count,
@@ -1932,9 +1940,9 @@ def main():
             "max_deployment_pct_initial_equity": MAX_DEPLOYMENT_PCT * 100,
             "fixed_allocation_per_slot_idr": round(float(wallet["initial_cash_idr"]) * SLOT_ALLOCATION_PCT, 2),
             "btc_market_risk_filter_enabled": True,
-            "v30_risk_off_premover_exception_enabled": True,
-            "v30_risk_off_max_exposure_pct": float(os.getenv("V30_RISK_OFF_MAX_EXPOSURE_PCT", "10")),
-            "v30_risk_off_position_size_pct": 0.25,
+            "v31_balanced_risk_off_recovery_enabled": True,
+            "v31_risk_off_max_exposure_pct": float(os.getenv("V31_RISK_OFF_MAX_EXPOSURE_PCT", "12")),
+            "v31_risk_off_position_size_pct": 0.35,
             "negative_hold_timeout_minutes": 0,
             "time_based_loss_exit_enabled": False,
             "multi_timeframe_structure_exit_scans": 3,
@@ -1959,7 +1967,7 @@ def main():
             "history_1h_candles": KLINES_1H_LIMIT,
             "closed_candles_only": True,
             "scan_interval_minutes": 5,
-            "strategy_version": "V29_TIERED_CAPITAL_AND_RISK_RESET_ONCE",
+            "strategy_version": "V31_BALANCED_MOMENTUM_RISK_OFF_RECOVERY",
             "entry_methods": ["PREMOVER_WHALE_FLOW", "TECHNICAL", "DUAL_CONFIRMATION"],
             "technical_lane": "V26_RESPONSIVE_EARLY_TRIGGER_NOT_FULL_V22_STACK",
             "premover_lane": "V27_FLOW_LED_ENTRY_RVOL_SUPPORTING_NOT_MANDATORY",
