@@ -1,4 +1,5 @@
 import unittest
+from unittest.mock import patch
 import sim_bot
 
 
@@ -65,7 +66,8 @@ class V30RiskOffSelectivePremoverTests(unittest.TestCase):
             "trades": [],
         }
         signal = self.strong_risk_off_signal()
-        sim_bot.open_positions(wallet, [signal], 16000, {}, set())
+        with patch.object(sim_bot, "V34_ENTRY_IDR", 10000000000):
+            sim_bot.open_positions(wallet, [signal], 16000, {}, set())
         self.assertEqual(len(wallet["positions"]), 1)
         self.assertTrue(wallet["positions"][0]["risk_off_entry"])
         self.assertAlmostEqual(

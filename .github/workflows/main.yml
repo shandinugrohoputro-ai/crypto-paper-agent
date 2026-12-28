@@ -1,4 +1,4 @@
-name: Crypto Paper Agent V33
+name: Crypto Paper Agent V34
 
 on:
   push:
@@ -30,6 +30,14 @@ jobs:
       V32_CAPITAL_TOPUP_IDR: "500000000000"
       MAX_OPEN_POSITIONS: "40"
       V33_ENTRY_IDR: "10000000000"
+      V34_OPERATION_ID: "V34_TOPUP_1T_CLOSE_ALL_20261228"
+      V34_CAPITAL_TOPUP_IDR: "1000000000000"
+      V34_ENTRY_IDR: "100000000000"
+      V34_FIXED_SL_PCT: "1.8"
+      V34_FIXED_TP_R_MULTIPLE: "3.0"
+      V34_COIN_MIN_SAMPLES: "10"
+      V34_COIN_MAX_WIN_RATE: "50.0"
+      V34_EXIT_LOSS_THRESHOLD_PCT: "-0.35"
       V33_DAILY_ENTRY_LOSS_PCT: "2.0"
       V33_FIXED_SL_PCT: "1.8"
       V33_FIXED_TP_R_MULTIPLE: "3.0"
@@ -96,9 +104,9 @@ jobs:
           pip install requests
       - name: Validate Python syntax
         run: python -m py_compile scripts/sim_bot.py scripts/v17_engine.py scripts/test_v7.py scripts/test_v24.py scripts/test_v25.py
-      - name: Run V33 dual risk protection and regression tests
+      - name: Run V34 Takeshi adaptive risk and regression tests
         run: python -m unittest discover -s scripts -p "test_*.py" -v
-      - name: Full market scan, V33 fixed nominal entries, dual risk protection and Top 20 mover learning
+      - name: Full market scan, V34 Rp100B nominal entries, Takeshi adaptive risk and Top 20 mover learning
         run: python scripts/sim_bot.py
       - name: Publish dashboard data
         run: |
