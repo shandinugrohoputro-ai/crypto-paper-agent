@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Crypto Paper Agent V19: profit-factor and expectancy controls; no real orders.
+# Crypto Paper Agent V39: forward Top-3 1H / Top-5 24H pre-mover prediction; no real orders.
 # Binance public Spot data only. Paper trading; no real orders.
 
 import os
@@ -749,13 +749,14 @@ def build_v38_ai_market_brief(signals, wallet, market_news):
     top24 = sorted(signals, key=lambda x: float(x.get("change_24h_pct", -999)), reverse=True)[:V38_TOP_24H_RANK]
     top1 = sorted(signals, key=lambda x: float(x.get("return_1h_pct", -999)), reverse=True)[:V38_TOP_1H_RANK]
     radar = sorted(
-        [x for x in signals if float(x.get("v26_accumulation_quality_score", 0)) >= 55],
+        [x for x in signals if float(x.get("v26_accumulation_quality_score", 0)) >= 35],
         key=lambda x: (
-            float(x.get("ai_gain1h_probability_15m") or 0),
+            max(float(x.get("ai_future_top3_1h_probability") or -1), float(x.get("ai_future_top5_24h_probability") or -1)),
             float(x.get("v26_accumulation_quality_score", 0)),
+            float(x.get("v24_whale_flow_score", 0)),
         ),
         reverse=True,
-    )[:5]
+    )[:10]
     priority, seen = [], set()
     for row in top1 + top24:
         symbol = row.get("symbol")
@@ -827,7 +828,7 @@ def build_v38_ai_market_brief(signals, wallet, market_news):
         f"{x.get('symbol')} ({float(x.get('return_1h_pct', 0)):+.2f}%)" for x in top1
     ) or "belum tersedia"
     radar_text = ", ".join(
-        f"{x.get('symbol')} ({float(x.get('ai_gain1h_probability_15m') or 0) * 100:.0f}% AI Top-1H)"
+        f"{x.get('symbol')} (Top3-1H {float(x.get('ai_future_top3_1h_probability') or 0) * 100:.0f}%, Top5-24H {float(x.get('ai_future_top5_24h_probability') or 0) * 100:.0f}%)"
         for x in radar[:3]
     ) or "belum ada kandidat kuat"
     buy_ready = [x["symbol"] for x in recommendations if x["decision"] == "BUY READY · PAPER"]
@@ -852,8 +853,13 @@ def build_v38_ai_market_brief(signals, wallet, market_news):
         "top5_24h": [{"symbol": x.get("symbol"), "change_24h_pct": x.get("change_24h_pct")} for x in top24],
         "top3_1h": [{"symbol": x.get("symbol"), "return_1h_pct": x.get("return_1h_pct")} for x in top1],
         "premover_watch": [{
-            "symbol": x.get("symbol"), "ai_top1h_probability": x.get("ai_gain1h_probability_15m"),
+            "symbol": x.get("symbol"),
+            "ai_top3_1h_probability": x.get("ai_future_top3_1h_probability"),
+            "ai_top5_24h_probability": x.get("ai_future_top5_24h_probability"),
+            "top3_1h_samples": x.get("ai_future_top3_1h_samples", 0),
+            "top5_24h_samples": x.get("ai_future_top5_24h_samples", 0),
             "score": x.get("v26_accumulation_quality_score"),
+            "flow_score": x.get("v24_whale_flow_score"),
         } for x in radar],
         "recommendations": recommendations, "news_headlines": news_items[:8],
         "news_status": market_news,
@@ -1616,6 +1622,8 @@ def collect_learning_observations(signals):
     top_1h = sorted(signals, key=lambda x: float(x.get("return_1h_pct", -999)), reverse=True)[:20]
     top24_symbols = [x.get("symbol") for x in top_24h]
     top1_symbols = [x.get("symbol") for x in top_1h]
+    top5_symbols = top24_symbols[:5]
+    top3_symbols = top1_symbols[:3]
     top10_1h = top_1h[:10]
     top10_symbols = [x.get("symbol") for x in top10_1h]
     rank_by_symbol = {x.get("symbol"): rank for rank, x in enumerate(top_1h, 1)}
@@ -1648,7 +1656,7 @@ def collect_learning_observations(signals):
         item["top3_1h_rank"] = rank_by_symbol.get(symbol) if (rank_by_symbol.get(symbol) or 999) <= 3 else None
         item["top10_1h_appearances"] = int(mover_1h_stats.get(symbol, {}).get("top10_1h_appearances", 0))
     mover_history = market.get("mover_history", []) if isinstance(market, dict) else []
-    mover_history.append({"observed_at": stamp.isoformat(timespec="seconds"), "top1h": top1_symbols, "top10_1h": top10_symbols, "top24h": top24_symbols})
+    mover_history.append({"observed_at": stamp.isoformat(timespec="seconds"), "top1h": top1_symbols, "top3_1h": top3_symbols, "top10_1h": top10_symbols, "top24h": top24_symbols, "top5_24h": top5_symbols})
     history_cutoff = stamp - timedelta(hours=24, minutes=10)
     mover_history = [
         row for row in mover_history
@@ -1688,9 +1696,13 @@ def collect_learning_observations(signals):
                     future_top10 = any(symbol in row.get("top10_1h", row.get("top1h", [])[:10]) for row in future_rows)
                     sample["label_future_top1h"] = int(future_mover and not item.get("already_top1h", False))
                     sample["label_future_top10_1h"] = int(future_top10 and not item.get("already_top10_1h", False))
+                    future_top3 = any(symbol in row.get("top3_1h", row.get("top1h", [])[:3]) for row in future_rows)
+                    sample["label_future_top3_1h"] = int(future_top3 and not item.get("already_top3_1h", False))
                 else:
                     future_mover = any(symbol in row.get("top24h", []) for row in future_rows)
                     sample["label_future_top24h"] = int(future_mover and not item.get("already_top24h", False))
+                    future_top5 = any(symbol in row.get("top5_24h", row.get("top24h", [])[:5]) for row in future_rows)
+                    sample["label_future_top5_24h"] = int(future_top5 and not item.get("already_top5_24h", False))
             samples.append(sample)
             added += 1
         elif elapsed <= horizon + 25:
@@ -1748,9 +1760,9 @@ def collect_learning_observations(signals):
         for horizon, cadence in horizons:
             if bucket % cadence != 0:
                 continue
-            if ranking_type == "PREMOVER_RADAR" and horizon == 60 and symbol in top1_symbols:
+            if ranking_type == "PREMOVER_RADAR" and horizon == 60 and symbol in top3_symbols:
                 continue
-            if ranking_type == "PREMOVER_RADAR" and horizon == 1440 and symbol in top24_symbols:
+            if ranking_type == "PREMOVER_RADAR" and horizon == 1440 and symbol in top5_symbols:
                 continue
             kept.append({
                 "sample_id": f"{symbol}:{ranking_type}:{bucket}:{horizon}",
@@ -1758,6 +1770,7 @@ def collect_learning_observations(signals):
                 "observed_at": stamp.isoformat(timespec="seconds"), "entry_price": price,
                 "horizon_minutes": horizon, "features": learning_features(signal),
                 "already_top1h": symbol in top1_symbols, "already_top10_1h": symbol in top10_symbols,
+                "already_top3_1h": symbol in top3_symbols, "already_top5_24h": symbol in top5_symbols,
                 "already_top24h": symbol in top24_symbols,
             })
     market = {
@@ -1912,6 +1925,8 @@ def apply_ai_predictions(signals, wallet, market_learning=None):
         gain1h = predict_pattern_probability(samples, signal, 15, "GAIN_1H")
         future_top1h = predict_future_mover_probability(samples, signal, 60, "label_future_top1h")
         future_top24h = predict_future_mover_probability(samples, signal, 1440, "label_future_top24h")
+        future_top3_1h = predict_future_mover_probability(samples, signal, 60, "label_future_top3_1h")
+        future_top5_24h = predict_future_mover_probability(samples, signal, 1440, "label_future_top5_24h")
         premover_ai = {h: predict_pattern_probability(samples, signal, h, "PREMOVER_WHALE_FLOW") for h in (15, 30, 60)}
         technical_ai = {h: predict_pattern_probability(samples, signal, h, "TECHNICAL") for h in (15, 30, 60)}
         for horizon in (15, 30, 60):
@@ -1927,6 +1942,12 @@ def apply_ai_predictions(signals, wallet, market_learning=None):
         signal["ai_future_top1h_samples"] = future_top1h["samples"]
         signal["ai_future_top24h_probability"] = future_top24h["probability"]
         signal["ai_future_top24h_samples"] = future_top24h["samples"]
+        signal["ai_future_top3_1h_probability"] = future_top3_1h["probability"]
+        signal["ai_future_top3_1h_samples"] = future_top3_1h["samples"]
+        signal["ai_future_top3_1h_confidence"] = future_top3_1h["confidence"]
+        signal["ai_future_top5_24h_probability"] = future_top5_24h["probability"]
+        signal["ai_future_top5_24h_samples"] = future_top5_24h["samples"]
+        signal["ai_future_top5_24h_confidence"] = future_top5_24h["confidence"]
         signal["ai_model_status"] = prediction["status"]
         signal["ai_training_samples"] = prediction["samples"]
         signal["ai_win_probability"] = prediction["probability"]
