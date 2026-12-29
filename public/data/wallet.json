@@ -2515,10 +2515,17 @@
       "cash_idr": 994612.38,
       "total_pnl_idr": -5387.62,
       "total_pnl_pct": -0.539
+    },
+    {
+      "timestamp": "2026-12-29T17:57:34+07:00",
+      "equity_idr": 994612.38,
+      "cash_idr": 994612.38,
+      "total_pnl_idr": -5387.62,
+      "total_pnl_pct": -0.539
     }
   ],
   "created_at": "2026-12-25T10:33:51+07:00",
-  "updated_at": "2026-12-29T17:52:22+07:00",
+  "updated_at": "2026-12-29T17:57:34+07:00",
   "last_run": {
     "v33_daily_pnl_idr": -5387.54,
     "v33_daily_realized_pnl_idr": -5387.54,
@@ -2540,7 +2547,7 @@
     "win_rate_pct": 0.0,
     "open_positions": 0,
     "max_open_positions": 40,
-    "updated_at": "2026-12-29T17:52:22+07:00",
+    "updated_at": "2026-12-29T17:57:34+07:00",
     "usd_idr": 18461.91,
     "initial_cash_usd": 54.16557555
   },
