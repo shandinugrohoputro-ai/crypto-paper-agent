@@ -787,11 +787,9 @@ def build_v38_ai_market_brief(signals, wallet, market_news):
         premover_ok = v24_pre_mover_entry_ok(row)
         if symbol in active:
             decision = "HOLD · POSISI AKTIF"
-        elif not (technical_ok or premover_ok):
-            decision = "WAIT · SETUP BELUM LOLOS"
-            reasons = row.get("entry_filter_reasons") or (
-                v24_pre_mover_entry_reasons(row) if not premover_ok else v26_technical_entry_reasons(row)
-            )
+        elif not premover_ok:
+            decision = "WAIT · PRE-MOVER / WHALE FLOW BELUM LOLOS"
+            reasons = v24_pre_mover_entry_reasons(row)
         elif not v41_orderflow_entry_ok(row):
             decision = "WAIT · ORDER FLOW BELUM KONFIRMASI"
             reasons = ["Order book belum konfirmasi dan spread/tekanan beli alternatif V41 belum memenuhi syarat."]
@@ -814,7 +812,7 @@ def build_v38_ai_market_brief(signals, wallet, market_news):
                 reasons = ["Batas risiko harian menghentikan entry baru."]
             else:
                 decision = "BUY READY · PAPER"
-                reasons = ["Prediksi V41 pre-mover dan konfirmasi teknikal/flow serta filter order-flow V41 lolos sebelum target rank."]
+                reasons = ["PRE-MOVER + WHALE FLOW meningkat sebelum target rank; teknikal hanya konfirmasi tambahan bila lolos."]
         price = float(row.get("price_usdt", 0) or 0)
         recommendations.append({
             "symbol": symbol, "decision": decision, "reason": " ".join(str(x) for x in reasons[:3]),
