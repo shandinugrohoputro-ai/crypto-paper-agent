@@ -2646,7 +2646,7 @@ def open_positions(wallet, signals, rate, price_map, closed_symbols):
             score >= 85 and flow_score >= 75 and ai_probability >= 0.55
             and signal.get("trend_15m") == "BULLISH"
         )
-        risk_off_entry = bool(signal.get("v31_risk_off_recovery_eligible", False))
+        risk_off_entry = bool(signal.get("v31_risk_off_recovery_eligible", False) or (signal.get("market_risk_off", False) and v31_risk_off_recovery_eligible(signal)))
         technical_ok = v26_technical_entry_ok(signal)
         premover_ok = v24_pre_mover_entry_ok(signal)
         entry_path = signal.get("v43_entry_lane") or ("DUAL_CONFIRMATION" if technical_ok and premover_ok else ("TECHNICAL" if technical_ok else "PREMOVER_WHALE_FLOW"))
