@@ -635,6 +635,16 @@ def close_position(wallet, position, price, rate, reason):
         "entry_path": position.get("entry_path", "TECHNICAL"),
         "signal_score": position.get("signal_score"),
         "entry_features": position.get("entry_features"),
+        "v36_trade": bool(position.get("v36_trade", False)),
+        "v36_entry_tier": position.get("v36_entry_tier"),
+        "v36_entry_mover_1h_rank": position.get("v36_entry_mover_1h_rank"),
+        "v36_entry_top10_1h_appearances": position.get("v36_entry_top10_1h_appearances"),
+        "v36_entry_coin_win_rate_pct": position.get("v36_entry_coin_win_rate_pct"),
+        "v36_entry_coin_samples": position.get("v36_entry_coin_samples"),
+        "v36_entry_coin_profit_factor": position.get("v36_entry_coin_profit_factor"),
+        "v36_entry_coin_expectancy_pct": position.get("v36_entry_coin_expectancy_pct"),
+        "v36_entry_method_win_rate_pct": position.get("v36_entry_method_win_rate_pct"),
+        "v36_entry_method_samples": position.get("v36_entry_method_samples"),
         "cost_per_side": COST,
     })
     if position.get("v33_trade"):
@@ -980,7 +990,20 @@ def learning_report(wallet):
                 "profit_factor": round(gp / gl, 3) if gl else (None if not gp else "inf"),
                 **trade_performance_metrics(path_rows),
             }
+        mover_rows = [t for t in rows if 1 <= int(t.get("v36_entry_mover_1h_rank", 999) or 999) <= 10]
+        mover_wins = [t for t in mover_rows if float(t.get("pnl_idr", 0)) > 0]
+        mover_losses = [t for t in mover_rows if float(t.get("pnl_idr", 0)) < 0]
+        mover_gp = sum(float(t.get("pnl_idr", 0)) for t in mover_wins)
+        mover_gl = abs(sum(float(t.get("pnl_idr", 0)) for t in mover_losses))
+        mover_metrics = {
+            "closed_trades": len(mover_rows), "wins": len(mover_wins), "losses": len(mover_losses),
+            "win_rate_pct": round(len(mover_wins) / len(mover_rows) * 100, 2) if mover_rows else None,
+            "profit_factor": round(mover_gp / mover_gl, 3) if mover_gl else (None if not mover_gp else "inf"),
+            "expectancy_pct": round(sum(float(t.get("pnl_pct", 0)) for t in mover_rows) / len(mover_rows), 3) if mover_rows else None,
+            "net_pnl_idr": round(sum(float(t.get("pnl_idr", 0)) for t in mover_rows), 2),
+        }
         symbol_performance[symbol] = {
+            "top10_1h_mover_performance": mover_metrics,
             "strategy_performance": strategy_performance,
             "closed_trades": len(rows),
             "wins": len(wins),
@@ -992,6 +1015,18 @@ def learning_report(wallet):
             "last_closed_at": rows[-1].get("closed_at"),
             **trade_performance_metrics(rows),
         }
+    all_top10_mover_trades = [t for t in trades if 1 <= int(t.get("v36_entry_mover_1h_rank", 999) or 999) <= 10]
+    top10_mover_wins = [t for t in all_top10_mover_trades if float(t.get("pnl_idr", 0)) > 0]
+    top10_mover_losses = [t for t in all_top10_mover_trades if float(t.get("pnl_idr", 0)) < 0]
+    top10_mover_gp = sum(float(t.get("pnl_idr", 0)) for t in top10_mover_wins)
+    top10_mover_gl = abs(sum(float(t.get("pnl_idr", 0)) for t in top10_mover_losses))
+    top10_mover_performance = {
+        "closed_trades": len(all_top10_mover_trades), "wins": len(top10_mover_wins), "losses": len(top10_mover_losses),
+        "win_rate_pct": round(len(top10_mover_wins) / len(all_top10_mover_trades) * 100, 2) if all_top10_mover_trades else None,
+        "profit_factor": round(top10_mover_gp / top10_mover_gl, 3) if top10_mover_gl else (None if not top10_mover_gp else "inf"),
+        "expectancy_pct": round(sum(float(t.get("pnl_pct", 0)) for t in all_top10_mover_trades) / len(all_top10_mover_trades), 3) if all_top10_mover_trades else None,
+        "net_pnl_idr": round(sum(float(t.get("pnl_idr", 0)) for t in all_top10_mover_trades), 2),
+    }
     symbol_performance = dict(sorted(
         symbol_performance.items(),
         key=lambda item: (item[1]["closed_trades"], item[1]["net_pnl_idr"]),
@@ -1031,6 +1066,7 @@ def learning_report(wallet):
         "strategy_performance_last_100": performance,
         "overall_performance_last_50": trade_performance_metrics(trades[-50:]) | {"closed_trades": len(trades[-50:])},
         "symbol_performance": symbol_performance,
+        "top10_1h_mover_performance": top10_mover_performance,
         "minimum_closed_trades_for_symbol_filter": MIN_CLOSED_TRADES_FOR_COIN_GATE,
         "total_closed_trades_available": len(trades),
         "open_positions": len(wallet.get("positions", [])),
@@ -1049,6 +1085,14 @@ def save_learning(wallet):
     report["daily_history"] = history[-90:]
     report["market_learning"] = previous.get("market_learning", {}) if isinstance(previous, dict) else {}
     market = report["market_learning"]
+    for achievement in market.get("top10_1h_achievements", []):
+        coin_stats = report.get("symbol_performance", {}).get(achievement.get("symbol"), {})
+        mover_stats = coin_stats.get("top10_1h_mover_performance", {})
+        achievement["trade_closed_count"] = int(mover_stats.get("closed_trades", 0) or 0)
+        achievement["trade_win_rate_pct"] = mover_stats.get("win_rate_pct")
+        achievement["trade_expectancy_pct"] = mover_stats.get("expectancy_pct")
+        achievement["trade_profit_factor"] = mover_stats.get("profit_factor")
+        achievement["trade_net_pnl_idr"] = mover_stats.get("net_pnl_idr", 0)
     sample_rows = market.get("samples", [])
     by_coin_samples = {}
     for sample in sample_rows:
