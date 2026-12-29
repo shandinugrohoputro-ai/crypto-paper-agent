@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Crypto Paper Agent V39: forward Top-3 1H / Top-5 24H pre-mover prediction; no real orders.
+# Crypto Paper Agent V40: full radar/flow candidate learning + whale-flow snapshots; no real orders.
 # Binance public Spot data only. Paper trading; no real orders.
 
 import os
@@ -1608,6 +1608,17 @@ def learning_features(signal):
     return {k: round(float(raw[k] or 0), 6) for k in LEARNING_FEATURE_KEYS}
 
 
+def v40_is_tracking_candidate(signal):
+    """Track early-flow/radar candidates even when they are not eligible for paper entry."""
+    return bool(
+        signal.get("v24_pre_mover_candidate")
+        or float(signal.get("v26_accumulation_quality_score", 0) or 0) >= 35
+        or signal.get("v38_orderbook_checked")
+        or (signal.get("mover_1h_rank") is not None and int(signal.get("mover_1h_rank") or 999) <= 3)
+        or (signal.get("mover_24h_rank") is not None and int(signal.get("mover_24h_rank") or 999) <= 5)
+    )
+
+
 def collect_learning_observations(signals):
     """Track general leaders plus the top 10 24h and 1h gainers; labels are forward net returns."""
     previous = load(LEARNING, {})
@@ -1734,13 +1745,16 @@ def collect_learning_observations(signals):
     )[:LEARNING_SYMBOL_LIMIT]
     # Mover Radar records early-flow leaders even before they qualify for an automatic entry.
     radar_cohort = sorted(
-        [x for x in signals if float(x.get("v26_accumulation_quality_score", 0)) >= 35],
+        [x for x in signals if v40_is_tracking_candidate(x)],
         key=lambda x: (
-            float(x.get("v26_accumulation_quality_score", 0)),
-            float(x.get("v24_whale_flow_score", 0)),
-            float(x.get("rvol", 0)),
+            float(x.get("ai_future_top3_1h_probability") or -1),
+            float(x.get("ai_future_top5_24h_probability") or -1),
+            float(x.get("v38_orderbook_taker_buy_pct", x.get("buy_pressure_pct", 0)) or 0),
+            float(x.get("v26_accumulation_quality_score", 0) or 0),
+            float(x.get("v24_whale_flow_score", 0) or 0),
+            float(x.get("rvol", 0) or 0),
         ), reverse=True
-    )[:min(50, LEARNING_SYMBOL_LIMIT)]
+    )[:min(200, LEARNING_SYMBOL_LIMIT)]
     for signal in premover_cohort:
         ranked[(signal.get("symbol"), "PREMOVER_WHALE_FLOW")] = signal
     for signal in technical_cohort:
@@ -1769,12 +1783,24 @@ def collect_learning_observations(signals):
                 "symbol": symbol, "bucket": bucket, "ranking_type": ranking_type,
                 "observed_at": stamp.isoformat(timespec="seconds"), "entry_price": price,
                 "horizon_minutes": horizon, "features": learning_features(signal),
+                "candidate_source": "RADAR_FLOW_OR_MOVER_COHORT" if ranking_type == "PREMOVER_RADAR" else ranking_type,
+                "whale_flow_snapshot": {
+                    "taker_buy_share_pct": signal.get("buy_pressure_pct"),
+                    "taker_buy_delta_pct": signal.get("buy_pressure_change_pct"),
+                    "quote_acceleration": signal.get("v26_quote_acceleration_3x5m", signal.get("v24_quote_volume_acceleration_15m")),
+                    "whale_flow_score": signal.get("v24_whale_flow_score"),
+                    "orderbook_bid_share_pct": signal.get("v38_orderbook_bid_share_pct"),
+                    "orderbook_taker_buy_pct": signal.get("v38_orderbook_taker_buy_pct"),
+                    "orderbook_spread_pct": signal.get("v38_orderbook_spread_pct"),
+                    "orderbook_depth_usdt": signal.get("v38_orderbook_depth_usdt"),
+                    "orderbook_confirmed": bool(signal.get("v38_orderbook_confirmed")),
+                },
                 "already_top1h": symbol in top1_symbols, "already_top10_1h": symbol in top10_symbols,
                 "already_top3_1h": symbol in top3_symbols, "already_top5_24h": symbol in top5_symbols,
                 "already_top24h": symbol in top24_symbols,
             })
     market = {
-        "schema_version": 5, "method": "forward_returns_plus_future_top20_mover_classification",
+        "schema_version": 6, "agent_version": "40.0", "method": "V40 radar/flow candidate learning + whale-flow snapshots + future Top3 1H / Top5 24H classification",
         "tracked_symbols_limit": LEARNING_SYMBOL_LIMIT,
         "tracked_symbols": [x.get("symbol") for x in selected_general],
         "top_gainers_24h": [x.get("symbol") for x in top_24h],
@@ -1790,9 +1816,21 @@ def collect_learning_observations(signals):
         "top_technical": [x.get("symbol") for x in technical_cohort],
         "mover_radar_watchlist": [
             {"symbol": x.get("symbol"), "score": x.get("v26_accumulation_quality_score"),
-             "return_1h_pct": x.get("return_1h_pct"), "change_24h_pct": x.get("change_24h_pct")}
+             "return_1h_pct": x.get("return_1h_pct"), "change_24h_pct": x.get("change_24h_pct"),
+             "whale_flow_score": x.get("v24_whale_flow_score"),
+             "taker_buy_share_pct": x.get("buy_pressure_pct"),
+             "orderbook_bid_share_pct": x.get("v38_orderbook_bid_share_pct"),
+             "orderbook_taker_buy_pct": x.get("v38_orderbook_taker_buy_pct"),
+             "orderbook_spread_pct": x.get("v38_orderbook_spread_pct"),
+             "tracking_reason": "FLOW/RADAR/MOVER"}
             for x in radar_cohort
         ],
+        "v40_tracking": {
+            "candidate_count": len(radar_cohort),
+            "tracked_even_without_buy": True,
+            "entry_policy": "Learning is unconditional for tracked candidates; paper BUY still requires the existing independent entry and Takeshi risk gates.",
+            "whale_data_limit": "Public Binance aggregate trades and order-book snapshots are flow proxies, not wallet identity or confirmed whale ownership.",
+        },
         "pending": kept[-7000:], "samples": samples[-LEARNING_MAX_SAMPLES:],
         "mover_history": mover_history[-300:],
         "newly_labelled_this_scan": added, "last_collection_at": now(),
