@@ -2761,12 +2761,41 @@ def main():
         wallet["capital_adjustment_ids"] = applied_v36[-100:]
         wallet["v36_capital_topup_idr"] = round(V36_CAPITAL_TOPUP_IDR, 2)
         print(f"[V36 CAPITAL] Added Rp{V36_CAPITAL_TOPUP_IDR:,.0f} once; existing positions/history preserved.")
-    wallet["agent_version"] = "41.0"
+    # V42 one-time clean paper-capital reset; legacy trades remain archived for audit.
+    v42_reset_id = os.getenv("V42_RESET_OPERATION_ID", "TAKESHI_V42_RESET_1M_20261229").strip()
+    v42_reset_amount = float(os.getenv("V42_RESET_CAPITAL_IDR", "1000000"))
+    v42_skip_entries = False
+    applied_v42 = wallet.setdefault("capital_adjustment_ids", [])
+    if v42_reset_id and v42_reset_id not in applied_v42:
+        if v42_reset_amount <= 0: raise RuntimeError("V42 reset capital must be greater than zero.")
+        legacy_positions = list(wallet.get("positions", []))
+        wallet["legacy_open_positions_archive"] = {"archived_at": now(), "reason": "V42 capital reset; not booked as realized PnL", "positions": legacy_positions}
+        for old_trade in wallet.get("trades", []): old_trade.setdefault("capital_cohort", "LEGACY_PRE_TAKESHI_V42")
+        wallet["positions"] = []
+        wallet["cash_idr"] = round(v42_reset_amount, 2)
+        wallet["initial_cash_idr"] = round(v42_reset_amount, 2)
+        wallet["initial_cash_usd"] = round(v42_reset_amount / rate, 8)
+        wallet["initial_usd_idr"] = round(rate, 2)
+        wallet["active_capital_cohort"] = "TAKESHI_V42"
+        wallet["v42_reset_at"] = now()
+        wallet["v42_reset_capital_idr"] = round(v42_reset_amount, 2)
+        wallet["v42_legacy_trade_count"] = len(wallet.get("trades", []))
+        wallet["v42_legacy_open_positions_count"] = len(legacy_positions)
+        wallet["v42_radar_observations"] = []
+        wallet["takeshi_journal"] = [{"type": "SYSTEM", "timestamp": now(), "symbol": None, "capital_cohort": "TAKESHI_V42", "message": f"TAKESHI V42 AKTIF. Modal paper direset ke Rp{v42_reset_amount:,.0f}. {len(legacy_positions)} posisi lama diarsipkan tanpa dibukukan sebagai PnL; {len(wallet.get('trades', []))} trade lama dipertahankan sebagai data legacy dan dipisahkan dari statistik modal baru."}]
+        applied_v42.append(v42_reset_id)
+        wallet["capital_adjustment_ids"] = applied_v42[-100:]
+        wallet["v33_daily_entry_notional_idr"] = 0.0
+        wallet["v33_daily_stop_triggered"] = False
+        wallet["v33_daily_date"] = datetime.now(ZoneInfo("Asia/Jakarta")).date().isoformat()
+        v42_skip_entries = True
+        print(f"[V42 RESET] capital=Rp{v42_reset_amount:,.0f}; archived_positions={len(legacy_positions)}; legacy_trades={len(wallet.get('trades', []))}; first scan entries paused.")
+    wallet["agent_version"] = "42.0"
     v33_daily_rollover(wallet)
     v29_skip_entries = False
     if fresh_wallet:
         price_map, closed_symbols = {}, set()
-    elif v34_skip_entries:
+    elif v34_skip_entries or v42_skip_entries:
         price_map, closed_symbols = {}, set()
     else:
         operation_id = os.getenv("V29_OPERATION_ID", "").strip()
@@ -2844,13 +2873,15 @@ def main():
             (v24_reasons if not signal["v24_pre_mover_entry_eligible"] else [])
             + (technical_reasons if not signal["v26_technical_entry_eligible"] else [])
         ) or "Lolos jalur entry V27"
-    if not fresh_wallet and not v29_skip_entries and not v34_skip_entries:
+    if not fresh_wallet and not v29_skip_entries and not v34_skip_entries and not v42_skip_entries:
         timed_out = apply_momentum_timeout(wallet, signals, rate, price_map)
         closed_symbols.update(timed_out)
         closed_symbols.update(apply_v34_position_intelligence(wallet, signals, price_map, rate))
         open_positions(wallet, signals, rate, price_map, closed_symbols)
     elif v34_skip_entries:
         print("[V34 TRANSITION] Skip fresh entries on migration scan after closing all V33 positions.")
+    elif v42_skip_entries:
+        print("[V42 RESET] First scan after reset: collect radar observations; entries start on next scan.")
     elif v29_skip_entries:
         print("[V29 RESET] Skip fresh entries for one scan after closing legacy positions.")
     else:
