@@ -2547,7 +2547,7 @@ def open_positions(wallet, signals, rate, price_map, closed_symbols):
             "v38_entry_orderbook_confirmed": bool(signal.get("v38_orderbook_confirmed")),
             "v36_entry_tier": tier["tier"],
             "v36_entry_tier_reason": tier["reason"],
-            "v36_entry_mover_1h_rank": int(signal.get("mover_1h_rank", 999)),
+            "v36_entry_mover_1h_rank": int(signal.get("mover_1h_rank") or 999),
             "v36_entry_top10_1h_appearances": int(signal.get("top10_1h_appearances", 0) or 0),
             "v36_entry_coin_win_rate_pct": tier.get("coin_wr"),
             "v36_entry_coin_samples": tier.get("coin_samples", 0),
