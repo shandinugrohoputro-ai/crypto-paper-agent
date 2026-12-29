@@ -900,6 +900,12 @@ def equity(wallet, price_map, rate):
     return float(wallet["cash_idr"]) + market_value
 
 
+def takeshi_journal_add(wallet, event):
+    rows = wallet.setdefault('takeshi_journal', [])
+    rows.append(event)
+    wallet['takeshi_journal'] = rows[-100:]
+
+
 def close_position(wallet, position, price, rate, reason):
     gross = position["quantity"] * price * rate
     proceeds = gross * (1 - COST)
@@ -932,10 +938,24 @@ def close_position(wallet, position, price, rate, reason):
         "v36_entry_method_win_rate_pct": position.get("v36_entry_method_win_rate_pct"),
         "v36_entry_method_samples": position.get("v36_entry_method_samples"),
         "cost_per_side": COST,
+        "capital_cohort": position.get("capital_cohort", wallet.get("active_capital_cohort", "LEGACY_UNCLASSIFIED")),
     })
     if position.get("v33_trade"):
         wallet["trades"][-1]["v33_trade"] = True
     wallet["trades"] = wallet["trades"][-2000:]
+    trade = wallet["trades"][-1]
+    if trade.get("capital_cohort") == "TAKESHI_V42":
+        outcome = "untung" if pnl > 0 else "rugi"
+        tone = "Selamat" if pnl > 0 else "Maaf"
+        review = (f"{tone}, posisi {position['symbol']} ditutup {outcome}: PnL net Rp{pnl:,.0f} "
+                  f"({trade['pnl_pct']:.3f}%). Alasan keluar: {reason}. "
+                  f"Entry score {position.get('signal_score', 'n/a')}; whale-flow "
+                  f"{position.get('v24_whale_flow_score', 'n/a')}; jalur {position.get('entry_path', 'n/a')}. "
+                  "Hasil ini akan masuk evaluasi performa Takeshi.")
+        trade["takeshi_review"] = review
+        takeshi_journal_add(wallet, {"type":"EXIT","timestamp":now(),"symbol":position["symbol"],
+            "outcome":outcome.upper(),"pnl_idr":round(pnl,2),"pnl_pct":trade["pnl_pct"],
+            "reason":reason,"message":review,"capital_cohort":"TAKESHI_V42"})
     print(f"[SELL PAPER] {position['symbol']} {reason} pnl={pnl:.0f} IDR")
 
 
