@@ -29,8 +29,10 @@ jobs:
       V32_OPERATION_ID: "V32_TOPUP_500B_20261228"
       V32_CAPITAL_TOPUP_IDR: "500000000000"
       MAX_OPEN_POSITIONS: "40"
-      V41_ENTRY_ENABLED: "false"
-      V41_MIN_ENTRY_PROBABILITY: "0.55"
+      V41_ENTRY_ENABLED: "true"
+      V41_MIN_TOP10_1H_PROBABILITY: "0.12"
+      V41_MIN_TOP20_24H_PROBABILITY: "0.18"
+      V41_MIN_FORWARD_SAMPLES: "40"
       V41_MIN_ENTRY_SCORE: "72"
       V33_ENTRY_IDR: "10000000000"
       V34_OPERATION_ID: "V34_TOPUP_1T_CLOSE_ALL_20261228"
@@ -59,7 +61,7 @@ jobs:
       V36_MIN_EXPECTANCY_PCT: "0.25"
       V38_TOP_24H_RANK: "5"
       V38_TOP_1H_RANK: "3"
-      V38_MICROSTRUCTURE_LIMIT: "12"
+      V38_MICROSTRUCTURE_LIMIT: "40"
       V38_MAX_SPREAD_PCT: "0.35"
       V38_MIN_BOOK_BID_SHARE_PCT: "52"
       V38_MIN_TAKER_BUY_PCT: "52"
@@ -143,13 +145,15 @@ jobs:
           Path("/tmp/dashboard.js").write_text("\n".join(scripts), encoding="utf-8")
           PY
           node --check /tmp/dashboard.js
-      - name: Run V40/V41 regression tests (test-only entry override; production scan remains paused)
+      - name: Run V41 pre-mover regression tests
         env:
           V41_ENTRY_ENABLED: "true"
-          V41_MIN_ENTRY_PROBABILITY: "0.0"
+          V41_MIN_TOP10_1H_PROBABILITY: "0.0"
+          V41_MIN_TOP20_24H_PROBABILITY: "0.0"
+          V41_MIN_FORWARD_SAMPLES: "0"
           V41_MIN_ENTRY_SCORE: "0"
         run: python -m unittest discover -s scripts -p "test_*.py" -v
-      - name: Full market scan, V41 capital-protection audit mode + V40 predictive pre-mover intelligence + V38 confirmed mover entries, live order-flow/news analyst, V36 sizing tiers and Takeshi PnL risk
+      - name: Full market scan, V41 predictive pre-mover entries before Top 10 1H / Top 20 24H ranks, live order-flow/news analyst, V36 sizing tiers and Takeshi PnL risk
         run: python scripts/sim_bot.py
       - name: Publish dashboard data
         run: |

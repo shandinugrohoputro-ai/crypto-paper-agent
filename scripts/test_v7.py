@@ -142,7 +142,9 @@ class V17StrategyTests(unittest.TestCase):
         for symbol in ("AAAUSDT", "BBBUSDT", "CCCUSDT"):
             signals.append(self.strong_signal() | {
                 "symbol": symbol, "price_usdt": 1.0, "price_idr": 16000.0,
-                "score": 90, "strategy": "MOMENTUM", "mover_1h_rank": 1,
+                "score": 90, "strategy": "MOMENTUM", "mover_1h_rank": 999, "mover_24h_rank": 999,
+                "ai_future_top10_1h_probability": 0.25, "ai_future_top10_1h_samples": 60,
+                "ai_future_top20_24h_probability": 0.30, "ai_future_top20_24h_samples": 60,
             })
         with patch.object(sim_bot, "V36_LEARNING_ENTRY_IDR", 30000), patch.object(sim_bot, "V34_FIXED_SL_PCT", 0.01):
             sim_bot.open_positions(wallet, signals, 16000, {}, set())
@@ -155,7 +157,9 @@ class V17StrategyTests(unittest.TestCase):
         wallet = {"initial_cash_idr": 112000000000, "cash_idr": 112000000000, "positions": [], "trades": []}
         signal = self.strong_signal() | {
             "symbol": "AAAUSDT", "price_usdt": 1.0, "price_idr": 16000.0,
-            "score": 95, "v24_whale_flow_score": 90, "mover_1h_rank": 1,
+            "score": 95, "v24_whale_flow_score": 90, "mover_1h_rank": 999, "mover_24h_rank": 999,
+            "ai_future_top10_1h_probability": 0.35, "ai_future_top10_1h_samples": 60,
+            "ai_future_top20_24h_probability": 0.40, "ai_future_top20_24h_samples": 60,
             "ai_technical_probability_15m": 0.70, "strategy": "MOMENTUM",
         }
         with patch.object(sim_bot, "V36_LEARNING_ENTRY_IDR", 1400000000):

@@ -68,7 +68,7 @@ class V31BalancedMomentumTests(unittest.TestCase):
             "positions": [],
             "trades": [],
         }
-        signal = self.recovery_signal() | {"mover_1h_rank": 1, "mover_24h_rank": 999, "v38_orderbook_confirmed": True, "v38_news_sentiment_score": 0}
+        signal = self.recovery_signal() | {"mover_1h_rank": 999, "mover_24h_rank": 999, "ai_future_top10_1h_probability": 0.28, "ai_future_top10_1h_samples": 60, "ai_future_top20_24h_probability": 0.31, "ai_future_top20_24h_samples": 60, "v38_orderbook_confirmed": True, "v38_news_sentiment_score": 0}
         with patch.object(sim_bot, "V36_LEARNING_ENTRY_IDR", 10000000000):
             sim_bot.open_positions(wallet, [signal], 16000, {}, set())
         self.assertEqual(len(wallet["positions"]), 1)

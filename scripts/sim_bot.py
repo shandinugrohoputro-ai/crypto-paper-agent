@@ -28,7 +28,9 @@ INITIAL_CASH_USD = float(os.getenv("INITIAL_CASH_USD", "100000"))
 MAX_POS = int(os.getenv("MAX_OPEN_POSITIONS", "40"))
 # V41: entry engine remains paused while historical strategy performance is audited.
 V41_ENTRY_ENABLED = os.getenv("V41_ENTRY_ENABLED", "true").lower() in ("1", "true", "yes")
-V41_MIN_ENTRY_PROBABILITY = float(os.getenv("V41_MIN_ENTRY_PROBABILITY", "0.55"))
+V41_MIN_TOP10_1H_PROBABILITY = float(os.getenv("V41_MIN_TOP10_1H_PROBABILITY", "0.12"))
+V41_MIN_TOP20_24H_PROBABILITY = float(os.getenv("V41_MIN_TOP20_24H_PROBABILITY", "0.18"))
+V41_MIN_FORWARD_SAMPLES = int(os.getenv("V41_MIN_FORWARD_SAMPLES", "40"))
 V41_MIN_ENTRY_SCORE = float(os.getenv("V41_MIN_ENTRY_SCORE", "72"))
 SL = float(os.getenv("STOP_LOSS_PCT", "1.8")) / 100
 TP = float(os.getenv("TAKE_PROFIT_PCT", "12")) / 100
@@ -672,10 +674,14 @@ def apply_v38_market_intelligence(signals):
     by_symbol = {row.get("symbol"): row for row in signals}
     top24 = sorted(signals, key=lambda x: float(x.get("change_24h_pct", -999)), reverse=True)
     top1 = sorted(signals, key=lambda x: float(x.get("return_1h_pct", -999)), reverse=True)
-    radar = sorted(signals, key=lambda x: float(x.get("v26_accumulation_quality_score", 0)), reverse=True)
+    # Prioritize early-flow/radar candidates for order-book checks; current leaders are not V41 entry targets.
+    radar = sorted(
+        [x for x in signals if x.get("v24_pre_mover_candidate") or float(x.get("v26_accumulation_quality_score", 0) or 0) >= 35],
+        key=lambda x: (float(x.get("v24_whale_flow_score", 0) or 0), float(x.get("v26_accumulation_quality_score", 0) or 0), float(x.get("rvol", 0) or 0)),
+        reverse=True,
+    )
     shortlist, seen = [], set()
-    pool = top24[:V38_TOP_24H_RANK] + top1[:V38_TOP_1H_RANK]
-    pool += [x for x in radar if float(x.get("v26_accumulation_quality_score", 0)) >= 70][:4]
+    pool = radar[:V38_MICROSTRUCTURE_LIMIT] + top24[:V38_TOP_24H_RANK] + top1[:V38_TOP_1H_RANK]
     for row in pool:
         symbol = row.get("symbol")
         if symbol and symbol not in seen and len(shortlist) < V38_MICROSTRUCTURE_LIMIT:
@@ -1350,11 +1356,15 @@ def learning_report(wallet):
         "minimum_closed_trades_for_symbol_filter": MIN_CLOSED_TRADES_FOR_COIN_GATE,
         "total_closed_trades_available": len(trades),
         "open_positions": len(wallet.get("positions", [])),
-        "learning_policy": "V36: current Top 10 1H mover rank gates entries; high-sample positive coin/method WR, PF and expectancy qualify for Rp10T; low-sample entries stay at Rp100B; weak mature history is blocked. Takeshi uses a 2% portfolio stop-risk cap and a daily PnL loss cap. Confidence-adjusted historical coin/method metrics inform active-position risk; win rate alone never forces exit. EXIT requires sufficient coin samples, weak PF and expectancy, weak live momentum, and a loss threshold. Confident bearish AI market patterns may veto new entries; forward observations are not trade outcomes.",
+        "learning_policy": "V41: predict entry into Top 10 1H or Top 20 24H from PREMOVER_RADAR forward labels and buy only while still outside both ranks; no chase buys after ranking. Existing coin/method expectancy tiers and Takeshi risk limits remain active.",
         "v41_strategy_repair": {
-            "status": "ENTRY_PAUSED_FOR_AUDIT" if not V41_ENTRY_ENABLED else "STRICT_ENTRY_GATE_ENABLED",
+            "status": "PREMOVER_FORWARD_PREDICTION" if V41_ENTRY_ENABLED else "ENTRY_DISABLED",
             "new_entries_enabled": V41_ENTRY_ENABLED,
-            "minimum_entry_probability": V41_MIN_ENTRY_PROBABILITY,
+            "target_movers": {"1h": "Top 10", "24h": "Top 20"},
+            "buy_only_before_target_rank": True,
+            "minimum_top10_1h_probability": V41_MIN_TOP10_1H_PROBABILITY,
+            "minimum_top20_24h_probability": V41_MIN_TOP20_24H_PROBABILITY,
+            "minimum_forward_samples": V41_MIN_FORWARD_SAMPLES,
             "minimum_entry_score": V41_MIN_ENTRY_SCORE,
             "strategy_performance_scope": "last_100_completed_paper_trades; net of simulated fees and slippage",
             "forward_labels_are_not_trade_pnl": True,
@@ -1727,6 +1737,7 @@ def collect_learning_observations(signals):
                 else:
                     future_mover = any(symbol in row.get("top24h", []) for row in future_rows)
                     sample["label_future_top24h"] = int(future_mover and not item.get("already_top24h", False))
+                    sample["label_future_top20_24h"] = sample["label_future_top24h"]
                     future_top5 = any(symbol in row.get("top5_24h", row.get("top24h", [])[:5]) for row in future_rows)
                     sample["label_future_top5_24h"] = int(future_top5 and not item.get("already_top5_24h", False))
             samples.append(sample)
@@ -1840,6 +1851,7 @@ def collect_learning_observations(signals):
              "tracking_reason": "FLOW/RADAR/MOVER"}
             for x in radar_cohort
         ],
+        "v41_pre_mover_targets": {"top10_1h": True, "top20_24h": True, "entry_must_precede_rank": True},
         "v40_tracking": {
             "candidate_count": len(radar_cohort),
             "tracked_even_without_buy": True,
@@ -1849,7 +1861,7 @@ def collect_learning_observations(signals):
         "pending": kept[-7000:], "samples": samples[-LEARNING_MAX_SAMPLES:],
         "mover_history": mover_history[-300:],
         "newly_labelled_this_scan": added, "last_collection_at": now(),
-        "label_rule": "Forward net returns after costs plus PREMOVER_RADAR labels for entering Top 20 1H/24H within the following horizon; mover rankings are limited to the analyzed Binance Spot USDT universe",
+        "label_rule": "PREMOVER_RADAR candidates are labelled only when they enter Top 10 1H or Top 20 24H after observation; already-ranked candidates are negative for new-entry eligibility. Ranking universe is the analyzed Binance Spot USDT universe.",
         "cost_model": {"fee_per_side_pct": FEE_PER_SIDE * 100, "slippage_per_side_pct": SLIPPAGE_PER_SIDE * 100, "round_trip_pct": 2 * COST * 100},
     }
     previous["market_learning"] = market
@@ -1977,7 +1989,9 @@ def apply_ai_predictions(signals, wallet, market_learning=None):
         gain24 = predict_pattern_probability(samples, signal, 15, "GAIN_24H")
         gain1h = predict_pattern_probability(samples, signal, 15, "GAIN_1H")
         future_top1h = predict_future_mover_probability(samples, signal, 60, "label_future_top1h")
-        future_top24h = predict_future_mover_probability(samples, signal, 1440, "label_future_top24h")
+        future_top24h = predict_future_mover_probability(samples, signal, 1440, "label_future_top20_24h")
+        future_top10_1h = predict_future_mover_probability(samples, signal, 60, "label_future_top10_1h")
+        future_top20_24h = predict_future_mover_probability(samples, signal, 1440, "label_future_top24h")
         future_top3_1h = predict_future_mover_probability(samples, signal, 60, "label_future_top3_1h")
         future_top5_24h = predict_future_mover_probability(samples, signal, 1440, "label_future_top5_24h")
         premover_ai = {h: predict_pattern_probability(samples, signal, h, "PREMOVER_WHALE_FLOW") for h in (15, 30, 60)}
@@ -1995,6 +2009,12 @@ def apply_ai_predictions(signals, wallet, market_learning=None):
         signal["ai_future_top1h_samples"] = future_top1h["samples"]
         signal["ai_future_top24h_probability"] = future_top24h["probability"]
         signal["ai_future_top24h_samples"] = future_top24h["samples"]
+        signal["ai_future_top10_1h_probability"] = future_top10_1h["probability"]
+        signal["ai_future_top10_1h_samples"] = future_top10_1h["samples"]
+        signal["ai_future_top10_1h_confidence"] = future_top10_1h["confidence"]
+        signal["ai_future_top20_24h_probability"] = future_top20_24h["probability"]
+        signal["ai_future_top20_24h_samples"] = future_top20_24h["samples"]
+        signal["ai_future_top20_24h_confidence"] = future_top20_24h["confidence"]
         signal["ai_future_top3_1h_probability"] = future_top3_1h["probability"]
         signal["ai_future_top3_1h_samples"] = future_top3_1h["samples"]
         signal["ai_future_top3_1h_confidence"] = future_top3_1h["confidence"]
@@ -2197,33 +2217,57 @@ def v24_pre_mover_entry_ok(signal):
     return not v24_pre_mover_entry_reasons(signal)
 
 
+def v41_pre_mover_prediction(signal):
+    """Require a forward estimate for entering Top 10 1H or Top 20 24H before rank membership."""
+    try:
+        rank_1h = int(signal.get("mover_1h_rank") or 999)
+        rank_24h = int(signal.get("mover_24h_rank") or 999)
+    except (TypeError, ValueError):
+        rank_1h, rank_24h = 999, 999
+    if rank_1h <= 10 or rank_24h <= 20:
+        return {"eligible": False, "reason": "Sudah masuk target mover; anti-late-entry aktif", "target": None}
+    p1 = signal.get("ai_future_top10_1h_probability")
+    p24 = signal.get("ai_future_top20_24h_probability")
+    n1 = int(signal.get("ai_future_top10_1h_samples") or 0)
+    n24 = int(signal.get("ai_future_top20_24h_samples") or 0)
+    try:
+        p1 = float(p1) if p1 is not None else -1.0
+    except (TypeError, ValueError):
+        p1 = -1.0
+    try:
+        p24 = float(p24) if p24 is not None else -1.0
+    except (TypeError, ValueError):
+        p24 = -1.0
+    hit1 = n1 >= V41_MIN_FORWARD_SAMPLES and p1 >= V41_MIN_TOP10_1H_PROBABILITY
+    hit24 = n24 >= V41_MIN_FORWARD_SAMPLES and p24 >= V41_MIN_TOP20_24H_PROBABILITY
+    if hit1 and hit24:
+        return {"eligible": True, "reason": "Prediksi Top 10 1H + Top 20 24H sebelum ranking", "target": "BOTH", "probability": max(p1, p24)}
+    if hit1:
+        return {"eligible": True, "reason": "Prediksi Top 10 1H sebelum ranking", "target": "TOP10_1H", "probability": p1}
+    if hit24:
+        return {"eligible": True, "reason": "Prediksi Top 20 24H sebelum ranking", "target": "TOP20_24H", "probability": p24}
+    return {"eligible": False, "reason": "Prediksi forward Top 10 1H/Top 20 24H belum melewati ambang atau sampel belum cukup", "target": None}
+
+
 def v41_entry_block_reasons(signal):
-    """V41: reject weakly calibrated entries; radar eligibility is never a BUY by itself."""
+    """V41: buy only a predicted future mover while it is still outside both target ranks."""
     reasons = []
     if not V41_ENTRY_ENABLED:
-        reasons.append("V41 audit lock: entry baru dijeda; radar dan forward-learning tetap berjalan")
-        return reasons
+        return ["V41 entry engine disabled"]
+    prediction = v41_pre_mover_prediction(signal)
+    signal["v41_pre_mover_prediction"] = prediction
+    if not prediction["eligible"]:
+        reasons.append(prediction["reason"])
     technical = v26_technical_entry_ok(signal)
     premover = v24_pre_mover_entry_ok(signal)
     if not (technical or premover):
         reasons.append("Konfirmasi teknikal/flow tidak lolos")
-    probability = (
-        signal.get("ai_technical_probability_15m") if technical and not premover
-        else signal.get("ai_premover_probability_15m") if premover and not technical
-        else signal.get("ai_rank_score")
-    )
-    try:
-        probability = float(probability)
-    except (TypeError, ValueError):
-        probability = 0.0
-    if probability < V41_MIN_ENTRY_PROBABILITY:
-        reasons.append(f"Probabilitas model {probability:.1%} di bawah ambang V41 {V41_MIN_ENTRY_PROBABILITY:.0%}")
     if float(signal.get("score", 0) or 0) < V41_MIN_ENTRY_SCORE:
         reasons.append(f"Skor sinyal di bawah ambang V41 {V41_MIN_ENTRY_SCORE:.0f}")
-    if signal.get("trend_15m") != "BULLISH":
-        reasons.append("Tren 15m belum bullish")
-    if signal.get("trend_1h") == "BEARISH":
-        reasons.append("Tren 1H bearish")
+    if signal.get("trend_15m") != "BULLISH" and not v31_risk_off_recovery_eligible(signal):
+        reasons.append("Tren 15m belum bullish dan bukan recovery terkonfirmasi")
+    if signal.get("trend_1h") == "BEARISH" and not v31_risk_off_recovery_eligible(signal):
+        reasons.append("Tren 1H bearish tanpa recovery terkonfirmasi")
     return list(dict.fromkeys(reasons))
 
 
@@ -2393,10 +2437,10 @@ def open_positions(wallet, signals, rate, price_map, closed_symbols):
         return
     opened = {position["symbol"] for position in wallet["positions"]}
     stats_by_symbol = learning_report(wallet).get("symbol_performance", {})
-    # V38: target Top 3 1H OR Top 5 24H movers; require live order-flow confirmation.
+    # V41: predictive PRE-MOVER only; never buy after entering Top 10 1H or Top 20 24H.
     candidates = sorted(
         [signal for signal in signals
-         if v38_is_priority_mover(signal)
+         if v41_pre_mover_prediction(signal).get("eligible", False)
          and signal.get("v38_orderbook_confirmed", False)
          and int(signal.get("v38_news_sentiment_score", 0) or 0) > -2
          and signal.get("symbol") not in opened
@@ -2405,7 +2449,7 @@ def open_positions(wallet, signals, rate, price_map, closed_symbols):
          and (v26_technical_entry_ok(signal) or v24_pre_mover_entry_ok(signal))
          and not v41_entry_block_reasons(signal)],
         key=lambda item: (
-            -int(item.get("mover_1h_rank", 999) or 999),
+            -float((item.get("v41_pre_mover_prediction") or {}).get("probability", 0) or 0),
             bool(item.get("v24_pre_mover_entry_eligible")),
             float(
                 item.get("ai_premover_probability_15m")
@@ -2778,7 +2822,7 @@ def main():
 
     save(SIGNALS, {
         "generated_at": now(),
-        "agent_version": "38.0",
+        "agent_version": "41.0",
         "ai_market_brief": ai_market_brief,
         "currency": "IDR",
         "usd_idr": round(rate, 2),
@@ -2803,7 +2847,8 @@ def main():
             "v35_coin_min_samples_for_risk_exit": V35_MIN_COIN_SAMPLES,
             "v35_exit_requires_pf_expectancy_momentum_and_loss": True,
             "v36_entry_logic": "Legacy V36: Top 10 current 1H movers only; proven WR/PF/expectancy gets Rp10T, collecting history gets Rp100B",
-            "v38_entry_logic": "Top 3 current 1H movers OR Top 5 current 24H movers; requires setup confirmation and live Binance order-flow confirmation",
+            "v38_entry_logic": "Retired as an entry trigger in V41; current mover ranks are never a BUY trigger.",
+            "v41_entry_logic": "Buy only predicted future Top 10 1H or Top 20 24H movers before they enter either rank; requires forward sample threshold, early technical/flow confirmation and live order-book confirmation.",
             "v38_top_1h_rank": V38_TOP_1H_RANK,
             "v38_top_24h_rank": V38_TOP_24H_RANK,
             "v38_orderbook_confirmation_required": True,
