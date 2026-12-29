@@ -26,6 +26,7 @@ LEARNING = DATA / "learning.json"
 
 INITIAL_CASH_USD = float(os.getenv("INITIAL_CASH_USD", "100000"))
 MAX_POS = int(os.getenv("MAX_OPEN_POSITIONS", "40"))
+FIXED_ENTRY_ALLOCATION_IDR = float(os.getenv("FIXED_ENTRY_ALLOCATION_IDR", "0"))
 CASH_RESERVE_IDR = float(os.getenv("CASH_RESERVE_IDR", "100000"))
 # V41: predictive pre-mover entry is enabled; reject all buys after target-rank membership.
 V41_ENTRY_ENABLED = os.getenv("V41_ENTRY_ENABLED", "true").lower() in ("1", "true", "yes")
@@ -2520,9 +2521,12 @@ def v43_swing_entry_eligible(signal):
     signal["v43_swing_ai_probability"] = round(ai_prob, 4)
     signal["v43_swing_ai_samples"] = ai_samples
     signal["v43_swing_setup_score"] = round(rebound * 0.65 + ai_prob * 100 * 0.35, 2)
+    # Swing radar covers the union of Top 20 gainers 24H and the #1 gainer 1H.
+    # Current rank membership is an intended candidate source, not a late-entry veto.
+    in_swing_universe = (rank <= 20) or (rank1 <= 1)
     return bool(
-        rank <= 3 and rank1 > 1
-        and volume >= float(os.getenv("SWING_MIN_24H_QUOTE_VOLUME", "2000000"))
+        in_swing_universe
+        and volume >= float(os.getenv("SWING_MIN_24H_QUOTE_VOLUME", "1500000"))
         and 0.3 <= pullback <= float(os.getenv("SWING_MAX_PULLBACK_FROM_HIGH_PCT", "10.0"))
         and (signal.get("rebound_confirmed") or (
             signal.get("rsi_rising") and (signal.get("reclaim_ema9") or signal.get("higher_lows"))
@@ -2684,6 +2688,8 @@ def open_positions(wallet, signals, rate, price_map, closed_symbols):
         # Remove the old 12% risk-off exposure ceiling; portfolio stop-risk still protects capital.
         risk_off_room = deployment_room
         allocation = min(max(0.0, available_cash - CASH_RESERVE_IDR), slot_budget, deployment_room, risk_off_room)
+        if FIXED_ENTRY_ALLOCATION_IDR > 0:
+            allocation = min(allocation, FIXED_ENTRY_ALLOCATION_IDR)
         if allocation < 10000:
             print(f"[SKIP BUY] {symbol}: allocation too small after Rp{CASH_RESERVE_IDR:,.0f} cash reserve.")
             continue
@@ -3074,11 +3080,11 @@ def main():
     wallet["v42_radar_observations"] = history[-3000:]
     save(SIGNALS, {
         "generated_at": now(),
-        "agent_version": "44.0",
+        "agent_version": "45.0",
         "v42_radar_summary": {"candidates":sum(1 for x in radar_rows if x["eligible"]),
             "strong_whale_alerts":sum(1 for x in radar_rows if x["whale_alert"]),
             "tracked_this_scan":len(radar_rows)},
-        "v43_strategy": {"cash_reserve_idr": CASH_RESERVE_IDR, "swing_top3_24h_enabled": True, "entry_lanes": ["TECHNICAL", "PREMOVER_WHALE_FLOW", "DUAL_CONFIRMATION", "SWING_PULLBACK_REBOUND"]},
+        "v43_strategy": {"cash_reserve_idr": CASH_RESERVE_IDR, "swing_top20_24h_plus_top1_1h_enabled": True, "entry_lanes": ["TECHNICAL", "PREMOVER_WHALE_FLOW", "DUAL_CONFIRMATION", "SWING_PULLBACK_REBOUND"]},
         "currency": "IDR",
         "usd_idr": round(rate, 2),
         "universe_pairs_considered": universe_count,
