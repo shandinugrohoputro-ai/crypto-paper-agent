@@ -2284,10 +2284,12 @@ def open_positions(wallet, signals, rate, price_map, closed_symbols):
         return
     opened = {position["symbol"] for position in wallet["positions"]}
     stats_by_symbol = learning_report(wallet).get("symbol_performance", {})
-    # V36: only live Top 10 1H movers can open; proven history gets Rp10T, cold-start gets Rp100B.
+    # V38: target Top 3 1H OR Top 5 24H movers; require live order-flow confirmation.
     candidates = sorted(
         [signal for signal in signals
-         if v36_is_top10_1h_mover(signal)
+         if v38_is_priority_mover(signal)
+         and signal.get("v38_orderbook_confirmed", False)
+         and int(signal.get("v38_news_sentiment_score", 0) or 0) > -2
          and signal.get("symbol") not in opened
          and signal.get("symbol") not in closed_symbols
          and not recent_stop_cooldown(wallet, signal.get("symbol"))
@@ -2385,6 +2387,10 @@ def open_positions(wallet, signals, rate, price_map, closed_symbols):
             "v33_trade": True,
             "v34_trade": True,
             "v36_trade": True,
+            "v38_trade": True,
+            "v38_entry_mover_1h_rank": signal.get("mover_1h_rank"),
+            "v38_entry_mover_24h_rank": signal.get("mover_24h_rank"),
+            "v38_entry_orderbook_confirmed": bool(signal.get("v38_orderbook_confirmed")),
             "v36_entry_tier": tier["tier"],
             "v36_entry_tier_reason": tier["reason"],
             "v36_entry_mover_1h_rank": int(signal.get("mover_1h_rank", 999)),
@@ -2560,7 +2566,7 @@ def main():
         wallet["capital_adjustment_ids"] = applied_v36[-100:]
         wallet["v36_capital_topup_idr"] = round(V36_CAPITAL_TOPUP_IDR, 2)
         print(f"[V36 CAPITAL] Added Rp{V36_CAPITAL_TOPUP_IDR:,.0f} once; existing positions/history preserved.")
-    wallet["agent_version"] = "36.0"
+    wallet["agent_version"] = "38.0"
     v33_daily_rollover(wallet)
     v29_skip_entries = False
     if fresh_wallet:
@@ -2609,6 +2615,7 @@ def main():
 
     signals, universe_count = scan(rate, [p["symbol"] for p in wallet["positions"]])
     market_learning = collect_learning_observations(signals)
+    v38_news_state = apply_v38_market_intelligence(signals)
     apply_symbol_learning(signals, wallet)
     apply_ai_predictions(signals, wallet, market_learning)
     apply_ai_market_gate(signals)
@@ -2656,11 +2663,13 @@ def main():
 
     price_map.update(prices([position["symbol"] for position in wallet["positions"]]))
     summary = update_wallet_summary(wallet, rate, price_map)
+    ai_market_brief = build_v38_ai_market_brief(signals, wallet, v38_news_state)
 
 
     save(SIGNALS, {
         "generated_at": now(),
-        "agent_version": "36.0",
+        "agent_version": "38.0",
+        "ai_market_brief": ai_market_brief,
         "currency": "IDR",
         "usd_idr": round(rate, 2),
         "universe_pairs_considered": universe_count,
@@ -2683,7 +2692,12 @@ def main():
             "v35_confidence_adjusted_risk_enabled": True,
             "v35_coin_min_samples_for_risk_exit": V35_MIN_COIN_SAMPLES,
             "v35_exit_requires_pf_expectancy_momentum_and_loss": True,
-            "v36_entry_logic": "Top 10 current 1H movers only; proven WR/PF/expectancy gets Rp10T, collecting history gets Rp100B",
+            "v36_entry_logic": "Legacy V36: Top 10 current 1H movers only; proven WR/PF/expectancy gets Rp10T, collecting history gets Rp100B",
+            "v38_entry_logic": "Top 3 current 1H movers OR Top 5 current 24H movers; requires setup confirmation and live Binance order-flow confirmation",
+            "v38_top_1h_rank": V38_TOP_1H_RANK,
+            "v38_top_24h_rank": V38_TOP_24H_RANK,
+            "v38_orderbook_confirmation_required": True,
+            "v38_news_sources": list(V38_NEWS_FEEDS),
             "v36_top10_1h_required": True,
             "v36_big_entry_idr": V36_BIG_ENTRY_IDR,
             "v36_learning_entry_idr": V36_LEARNING_ENTRY_IDR,
