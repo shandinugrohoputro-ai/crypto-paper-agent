@@ -122,6 +122,18 @@ jobs:
           pip install requests
       - name: Validate Python syntax
         run: python -m py_compile scripts/sim_bot.py scripts/v17_engine.py scripts/test_v7.py scripts/test_v24.py scripts/test_v25.py scripts/test_v34.py scripts/test_v35.py scripts/test_v36.py
+      - name: Validate dashboard JavaScript syntax
+        run: |
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          html = Path("public/index.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script>(.*?)</script>", html, re.S)
+          if not scripts:
+              raise SystemExit("No inline dashboard script found.")
+          Path("/tmp/dashboard.js").write_text("\\n".join(scripts), encoding="utf-8")
+          PY
+          node --check /tmp/dashboard.js
       - name: Run V36 Top 10 mover tiered-entry and Takeshi PnL risk regression tests
         run: python -m unittest discover -s scripts -p "test_*.py" -v
       - name: Full market scan, V36 Top 10 1H mover entries, Rp10T proven / Rp100B learning tiers, Takeshi PnL risk and Top 10 achievement learning
