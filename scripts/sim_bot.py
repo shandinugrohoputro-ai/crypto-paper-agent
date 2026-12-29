@@ -2261,7 +2261,7 @@ def v42_premover_whale_assessment(signal):
     whale = flow >= 85 and taker >= 60 and delta >= 1 and accel >= 1.5
     eligible = (not ranked and score >= 72 and flow >= 70 and taker >= 56 and accel >= 1.15 and -0.5 <= ret15 <= 2.8 and change24 <= 20 and (trend15 or signal.get("trigger_5m_confirmed", False)))
     reasons = [label for ok,label in [(flow>=70,"whale-flow kuat"),(taker>=56,"taker-buy dominan"),(delta>=1,"tekanan beli meningkat"),(accel>=1.15,"quote-volume berakselerasi"),(rvol>=1,"RVOL mendukung"),(trend15,"tren 15m bullish"),(trend1h,"tren 1H bullish"),(compression<=3,"harga masih terkompresi")] if ok]
-    return {"score":score,"eligible":bool(eligible),"whale_alert":bool(whale),"whale_alert_level":"STRONG" if whale else ("WATCH" if flow>=70 and taker>=56 else "LOW"),"flow_score":flow,"buy_pressure_pct":taker,"buy_pressure_delta_pct":delta,"quote_acceleration":accel,"rvol":rvol,"return_15m_pct":ret15,"change_24h_pct":change24,"reasons":reasons,"data_note":"Whale-flow proxy dari taker trades/volume/order book publik; bukan identifikasi wallet whale."}
+    return {"score":score,"eligible":bool(eligible),"ranked_target_already":bool(ranked),"whale_alert":bool(whale),"whale_alert_level":"STRONG" if whale else ("WATCH" if flow>=70 and taker>=56 else "LOW"),"flow_score":flow,"buy_pressure_pct":taker,"buy_pressure_delta_pct":delta,"quote_acceleration":accel,"rvol":rvol,"return_15m_pct":ret15,"change_24h_pct":change24,"reasons":reasons,"data_note":"Whale-flow proxy dari taker trades/volume/order book publik; bukan identifikasi wallet whale."}
 def v41_pre_mover_prediction(signal):
     """Require a forward estimate for entering Top 10 1H or Top 20 24H before rank membership."""
     try:
