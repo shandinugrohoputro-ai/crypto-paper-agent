@@ -357,7 +357,7 @@ async function renderTakeshiJournal(w,sd){
  const body=events.length?events.map(e=>'<article style="border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>'+esc(e.type||'EVENT')+' · '+esc(e.symbol||'TAKESHI')+'</b><span class="sub">'+wibDateTime(e.timestamp)+'</span></div><div style="margin-top:6px">'+esc(e.message||'')+'</div></article>').join(''):'<div class="empty">Belum ada entry/exit V42. Radar tetap merekam kandidat sebelum masuk ranking.</div>';
  el.innerHTML=head+body;
 }
-function render(){try{
+async function render(){try{
  const [w,sd]=await Promise.all([getJSON('./data/wallet.json'),getJSON('./data/signals.json')]);
  walletData=w;signalData=sd;renderTakeshiJournal(w,sd);renderAiBrief(sd);renderPreMovers(sd);renderMoverRadar(sd);renderGainers(sd);const x=w.last_run||{};
  document.getElementById('cash').textContent=money(x.cash_idr??w.cash_idr);
