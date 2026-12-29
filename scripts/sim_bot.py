@@ -606,6 +606,261 @@ def analyze(ticker, rate):
     }
 
 
+
+
+def v38_is_priority_mover(signal):
+    """V38 entry cohort: Top 3 by completed 1h return OR Top 5 by 24h change."""
+    try:
+        rank_1h = int((signal or {}).get("mover_1h_rank") or 999)
+        rank_24h = int((signal or {}).get("mover_24h_rank") or 999)
+    except (TypeError, ValueError):
+        return False
+    return 1 <= rank_1h <= V38_TOP_1H_RANK or 1 <= rank_24h <= V38_TOP_24H_RANK
+
+
+def v38_orderbook_is_confirmed(spread_pct, bid_share_pct, taker_buy_pct):
+    """Require a tight spread plus bid depth and aggressive-buy confirmation."""
+    try:
+        return bool(
+            float(spread_pct) <= V38_MAX_SPREAD_PCT
+            and float(bid_share_pct) >= V38_MIN_BOOK_BID_SHARE_PCT
+            and float(taker_buy_pct) >= V38_MIN_TAKER_BUY_PCT
+        )
+    except (TypeError, ValueError):
+        return False
+
+
+def fetch_v38_news():
+    """Fetch public RSS headlines once per scan; missing feeds never crash the trading scan."""
+    headlines, feed_status = [], []
+    for url in V38_NEWS_FEEDS:
+        try:
+            response = S.get(url, timeout=8)
+            response.raise_for_status()
+            root = ET.fromstring(response.content)
+            items = root.findall(".//item")
+            if not items:
+                items = [node for node in root.iter() if node.tag.lower().endswith("entry")]
+            count = 0
+            for item in items[:35]:
+                def child_text(name):
+                    node = next((n for n in list(item) if n.tag.lower().endswith(name.lower())), None)
+                    return (node.text or "").strip() if node is not None else ""
+                title = child_text("title")
+                description = re.sub(r"<[^>]+>", " ", child_text("description") or child_text("summary"))
+                link = child_text("link")
+                if title:
+                    headlines.append({
+                        "title": re.sub(r"\s+", " ", title)[:240],
+                        "description": re.sub(r"\s+", " ", description)[:500],
+                        "url": link[:500],
+                        "source": url,
+                    })
+                    count += 1
+            feed_status.append({"source": url, "status": "OK", "items": count})
+        except Exception as error:
+            feed_status.append({"source": url, "status": "UNAVAILABLE", "error": str(error)[:180]})
+    return headlines[:70], feed_status
+
+
+def apply_v38_market_intelligence(signals):
+    """Add Top 3/Top 5 ranks, live order-book + aggTrade checks, and matched news context."""
+    by_symbol = {row.get("symbol"): row for row in signals}
+    top24 = sorted(signals, key=lambda x: float(x.get("change_24h_pct", -999)), reverse=True)
+    top1 = sorted(signals, key=lambda x: float(x.get("return_1h_pct", -999)), reverse=True)
+    radar = sorted(signals, key=lambda x: float(x.get("v26_accumulation_quality_score", 0)), reverse=True)
+    shortlist, seen = [], set()
+    pool = top24[:V38_TOP_24H_RANK] + top1[:V38_TOP_1H_RANK]
+    pool += [x for x in radar if float(x.get("v26_accumulation_quality_score", 0)) >= 70][:4]
+    for row in pool:
+        symbol = row.get("symbol")
+        if symbol and symbol not in seen and len(shortlist) < V38_MICROSTRUCTURE_LIMIT:
+            shortlist.append(symbol)
+            seen.add(symbol)
+    for row in signals:
+        row.setdefault("v38_orderbook_checked", False)
+        row.setdefault("v38_orderbook_confirmed", False)
+        row.setdefault("v38_news_match_count", 0)
+        row.setdefault("v38_news_sentiment_score", 0)
+        row.setdefault("v38_news_headlines", [])
+    for symbol in shortlist:
+        row = by_symbol.get(symbol)
+        if not row:
+            continue
+        try:
+            book = api("/api/v3/depth", {"symbol": symbol, "limit": 20})
+            bids, asks = book.get("bids", []), book.get("asks", [])
+            bid_notional = sum(float(price) * float(qty) for price, qty in bids)
+            ask_notional = sum(float(price) * float(qty) for price, qty in asks)
+            total_depth = bid_notional + ask_notional
+            bid_share = bid_notional / total_depth * 100 if total_depth else 0.0
+            best_bid = float(bids[0][0]) if bids else 0.0
+            best_ask = float(asks[0][0]) if asks else 0.0
+            mid = (best_bid + best_ask) / 2 if best_bid and best_ask else 0.0
+            spread = (best_ask - best_bid) / mid * 100 if mid else 999.0
+            trades = api("/api/v3/aggTrades", {"symbol": symbol, "limit": 100})
+            total_quote = buy_quote = 0.0
+            for trade in trades:
+                quote = float(trade.get("p", 0)) * float(trade.get("q", 0))
+                total_quote += quote
+                if not bool(trade.get("m", True)):
+                    buy_quote += quote
+            taker_buy = buy_quote / total_quote * 100 if total_quote else 0.0
+            row.update({
+                "v38_orderbook_checked": True,
+                "v38_orderbook_bid_share_pct": round(bid_share, 2),
+                "v38_orderbook_taker_buy_pct": round(taker_buy, 2),
+                "v38_orderbook_spread_pct": round(spread, 4),
+                "v38_orderbook_depth_usdt": round(total_depth, 2),
+                "v38_orderbook_confirmed": v38_orderbook_is_confirmed(spread, bid_share, taker_buy),
+            })
+        except Exception as error:
+            row["v38_orderbook_error"] = str(error)[:180]
+            print(f"[V38 ORDER FLOW] {symbol}: {error}", file=sys.stderr)
+
+    headlines, feed_status = fetch_v38_news()
+    for row in signals:
+        base = str(row.get("base_asset") or (
+            row.get("symbol", "")[:-4] if row.get("symbol", "").endswith("USDT") else row.get("symbol", "")
+        )).upper()
+        if len(base) < 3:
+            continue
+        pattern = re.compile(r"(?<![A-Z0-9])\$?" + re.escape(base) + r"(?![A-Z0-9])", re.I)
+        matched = [item for item in headlines if pattern.search(item["title"] + " " + item["description"])]
+        score = 0
+        for item in matched:
+            content = (item["title"] + " " + item["description"]).lower()
+            score += sum(1 for term in V38_BULLISH_NEWS_TERMS if term in content)
+            score -= sum(1 for term in V38_BEARISH_NEWS_TERMS if term in content)
+        row["v38_news_match_count"] = len(matched)
+        row["v38_news_sentiment_score"] = max(-5, min(5, score))
+        row["v38_news_headlines"] = [{"title": x["title"], "url": x["url"]} for x in matched[:3]]
+    return {
+        "fetched_at": now(), "feed_status": feed_status,
+        "headline_count": len(headlines),
+        "matched_symbol_count": sum(1 for row in signals if row.get("v38_news_match_count")),
+        "sources": list(V38_NEWS_FEEDS),
+        "method": "public RSS headlines with transparent ticker/keyword matching; not an LLM sentiment model",
+    }
+
+
+def build_v38_ai_market_brief(signals, wallet, market_news):
+    """Generate an auditable paper-trading brief from mover ranks, MTF, news and order flow."""
+    top24 = sorted(signals, key=lambda x: float(x.get("change_24h_pct", -999)), reverse=True)[:V38_TOP_24H_RANK]
+    top1 = sorted(signals, key=lambda x: float(x.get("return_1h_pct", -999)), reverse=True)[:V38_TOP_1H_RANK]
+    radar = sorted(
+        [x for x in signals if float(x.get("v26_accumulation_quality_score", 0)) >= 55],
+        key=lambda x: (
+            float(x.get("ai_gain1h_probability_15m") or 0),
+            float(x.get("v26_accumulation_quality_score", 0)),
+        ),
+        reverse=True,
+    )[:5]
+    priority, seen = [], set()
+    for row in top1 + top24:
+        symbol = row.get("symbol")
+        if symbol and symbol not in seen:
+            priority.append(row)
+            seen.add(symbol)
+    active = {p.get("symbol") for p in wallet.get("positions", [])}
+    stats_by_symbol = learning_report(wallet).get("symbol_performance", {})
+    recommendations = []
+    for row in priority:
+        symbol = row.get("symbol")
+        rank1, rank24 = row.get("mover_1h_rank"), row.get("mover_24h_rank")
+        reasons = []
+        technical_ok = v26_technical_entry_ok(row)
+        premover_ok = v24_pre_mover_entry_ok(row)
+        if symbol in active:
+            decision = "HOLD · POSISI AKTIF"
+        elif not (technical_ok or premover_ok):
+            decision = "WAIT · SETUP BELUM LOLOS"
+            reasons = row.get("entry_filter_reasons") or (
+                v24_pre_mover_entry_reasons(row) if not premover_ok else v26_technical_entry_reasons(row)
+            )
+        elif not row.get("v38_orderbook_confirmed"):
+            decision = "WAIT · ORDER FLOW BELUM KONFIRMASI"
+            reasons = ["Spread, bid depth, dan agresor beli belum lolos konfirmasi V38."]
+        elif int(row.get("v38_news_sentiment_score", 0)) <= -2:
+            decision = "AVOID · RISIKO BERITA"
+            reasons = ["Headline yang cocok dengan ticker menunjukkan kata kunci risiko negatif."]
+        elif row.get("market_risk_off") and not row.get("v31_risk_off_recovery_eligible"):
+            decision = "WAIT · BTC RISK-OFF"
+            reasons = ["Pasar luas sedang risk-off; tunggu pemulihan yang terkonfirmasi."]
+        else:
+            path = "DUAL_CONFIRMATION" if technical_ok and premover_ok else (
+                "TECHNICAL" if technical_ok else "PREMOVER_WHALE_FLOW"
+            )
+            coin = stats_by_symbol.get(symbol, {})
+            method = (coin.get("strategy_performance", {}) or {}).get(path, {})
+            tier = v36_entry_assessment(coin, method)
+            if tier["tier"] == "BLOCKED":
+                decision = "AVOID · RIWAYAT KINERJA"
+                reasons = [tier["reason"]]
+            elif wallet.get("v33_daily_stop_triggered"):
+                decision = "WAIT · DAILY RISK STOP"
+                reasons = ["Batas risiko harian menghentikan entry baru."]
+            else:
+                decision = "BUY READY · PAPER"
+                reasons = ["Top 3 1H / Top 5 24H, setup teknikal/flow, order book, dan filter berita lolos."]
+        price = float(row.get("price_usdt", 0) or 0)
+        recommendations.append({
+            "symbol": symbol, "decision": decision, "reason": " ".join(str(x) for x in reasons[:3]),
+            "rank_1h": rank1, "rank_24h": rank24,
+            "return_1h_pct": row.get("return_1h_pct"), "change_24h_pct": row.get("change_24h_pct"),
+            "price_usdt": price,
+            "stop_loss_usdt": round(price * (1 - V34_FIXED_SL_PCT), 12) if price else None,
+            "take_profit_usdt": round(price * (1 + V34_FIXED_SL_PCT * V34_FIXED_TP_R_MULTIPLE), 12) if price else None,
+            "orderbook_confirmed": bool(row.get("v38_orderbook_confirmed")),
+            "bid_share_pct": row.get("v38_orderbook_bid_share_pct"),
+            "taker_buy_pct": row.get("v38_orderbook_taker_buy_pct"),
+            "spread_pct": row.get("v38_orderbook_spread_pct"),
+            "news_match_count": row.get("v38_news_match_count", 0),
+            "news_sentiment_score": row.get("v38_news_sentiment_score", 0),
+            "ai_top1h_probability": row.get("ai_gain1h_probability_15m"),
+            "ai_top24h_probability": row.get("ai_gain24h_probability_15m"),
+        })
+    top24_text = ", ".join(
+        f"{x.get('symbol')} ({float(x.get('change_24h_pct', 0)):+.2f}%)" for x in top24
+    ) or "belum tersedia"
+    top1_text = ", ".join(
+        f"{x.get('symbol')} ({float(x.get('return_1h_pct', 0)):+.2f}%)" for x in top1
+    ) or "belum tersedia"
+    radar_text = ", ".join(
+        f"{x.get('symbol')} ({float(x.get('ai_gain1h_probability_15m') or 0) * 100:.0f}% AI Top-1H)"
+        for x in radar[:3]
+    ) or "belum ada kandidat kuat"
+    buy_ready = [x["symbol"] for x in recommendations if x["decision"] == "BUY READY · PAPER"]
+    waiting = [x["symbol"] for x in recommendations if x["decision"].startswith("WAIT")]
+    market_regime = "RISK-OFF" if any(x.get("market_risk_off") for x in signals) else "NORMAL / CAMPURAN"
+    summary = (
+        f"Regime {market_regime}. Top 3 mover 1H: {top1_text}. Top 5 mover 24H: {top24_text}. "
+        f"Kandidat pre-mover: {radar_text}. "
+        + (f"Instruksi AI: BUY READY PAPER untuk {', '.join(buy_ready)}."
+           if buy_ready else "Instruksi AI: belum ada BUY yang lolos seluruh konfirmasi; jangan memaksa entry.")
+        + (f" Menunggu konfirmasi: {', '.join(waiting)}." if waiting else "")
+    )
+    news_items = []
+    for row in priority:
+        for item in row.get("v38_news_headlines", []):
+            if item not in news_items:
+                news_items.append(item)
+    return {
+        "version": "V38", "generated_at": now(),
+        "engine": "rule-based market analyst + per-coin forward-learning model",
+        "summary": summary, "market_regime": market_regime,
+        "top5_24h": [{"symbol": x.get("symbol"), "change_24h_pct": x.get("change_24h_pct")} for x in top24],
+        "top3_1h": [{"symbol": x.get("symbol"), "return_1h_pct": x.get("return_1h_pct")} for x in top1],
+        "premover_watch": [{
+            "symbol": x.get("symbol"), "ai_top1h_probability": x.get("ai_gain1h_probability_15m"),
+            "score": x.get("v26_accumulation_quality_score"),
+        } for x in radar],
+        "recommendations": recommendations, "news_headlines": news_items[:8],
+        "news_status": market_news,
+        "disclaimer": "BUY READY adalah instruksi paper-trading, bukan order sungguhan. Berita memakai pencocokan ticker/kata kunci RSS, bukan pemahaman LLM; order book adalah snapshot dan dapat berubah.",
+    }
+
+
 def prices(symbols):
     if not symbols:
         return {}
