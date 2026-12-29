@@ -71,7 +71,8 @@ V36_MIN_WIN_RATE_PCT = float(os.getenv("V36_MIN_WIN_RATE_PCT", "60"))
 V36_MIN_PROFIT_FACTOR = float(os.getenv("V36_MIN_PROFIT_FACTOR", "1.5"))
 V36_MIN_EXPECTANCY_PCT = float(os.getenv("V36_MIN_EXPECTANCY_PCT", "0.25"))
 V36_PORTFOLIO_RISK_CAP_PCT = float(os.getenv("V36_PORTFOLIO_RISK_CAP_PCT", "2.0")) / 100
-V36_DAILY_LOSS_CAP_PCT = float(os.getenv("V36_DAILY_LOSS_CAP_PCT", "0.5")) / 100
+V36_DAILY_LOSS_CAP_PCT = float(os.getenv("V36_DAILY_LOSS_CAP_PCT", "3.0")) / 100
+V44_ENTRY_RESET_ID = os.getenv("V44_ENTRY_RESET_ID", "").strip()
 V36_OPERATION_ID = os.getenv("V36_OPERATION_ID", "V36_TOPUP_100T_20261229").strip()
 V36_CAPITAL_TOPUP_IDR = float(os.getenv("V36_CAPITAL_TOPUP_IDR", "100000000000000"))
 
@@ -2522,14 +2523,14 @@ def v43_swing_entry_eligible(signal):
     return bool(
         rank <= 3 and rank1 > 1
         and volume >= float(os.getenv("SWING_MIN_24H_QUOTE_VOLUME", "2000000"))
-        and 0.4 <= pullback <= float(os.getenv("SWING_MAX_PULLBACK_FROM_HIGH_PCT", "8.0"))
+        and 0.3 <= pullback <= float(os.getenv("SWING_MAX_PULLBACK_FROM_HIGH_PCT", "10.0"))
         and (signal.get("rebound_confirmed") or (
             signal.get("rsi_rising") and (signal.get("reclaim_ema9") or signal.get("higher_lows"))
-            and rebound >= 55
+            and rebound >= 50
         ))
-        and rvol >= float(os.getenv("SWING_MIN_RVOL", "0.9"))
-        and -0.8 <= ret15 <= 2.5 and rsi < 78
-        and (ai_prob >= 0.20 or rebound >= 65)
+        and rvol >= float(os.getenv("SWING_MIN_RVOL", "0.65"))
+        and -1.2 <= ret15 <= 3.0 and rsi < 80
+        and (ai_prob >= 0.05 or rebound >= 55)
     )
 
 
@@ -2556,22 +2557,25 @@ def v43_early_entry_eligible(signal):
         return False
     if ret15 > 3.5 or ret1h > 8.0 or change24 > 40 or rsi < 27 or rsi > 80:
         return False
+    quality = max(score, v17)
     technical = (
         (signal.get("trend_5m") == "BULLISH" or signal.get("trigger_5m_confirmed"))
         and (signal.get("trend_15m") == "BULLISH" or signal.get("rebound_confirmed"))
-        and rvol >= 0.45 and rsi >= 30 and max(score, v17) >= 55
+        and rvol >= 0.30 and rsi >= 30 and quality >= 50
     )
     flow = (
-        (flow >= 55 or taker >= 52 or delta >= 0.5 or accel >= 0.95)
-        and (signal.get("trend_15m") == "BULLISH" or signal.get("trigger_5m_confirmed"))
-        and max(score, v17) >= 52
+        (flow >= 45 or taker >= 50.5 or delta >= 0.2 or accel >= 0.85)
+        and (signal.get("trend_15m") == "BULLISH" or signal.get("trigger_5m_confirmed")
+             or signal.get("rebound_confirmed"))
+        and quality >= 48
     )
     model = (
         max(float(signal.get("ai_future_top10_1h_probability") or 0),
-            float(signal.get("ai_future_top20_24h_probability") or 0)) >= 0.06
-        and max(score, v17) >= 55
+            float(signal.get("ai_future_top20_24h_probability") or 0)) >= 0.05
+        and quality >= 50
     )
-    return bool(technical or flow or model or signal.get("v24_pre_mover_candidate"))
+    premover = bool(signal.get("v24_pre_mover_candidate")) and quality >= 48
+    return bool(technical or flow or model or premover)
 
 
 def v43_entry_lane(signal):
@@ -2583,9 +2587,10 @@ def v43_entry_lane(signal):
             and (signal.get("trend_15m") == "BULLISH" or signal.get("rebound_confirmed"))
         )
         flow = (
-            float(signal.get("v24_whale_flow_score", 0) or 0) >= 55
-            or float(signal.get("buy_pressure_pct", 0) or 0) >= 52
-            or float(signal.get("v26_quote_acceleration_3x5m", 0) or 0) >= 0.95
+            float(signal.get("v24_whale_flow_score", 0) or 0) >= 45
+            or float(signal.get("buy_pressure_pct", 0) or 0) >= 50.5
+            or float(signal.get("buy_pressure_change_pct", 0) or 0) >= 0.2
+            or float(signal.get("v26_quote_acceleration_3x5m", 0) or 0) >= 0.85
         )
         return "DUAL_CONFIRMATION" if technical and flow else ("TECHNICAL" if technical else "PREMOVER_WHALE_FLOW")
     return None
@@ -2817,6 +2822,16 @@ def main():
         wallet.setdefault("v33_daily_entry_notional_idr", 0.0)
         print("[INFO] Upgrade: preserve wallet history and AI learning.")
 
+    # V44: clear the stale daily circuit-breaker exactly once; preserve wallet history.
+    v44_reset_ids = wallet.setdefault("v44_entry_reset_ids", [])
+    if V44_ENTRY_RESET_ID and V44_ENTRY_RESET_ID not in v44_reset_ids:
+        wallet["v33_daily_stop_triggered"] = False
+        wallet["v33_daily_date"] = datetime.now(ZoneInfo("Asia/Jakarta")).date().isoformat()
+        wallet["v33_daily_entry_notional_idr"] = 0.0
+        v44_reset_ids.append(V44_ENTRY_RESET_ID)
+        wallet["v44_entry_reset_at"] = now()
+        print("[V44 ENTRY RESET] Stale daily stop cleared once; wallet history and cash preserved.")
+
     # V32 one-time paper-capital contribution. Add to cash and cost basis without
     # closing positions, clearing trades, or resetting AI learning/history.
     v32_operation_id = os.getenv("V32_OPERATION_ID", "").strip()
@@ -2941,7 +2956,7 @@ def main():
         wallet["v33_daily_date"] = datetime.now(ZoneInfo("Asia/Jakarta")).date().isoformat()
         v42_skip_entries = True
         print(f"[V42 RESET] capital=Rp{v42_reset_amount:,.0f}; archived_positions={len(legacy_positions)}; legacy_trades={len(wallet.get('trades', []))}; first scan entries paused.")
-    wallet["agent_version"] = "43.0"
+    wallet["agent_version"] = "44.0"
     v33_daily_rollover(wallet)
     v29_skip_entries = False
     if fresh_wallet:
@@ -3059,7 +3074,7 @@ def main():
     wallet["v42_radar_observations"] = history[-3000:]
     save(SIGNALS, {
         "generated_at": now(),
-        "agent_version": "43.0",
+        "agent_version": "44.0",
         "v42_radar_summary": {"candidates":sum(1 for x in radar_rows if x["eligible"]),
             "strong_whale_alerts":sum(1 for x in radar_rows if x["whale_alert"]),
             "tracked_this_scan":len(radar_rows)},
