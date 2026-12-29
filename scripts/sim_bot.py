@@ -1906,6 +1906,14 @@ def enforce_v33_daily_stop(wallet, price_map, rate):
     return m
 
 
+def v36_is_top10_1h_mover(signal):
+    try:
+        rank = int((signal or {}).get("mover_1h_rank", 999) or 999)
+    except (TypeError, ValueError):
+        return False
+    return 1 <= rank <= 10
+
+
 def v36_entry_assessment(coin_stats, method_stats):
     """Classify proven positive expectancy versus small-sample learning or mature weak history."""
     coin_stats = coin_stats or {}
@@ -1948,7 +1956,7 @@ def open_positions(wallet, signals, rate, price_map, closed_symbols):
     # V36: only live Top 10 1H movers can open; proven history gets Rp10T, cold-start gets Rp100B.
     candidates = sorted(
         [signal for signal in signals
-         if 1 <= int(signal.get("mover_1h_rank", 999) or 999) <= 10
+         if v36_is_top10_1h_mover(signal)
          and signal.get("symbol") not in opened
          and signal.get("symbol") not in closed_symbols
          and not recent_stop_cooldown(wallet, signal.get("symbol"))
