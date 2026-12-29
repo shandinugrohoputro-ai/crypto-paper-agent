@@ -1,4 +1,4 @@
-name: Crypto Paper Agent V34
+name: Crypto Paper Agent V35
 
 on:
   push:
@@ -38,6 +38,13 @@ jobs:
       V34_COIN_MIN_SAMPLES: "10"
       V34_COIN_MAX_WIN_RATE: "50.0"
       V34_EXIT_LOSS_THRESHOLD_PCT: "-0.35"
+      V35_MIN_COIN_SAMPLES: "12"
+      V35_MIN_METHOD_SAMPLES: "8"
+      V35_WEAK_WR_PCT: "50.0"
+      V35_WEAK_PF: "0.80"
+      V35_WEAK_EXPECTANCY_PCT: "-0.20"
+      V35_EXIT_LOSS_PCT: "-0.60"
+      V35_WEAK_MTF_SCORE: "45"
       V33_DAILY_ENTRY_LOSS_PCT: "2.0"
       V33_FIXED_SL_PCT: "1.8"
       V33_FIXED_TP_R_MULTIPLE: "3.0"
@@ -103,10 +110,10 @@ jobs:
           python -m pip install --upgrade pip
           pip install requests
       - name: Validate Python syntax
-        run: python -m py_compile scripts/sim_bot.py scripts/v17_engine.py scripts/test_v7.py scripts/test_v24.py scripts/test_v25.py
-      - name: Run V34 Takeshi adaptive risk and regression tests
+        run: python -m py_compile scripts/sim_bot.py scripts/v17_engine.py scripts/test_v7.py scripts/test_v24.py scripts/test_v25.py scripts/test_v34.py scripts/test_v35.py
+      - name: Run V35 Takeshi confidence-aware risk and regression tests
         run: python -m unittest discover -s scripts -p "test_*.py" -v
-      - name: Full market scan, V34 Rp100B nominal entries, Takeshi adaptive risk and Top 20 mover learning
+      - name: Full market scan, V34 Rp100B nominal entries, V35 Takeshi adaptive risk and Top 20 mover learning
         run: python scripts/sim_bot.py
       - name: Publish dashboard data
         run: |
