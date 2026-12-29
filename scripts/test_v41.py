@@ -49,14 +49,18 @@ class V41StrategyRepairTests(unittest.TestCase):
         signal = self.early_signal() | {"ai_future_top10_1h_probability": 0.04,
             "ai_future_top20_24h_probability": 0.05}
         with patch("sim_bot.V41_MIN_TOP10_1H_PROBABILITY", 0.12), patch("sim_bot.V41_MIN_TOP20_24H_PROBABILITY", 0.18):
-            reasons = v41_entry_block_reasons(signal)
-            self.assertTrue(any("Prediksi forward" in reason for reason in reasons))
+            result = v41_pre_mover_prediction(signal)
+            self.assertEqual(result["mode"], "RULE_CONFIRMED_EARLY_RADAR")
+            self.assertIsNone(result["probability"])
 
-    def test_insufficient_forward_samples_are_rejected(self):
+    def test_insufficient_forward_samples_can_use_confirmed_v42_early_radar(self):
         signal = self.early_signal() | {"ai_future_top10_1h_samples": 12,
             "ai_future_top20_24h_samples": 15}
         with patch("sim_bot.V41_MIN_FORWARD_SAMPLES", 40):
-            self.assertFalse(v41_pre_mover_prediction(signal)["eligible"])
+            result = v41_pre_mover_prediction(signal)
+            self.assertTrue(result["eligible"])
+            self.assertEqual(result["mode"], "RULE_CONFIRMED_EARLY_RADAR")
+            self.assertIsNone(result["probability"])
 
     def test_tight_spread_technical_pre_mover_can_pass_without_full_book_confirmation(self):
         signal = self.early_signal() | {
