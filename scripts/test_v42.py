@@ -41,7 +41,12 @@ class V42EarlyRadarTests(unittest.TestCase):
             result = v41_pre_mover_prediction(signal)
         self.assertTrue(result["eligible"])
         self.assertEqual(result["mode"], "LEARNED_FORWARD")
-        self.assertEqual(result["target"], "TOP10_1H")
+        self.assertEqual(result["target"], "BOTH")
+
+    def test_early_radar_requires_buy_pressure_to_be_increasing(self):
+        signal = self.strong_early_signal() | {"buy_pressure_change_pct": 0.0}
+        result = v42_premover_whale_assessment(signal)
+        self.assertFalse(result["eligible"])
 
     def test_early_radar_fallback_does_not_fabricate_probability(self):
         with patch("sim_bot.V41_MIN_FORWARD_SAMPLES", 40):
