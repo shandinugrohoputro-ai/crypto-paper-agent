@@ -2510,8 +2510,15 @@ def v43_swing_entry_eligible(signal):
         rebound = float(signal.get("rebound_score", 0) or 0)
         ret15 = float(signal.get("return_15m_pct", 0) or 0)
         rsi = float(signal.get("rsi_5m", 50) or 50)
+        ai_prob = max(float(signal.get("ai_future_top5_24h_probability") or 0),
+                      float(signal.get("ai_gain24h_probability_15m") or 0))
+        ai_samples = max(int(signal.get("ai_future_top5_24h_samples") or 0),
+                         int(signal.get("ai_gain24h_samples") or 0))
     except (TypeError, ValueError):
         return False
+    signal["v43_swing_ai_probability"] = round(ai_prob, 4)
+    signal["v43_swing_ai_samples"] = ai_samples
+    signal["v43_swing_setup_score"] = round(rebound * 0.65 + ai_prob * 100 * 0.35, 2)
     return bool(
         rank <= 3 and rank1 > 1
         and volume >= float(os.getenv("SWING_MIN_24H_QUOTE_VOLUME", "2000000"))
@@ -2522,6 +2529,7 @@ def v43_swing_entry_eligible(signal):
         ))
         and rvol >= float(os.getenv("SWING_MIN_RVOL", "0.9"))
         and -0.8 <= ret15 <= 2.5 and rsi < 78
+        and (ai_prob >= 0.20 or rebound >= 65)
     )
 
 
@@ -2611,7 +2619,7 @@ def open_positions(wallet, signals, rate, price_map, closed_symbols):
         candidates.append(signal)
     candidates.sort(key=lambda item: (
         item.get("v43_entry_lane") == "SWING_PULLBACK_REBOUND",
-        float(item.get("score", 0) or 0),
+        float(item.get("v43_swing_setup_score", item.get("score", 0)) or 0),
         float(item.get("v24_whale_flow_score", 0) or 0),
         float(item.get("rvol", 0) or 0),
         float(item.get("quote_volume_24h_usdt", 0) or 0),
