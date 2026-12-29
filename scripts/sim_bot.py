@@ -47,6 +47,13 @@ V34_FIXED_TP_R_MULTIPLE = float(os.getenv("V34_FIXED_TP_R_MULTIPLE", "3.0"))
 V34_COIN_MIN_SAMPLES = int(os.getenv("V34_COIN_MIN_SAMPLES", "10"))
 V34_COIN_MAX_WIN_RATE = float(os.getenv("V34_COIN_MAX_WIN_RATE", "50.0"))
 V34_EXIT_LOSS_THRESHOLD_PCT = float(os.getenv("V34_EXIT_LOSS_THRESHOLD_PCT", "-0.35"))
+V35_MIN_COIN_SAMPLES = int(os.getenv("V35_MIN_COIN_SAMPLES", "12"))
+V35_MIN_METHOD_SAMPLES = int(os.getenv("V35_MIN_METHOD_SAMPLES", "8"))
+V35_WEAK_WR_PCT = float(os.getenv("V35_WEAK_WR_PCT", "50.0"))
+V35_WEAK_PF = float(os.getenv("V35_WEAK_PF", "0.80"))
+V35_WEAK_EXPECTANCY_PCT = float(os.getenv("V35_WEAK_EXPECTANCY_PCT", "-0.20"))
+V35_EXIT_LOSS_PCT = float(os.getenv("V35_EXIT_LOSS_PCT", "-0.60"))
+V35_WEAK_MTF_SCORE = float(os.getenv("V35_WEAK_MTF_SCORE", "45"))
 
 
 MAX_ENTRY_RET15_PCT = float(os.getenv("MAX_ENTRY_RET15_PCT", "3.0"))
@@ -104,7 +111,7 @@ BASES = [
     "https://api.binance.com",
 ]
 S = requests.Session()
-S.headers["User-Agent"] = "CryptoPaperAgent/18.0"
+S.headers["User-Agent"] = "CryptoPaperAgent/35.0"
 
 EXCLUDED_BASES = {
     # Stablecoins / fiat-linked assets
@@ -187,7 +194,7 @@ def default_wallet(rate):
     stamp = now()
     return {
         "schema_version": 2,
-        "agent_version": "34.0",
+        "agent_version": "35.0",
         "currency": "IDR",
         "initial_cash_usd": INITIAL_CASH_USD,
         "initial_usd_idr": round(rate, 2),
@@ -730,39 +737,72 @@ def recent_exit_trigger(position, current_price):
     return None, current_price, {"low_1m": observed_low, "high_1m": observed_high, "active_stop": stop}
 
 
+def wilson_lower_bound_pct(wins, samples, z=1.96):
+    """95% Wilson lower confidence bound for a historical win rate."""
+    n = max(0, int(samples))
+    w = max(0, min(n, int(wins)))
+    if n == 0:
+        return None
+    p = w / n
+    z2 = z * z
+    denominator = 1 + z2 / n
+    centre = p + z2 / (2 * n)
+    margin = z * ((p * (1 - p) / n + z2 / (4 * n * n)) ** 0.5)
+    return round(max(0.0, (centre - margin) / denominator) * 100, 2)
+
+
 def v34_position_risk_assessment(coin_stats, method_stats, signal, pnl_pct):
-    """Historical WR is a risk input, never a stand-alone sell signal."""
-    samples = int((coin_stats or {}).get("closed_trades", 0))
-    wr = float((coin_stats or {}).get("win_rate_pct", 0.0))
-    pf_raw = (coin_stats or {}).get("profit_factor", 0.0)
-    pf = float("inf") if pf_raw == "inf" else float(pf_raw or 0.0)
-    expectancy = float((coin_stats or {}).get("expectancy_pct", 0.0))
-    method_samples = int((method_stats or {}).get("closed_trades", 0))
-    method_wr = float((method_stats or {}).get("win_rate_pct", 0.0))
-    method_pf_raw = (method_stats or {}).get("profit_factor", 0.0)
-    method_pf = float("inf") if method_pf_raw == "inf" else float(method_pf_raw or 0.0)
-    enough = samples >= V34_COIN_MIN_SAMPLES
-    coin_weak = enough and wr < V34_COIN_MAX_WIN_RATE and pf < 1.0 and expectancy < 0.0
-    method_weak = method_samples >= 8 and method_wr < 45.0 and method_pf < 1.0
+    """V35 Takeshi: confidence-aware evidence; WR alone can never force an exit."""
+    coin_stats = coin_stats or {}
+    method_stats = method_stats or {}
+    samples = int(coin_stats.get("closed_trades", 0) or 0)
+    wins = int(coin_stats.get("wins", round(samples * float(coin_stats.get("win_rate_pct", 0) or 0) / 100)) or 0)
+    wr = float(coin_stats.get("win_rate_pct", 0.0) or 0.0)
+    pf_raw = coin_stats.get("profit_factor")
+    pf = float("inf") if pf_raw == "inf" else (float(pf_raw) if pf_raw is not None else None)
+    expectancy = float(coin_stats.get("expectancy_pct", coin_stats.get("avg_pnl_pct", 0.0)) or 0.0)
+    method_samples = int(method_stats.get("closed_trades", 0) or 0)
+    method_wr = float(method_stats.get("win_rate_pct", 0.0) or 0.0)
+    method_pf_raw = method_stats.get("profit_factor")
+    method_pf = float("inf") if method_pf_raw == "inf" else (float(method_pf_raw) if method_pf_raw is not None else None)
+    method_expectancy = float(method_stats.get("expectancy_pct", method_stats.get("avg_pnl_pct", 0.0)) or 0.0)
+    lower = wilson_lower_bound_pct(wins, samples)
+    confidence = "HIGH" if samples >= 30 else ("MEDIUM" if samples >= 12 else "LOW")
+    enough = samples >= V35_MIN_COIN_SAMPLES
+    coin_weak = bool(
+        enough and wr < V35_WEAK_WR_PCT
+        and pf is not None and pf < V35_WEAK_PF
+        and expectancy <= V35_WEAK_EXPECTANCY_PCT
+    )
+    method_weak = bool(
+        method_samples >= V35_MIN_METHOD_SAMPLES
+        and method_pf is not None and method_pf < V35_WEAK_PF
+        and method_expectancy < 0
+    )
     trend5 = str((signal or {}).get("trend_5m", "")).upper()
     trend15 = str((signal or {}).get("trend_15m", "")).upper()
     score = float((signal or {}).get("v17_score", (signal or {}).get("score", 100)) or 0)
-    momentum_weak = (trend5 == "BEARISH" and trend15 == "BEARISH") or score < 45
-    exit_now = bool(coin_weak and momentum_weak and float(pnl_pct) <= V34_EXIT_LOSS_THRESHOLD_PCT)
+    momentum_weak = (trend5 == "BEARISH" and trend15 == "BEARISH") or score < V35_WEAK_MTF_SCORE
+    exit_now = bool(coin_weak and momentum_weak and float(pnl_pct) <= V35_EXIT_LOSS_PCT)
     if exit_now:
-        status, reason = "EXIT", "WR koin rendah + PF/expectancy negatif + momentum melemah"
-    elif coin_weak or (enough and wr < V34_COIN_MAX_WIN_RATE) or method_weak:
-        status, reason = "WASPADA", "Riwayat koin/metode di bawah ambang; evaluasi momentum dan batas risiko"
-    elif samples < V34_COIN_MIN_SAMPLES:
-        status, reason = "DATA TERBATAS", "Sampel trade historis belum cukup untuk keputusan berbasis WR"
+        status, reason = "EXIT", "Sampel memadai + PF/expectancy koin lemah + momentum live rusak + posisi melewati ambang rugi"
+    elif coin_weak or method_weak:
+        status, reason = "WASPADA", "Statistik net koin/metode melemah; tunggu konfirmasi momentum, WR bukan pemicu jual tunggal"
+    elif samples < V35_MIN_COIN_SAMPLES:
+        status, reason = "DATA TERBATAS", "Sampel trade belum cukup; confidence statistik rendah"
     else:
-        status, reason = "HOLD", "Riwayat memadai; tetap tunduk pada SL/TP dan momentum live"
-    return {"status": status, "reason": reason, "exit": exit_now,
-            "coin_win_rate_pct": wr if samples else None, "coin_samples": samples,
-            "method_win_rate_pct": method_wr if method_samples else None,
-            "method_samples": method_samples, "profit_factor": pf_raw,
-            "expectancy_pct": expectancy}
-
+        status, reason = "HOLD", "Statistik koin belum menunjukkan kombinasi risiko EXIT; hard SL/TP tetap prioritas"
+    return {
+        "status": status, "reason": reason, "exit": exit_now,
+        "coin_win_rate_pct": wr if samples else None, "coin_samples": samples,
+        "coin_wr_lower_95_pct": lower, "confidence": confidence,
+        "method_win_rate_pct": method_wr if method_samples else None,
+        "method_samples": method_samples, "profit_factor": pf_raw,
+        "expectancy_pct": expectancy,
+        "method_profit_factor": method_pf_raw,
+        "method_expectancy_pct": method_expectancy if method_samples else None,
+        "momentum_weak": momentum_weak,
+    }
 
 def apply_v34_position_intelligence(wallet, signals, price_map, rate):
     signal_map = {s.get("symbol"): s for s in signals}
@@ -777,15 +817,21 @@ def apply_v34_position_intelligence(wallet, signals, price_map, rate):
         entry = float(p.get("entry_price_usdt", 0) or 0)
         pnl_pct = ((float(price) / entry - 1) * 100) if entry else 0.0
         assessment = v34_position_risk_assessment(coin, method, signal, pnl_pct)
-        p["v34_risk_status"] = assessment["status"]
-        p["v34_risk_reason"] = assessment["reason"]
-        p["v34_coin_win_rate_pct"] = assessment["coin_win_rate_pct"]
-        p["v34_coin_closed_trades"] = assessment["coin_samples"]
-        p["v34_method_win_rate_pct"] = assessment["method_win_rate_pct"]
-        p["v34_method_closed_trades"] = assessment["method_samples"]
-        p["v34_profit_factor"] = assessment["profit_factor"]
+        p["v35_risk_status"] = assessment["status"]
+        p["v35_risk_reason"] = assessment["reason"]
+        p["v35_coin_win_rate_pct"] = assessment["coin_win_rate_pct"]
+        p["v35_coin_closed_trades"] = assessment["coin_samples"]
+        p["v35_coin_wr_lower_95_pct"] = assessment["coin_wr_lower_95_pct"]
+        p["v35_wr_confidence"] = assessment["confidence"]
+        p["v35_method_win_rate_pct"] = assessment["method_win_rate_pct"]
+        p["v35_method_closed_trades"] = assessment["method_samples"]
+        p["v35_profit_factor"] = assessment["profit_factor"]
+        p["v35_expectancy_pct"] = assessment["expectancy_pct"]
+        p["v35_method_profit_factor"] = assessment["method_profit_factor"]
+        p["v35_method_expectancy_pct"] = assessment["method_expectancy_pct"]
+        p["v35_momentum_weak"] = assessment["momentum_weak"]
         if assessment["exit"] and price:
-            close_position(wallet, p, float(price), rate, "V34_AI_HISTORICAL_WR_MOMENTUM_EXIT")
+            close_position(wallet, p, float(price), rate, "V35_TAKESHI_CONFIDENCE_RISK_EXIT")
             closed.add(p["symbol"])
         else:
             keep.append(p)
@@ -954,8 +1000,8 @@ def learning_report(wallet):
 
     return {
         "updated_at": now(),
-        "agent_version": "34.0",
-        "method": "profit_factor_expectancy_and_ai_market_veto",
+        "agent_version": "35.0",
+        "method": "v35_confidence_adjusted_coin_method_risk_and_ai_market_veto",
         "learning_description": "Profit factor, average win/loss and expectancy use completed paper trades net of simulated costs. Forward market samples are separate.",
         "not_a_predictive_probability_model": False,
         "day_wib": today,
@@ -974,7 +1020,7 @@ def learning_report(wallet):
         "minimum_closed_trades_for_symbol_filter": MIN_CLOSED_TRADES_FOR_COIN_GATE,
         "total_closed_trades_available": len(trades),
         "open_positions": len(wallet.get("positions", [])),
-        "learning_policy": "Filter a coin only after sufficient completed paper trades when profit factor is below the configured floor AND net expectancy is negative. Confident bearish AI market patterns may veto new entries; forward observations are not trade outcomes.",
+        "learning_policy": "V35: confidence-adjusted historical coin/method metrics inform active-position risk; win rate alone never forces exit. EXIT requires sufficient coin samples, weak PF and expectancy, weak live momentum, and a loss threshold. Confident bearish AI market patterns may veto new entries; forward observations are not trade outcomes.",
         "entry_gate_config": {"coin_min_closed_trades": MIN_CLOSED_TRADES_FOR_COIN_GATE, "coin_min_profit_factor": COIN_MIN_PROFIT_FACTOR, "global_lookback_trades": GLOBAL_EXPECTANCY_LOOKBACK, "global_min_profit_factor": GLOBAL_MIN_PROFIT_FACTOR, "global_min_expectancy_pct": GLOBAL_MIN_EXPECTANCY_PCT, "ai_market_gate_enabled": AI_MARKET_GATE_ENABLED},
     }
 
@@ -1035,6 +1081,10 @@ def update_wallet_summary(wallet, rate, price_map):
         "v33_daily_loss_limit_idr": daily["loss_limit_idr"],
         "v33_daily_loss_used_pct": daily["loss_used_pct"],
         "v33_daily_stop_triggered": bool(wallet.get("v33_daily_stop_triggered", False)),
+        "open_stop_risk_idr": round(sum(float(p.get("risk_amount_idr", float(p.get("entry_total_idr", 0)) * V34_FIXED_SL_PCT) or 0) for p in wallet.get("positions", [])), 2),
+        "portfolio_risk_cap_idr": round(initial * V33_MAX_PORTFOLIO_RISK_PCT, 2),
+        "portfolio_risk_cap_pct": round(V33_MAX_PORTFOLIO_RISK_PCT * 100, 2),
+        "portfolio_stop_risk_used_pct": round((sum(float(p.get("risk_amount_idr", float(p.get("entry_total_idr", 0)) * V34_FIXED_SL_PCT) or 0) for p in wallet.get("positions", [])) / initial * 100), 2) if initial else 0,
         "equity_idr": round(total_equity, 2),
         "cash_idr": round(wallet["cash_idr"], 2),
         "total_pnl_idr": round(total_equity - initial, 2),
@@ -2052,7 +2102,7 @@ def main():
         wallet["v33_daily_date"] = datetime.now(ZoneInfo("Asia/Jakarta")).date().isoformat()
         v34_skip_entries = True
         print(f"[V34 TRANSITION] closed={len(current_positions)}; topup=Rp{v34_topup_idr:,.0f}; first scan entries paused.")
-    wallet["agent_version"] = "34.0"
+    wallet["agent_version"] = "35.0"
     v33_daily_rollover(wallet)
     v29_skip_entries = False
     if fresh_wallet:
@@ -2152,7 +2202,7 @@ def main():
 
     save(SIGNALS, {
         "generated_at": now(),
-        "agent_version": "34.0",
+        "agent_version": "35.0",
         "currency": "IDR",
         "usd_idr": round(rate, 2),
         "universe_pairs_considered": universe_count,
@@ -2172,6 +2222,15 @@ def main():
             "v34_coin_win_rate_warning_below_pct": V34_COIN_MAX_WIN_RATE,
             "v34_historical_wr_exit_requires_weak_momentum": True,
             "v34_historical_wr_is_not_standalone_exit": True,
+            "v35_confidence_adjusted_risk_enabled": True,
+            "v35_coin_min_samples_for_risk_exit": V35_MIN_COIN_SAMPLES,
+            "v35_exit_requires_pf_expectancy_momentum_and_loss": True,
+            "v35_entry_logic_unchanged": True,
+            "v35_min_method_samples_for_warning": V35_MIN_METHOD_SAMPLES,
+            "v35_weak_profit_factor": V35_WEAK_PF,
+            "v35_weak_expectancy_pct": V35_WEAK_EXPECTANCY_PCT,
+            "v35_exit_loss_threshold_pct": V35_EXIT_LOSS_PCT,
+            "v35_wr_confidence_interval": "95_PERCENT_WILSON_LOWER_BOUND",
             "v33_daily_loss_pct_of_entry_notional": V33_DAILY_ENTRY_LOSS_PCT * 100,
             "v33_risk_reward_ratio": V33_FIXED_TP_R_MULTIPLE,
             "v33_portfolio_stop_risk_cap_pct": V33_MAX_PORTFOLIO_RISK_PCT * 100,
