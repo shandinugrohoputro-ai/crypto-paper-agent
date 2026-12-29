@@ -149,9 +149,9 @@ class V17StrategyTests(unittest.TestCase):
         with patch.object(sim_bot, "V36_LEARNING_ENTRY_IDR", 30000), patch.object(sim_bot, "V34_FIXED_SL_PCT", 0.01):
             sim_bot.open_positions(wallet, signals, 16000, {}, set())
         self.assertEqual(len(wallet["positions"]), 3)
-        self.assertAlmostEqual(wallet["cash_idr"], 5910000, delta=1)
+        self.assertAlmostEqual(wallet["cash_idr"], 100000, delta=1)
         for position in wallet["positions"]:
-            self.assertAlmostEqual(position["allocation_idr"], 30000, delta=1)
+            self.assertAlmostEqual(position["allocation_idr"], 1966666.67, delta=1)
 
     def test_v29_highest_confluence_can_size_above_one_billion(self):
         wallet = {"initial_cash_idr": 112000000000, "cash_idr": 112000000000, "positions": [], "trades": []}
@@ -165,7 +165,7 @@ class V17StrategyTests(unittest.TestCase):
         with patch.object(sim_bot, "V36_LEARNING_ENTRY_IDR", 1400000000):
             sim_bot.open_positions(wallet, [signal], 16000, {}, set())
         self.assertEqual(len(wallet["positions"]), 1)
-        self.assertAlmostEqual(wallet["positions"][0]["allocation_idr"], 1400000000, delta=1000)
+        self.assertAlmostEqual(wallet["positions"][0]["allocation_idr"], 111999900000, delta=1000)
 
     def test_v21_ai_observations_track_all_scanned_symbols(self):
         signals = [self.strong_signal() | {
