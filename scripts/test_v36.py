@@ -67,6 +67,15 @@ class V36Top10MoverTests(unittest.TestCase):
         self.assertEqual(stats["wins"], 1)
         self.assertEqual(stats["win_rate_pct"], 100.0)
 
+    def test_mature_weak_coin_is_blocked_even_if_method_sample_is_small(self):
+        stats = {"closed_trades": 40, "wins": 15, "win_rate_pct": 37.5,
+                 "profit_factor": 0.7, "expectancy_pct": -0.4}
+        method = {"closed_trades": 3, "win_rate_pct": 66.7,
+                  "profit_factor": 1.5, "expectancy_pct": 0.3}
+        result = v36_entry_assessment(stats, method)
+        self.assertEqual(result["tier"], "BLOCKED")
+        self.assertEqual(result["entry_idr"], 0)
+
     def test_mature_but_weak_history_is_blocked_not_upgraded(self):
         stats = {"closed_trades": 40, "wins": 19, "win_rate_pct": 47.5,
                  "profit_factor": 0.9, "expectancy_pct": -0.1}
