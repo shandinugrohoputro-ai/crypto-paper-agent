@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: crypto-paper-agent-wallet
+  group: crypto-paper-agent-wallet-v43
   cancel-in-progress: false
 
 permissions:
