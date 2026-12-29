@@ -774,7 +774,10 @@ def build_v38_ai_market_brief(signals, wallet, market_news):
             priority.append(row)
             seen.add(symbol)
     active = {p.get("symbol") for p in wallet.get("positions", [])}
-    stats_by_symbol = learning_report(wallet).get("symbol_performance", {})
+    # Never let legacy huge-capital results block or inflate the fresh V42 Rp1m cohort.
+    cohort_wallet = dict(wallet)
+    cohort_wallet["trades"] = [t for t in wallet.get("trades", []) if t.get("capital_cohort") == "TAKESHI_V42"]
+    stats_by_symbol = learning_report(cohort_wallet).get("symbol_performance", {})
     recommendations = []
     for row in priority:
         symbol = row.get("symbol")
