@@ -1,4 +1,4 @@
-name: Crypto Paper Agent V44
+name: Crypto Paper Agent V45
 
 on:
   push:
@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: crypto-paper-agent-wallet-v44
+  group: crypto-paper-agent-wallet-v45
   cancel-in-progress: false
 
 permissions:
@@ -26,11 +26,12 @@ jobs:
     timeout-minutes: 15
     env:
       INITIAL_CASH_USD: "54.26"
-      V42_RESET_OPERATION_ID: "TAKESHI_V42_RESET_1M_20261229"
-      V42_RESET_CAPITAL_IDR: "1000000"
+      V42_RESET_OPERATION_ID: "TAKESHI_V45_RESET_10M_20261229"
+      V42_RESET_CAPITAL_IDR: "10000000"
       V32_OPERATION_ID: "V32_TOPUP_500B_20261228"
       V32_CAPITAL_TOPUP_IDR: "0"
-      MAX_OPEN_POSITIONS: "40"
+      MAX_OPEN_POSITIONS: "100"
+      FIXED_ENTRY_ALLOCATION_IDR: "100000"
       V44_ENTRY_RESET_ID: "V44_CLEAR_DAILY_STOP_20261229"
       V41_ENTRY_ENABLED: "true"
       V41_MIN_TOP10_1H_PROBABILITY: "0.05"
@@ -65,7 +66,7 @@ jobs:
       V38_TOP_24H_RANK: "5"
       V38_TOP_1H_RANK: "3"
       V38_MICROSTRUCTURE_LIMIT: "40"
-      CASH_RESERVE_IDR: "100000"
+      CASH_RESERVE_IDR: "0"
       SWING_MIN_24H_QUOTE_VOLUME: "1500000"
       SWING_MAX_PULLBACK_FROM_HIGH_PCT: "10.0"
       SWING_MIN_RVOL: "0.65"
