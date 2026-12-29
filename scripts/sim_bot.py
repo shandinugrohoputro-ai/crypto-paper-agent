@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Crypto Paper Agent V40: full radar/flow candidate learning + whale-flow snapshots; no real orders.
+# Crypto Paper Agent V41: predictive pre-mover entry before Top 10 1H / Top 20 24H; paper only.
 # Binance public Spot data only. Paper trading; no real orders.
 
 import os
@@ -26,7 +26,7 @@ LEARNING = DATA / "learning.json"
 
 INITIAL_CASH_USD = float(os.getenv("INITIAL_CASH_USD", "100000"))
 MAX_POS = int(os.getenv("MAX_OPEN_POSITIONS", "40"))
-# V41: entry engine remains paused while historical strategy performance is audited.
+# V41: predictive pre-mover entry is enabled; reject all buys after target-rank membership.
 V41_ENTRY_ENABLED = os.getenv("V41_ENTRY_ENABLED", "true").lower() in ("1", "true", "yes")
 V41_MIN_TOP10_1H_PROBABILITY = float(os.getenv("V41_MIN_TOP10_1H_PROBABILITY", "0.12"))
 V41_MIN_TOP20_24H_PROBABILITY = float(os.getenv("V41_MIN_TOP20_24H_PROBABILITY", "0.18"))
@@ -615,7 +615,7 @@ def analyze(ticker, rate):
 
 
 def v38_is_priority_mover(signal):
-    """V38 entry cohort: Top 3 by completed 1h return OR Top 5 by 24h change."""
+    """Legacy V38 cohort retained for analytics only; never used as a V41 BUY trigger."""
     try:
         rank_1h = int((signal or {}).get("mover_1h_rank") or 999)
         rank_24h = int((signal or {}).get("mover_24h_rank") or 999)
@@ -670,7 +670,7 @@ def fetch_v38_news():
 
 
 def apply_v38_market_intelligence(signals):
-    """Add Top 3/Top 5 ranks, live order-book + aggTrade checks, and matched news context."""
+    """Add live order-book + aggTrade checks and matched news context for V41 pre-mover candidates."""
     by_symbol = {row.get("symbol"): row for row in signals}
     top24 = sorted(signals, key=lambda x: float(x.get("change_24h_pct", -999)), reverse=True)
     top1 = sorted(signals, key=lambda x: float(x.get("return_1h_pct", -999)), reverse=True)
@@ -813,7 +813,7 @@ def build_v38_ai_market_brief(signals, wallet, market_news):
                 reasons = ["Batas risiko harian menghentikan entry baru."]
             else:
                 decision = "BUY READY · PAPER"
-                reasons = ["Top 3 1H / Top 5 24H, setup teknikal/flow, order book, dan filter berita lolos."]
+                reasons = ["Prediksi V41 pre-mover dan konfirmasi teknikal/flow, order book, serta filter berita lolos sebelum target rank."]
         price = float(row.get("price_usdt", 0) or 0)
         recommendations.append({
             "symbol": symbol, "decision": decision, "reason": " ".join(str(x) for x in reasons[:3]),
@@ -1826,7 +1826,7 @@ def collect_learning_observations(signals):
                 "already_top24h": symbol in top24_symbols,
             })
     market = {
-        "schema_version": 6, "agent_version": "40.0", "method": "V40 radar/flow candidate learning + whale-flow snapshots + future Top3 1H / Top5 24H classification",
+        "schema_version": 6, "agent_version": "40.0", "method": "V41 predictive pre-mover learning: future Top 10 1H / Top 20 24H before rank membership", 
         "tracked_symbols_limit": LEARNING_SYMBOL_LIMIT,
         "tracked_symbols": [x.get("symbol") for x in selected_general],
         "top_gainers_24h": [x.get("symbol") for x in top_24h],
