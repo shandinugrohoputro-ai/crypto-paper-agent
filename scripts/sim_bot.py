@@ -1301,8 +1301,35 @@ def collect_learning_observations(signals):
     top_1h = sorted(signals, key=lambda x: float(x.get("return_1h_pct", -999)), reverse=True)[:20]
     top24_symbols = [x.get("symbol") for x in top_24h]
     top1_symbols = [x.get("symbol") for x in top_1h]
+    top10_1h = top_1h[:10]
+    top10_symbols = [x.get("symbol") for x in top10_1h]
+    rank_by_symbol = {x.get("symbol"): rank for rank, x in enumerate(top_1h, 1)}
+    mover_1h_stats = market.get("top10_1h_stats", {}) if isinstance(market, dict) else {}
+    for rank, item in enumerate(top10_1h, 1):
+        symbol = item.get("symbol")
+        if not symbol:
+            continue
+        record = mover_1h_stats.setdefault(symbol, {
+            "top10_1h_appearances": 0, "first_seen_at": stamp.isoformat(timespec="seconds"),
+            "best_rank": rank, "rank_sum": 0, "current_streak_scans": 0,
+        })
+        previous_seen = record.get("last_seen_at")
+        try:
+            gap_minutes = (stamp - datetime.fromisoformat(previous_seen.replace("Z", "+00:00")).astimezone(timezone.utc)).total_seconds() / 60 if previous_seen else 999
+        except (ValueError, TypeError):
+            gap_minutes = 999
+        record["current_streak_scans"] = int(record.get("current_streak_scans", 0)) + 1 if gap_minutes <= 10 else 1
+        record["top10_1h_appearances"] = int(record.get("top10_1h_appearances", 0)) + 1
+        record["best_rank"] = min(int(record.get("best_rank", rank)), rank)
+        record["rank_sum"] = int(record.get("rank_sum", 0)) + rank
+        record["last_rank"] = rank
+        record["last_seen_at"] = stamp.isoformat(timespec="seconds")
+    for item in signals:
+        symbol = item.get("symbol")
+        item["mover_1h_rank"] = rank_by_symbol.get(symbol)
+        item["top10_1h_appearances"] = int(mover_1h_stats.get(symbol, {}).get("top10_1h_appearances", 0))
     mover_history = market.get("mover_history", []) if isinstance(market, dict) else []
-    mover_history.append({"observed_at": stamp.isoformat(timespec="seconds"), "top1h": top1_symbols, "top24h": top24_symbols})
+    mover_history.append({"observed_at": stamp.isoformat(timespec="seconds"), "top1h": top1_symbols, "top10_1h": top10_symbols, "top24h": top24_symbols})
     history_cutoff = stamp - timedelta(hours=24, minutes=10)
     mover_history = [
         row for row in mover_history
@@ -1339,7 +1366,9 @@ def collect_learning_observations(signals):
                         future_rows.append(snapshot)
                 if horizon == 60:
                     future_mover = any(symbol in row.get("top1h", []) for row in future_rows)
+                    future_top10 = any(symbol in row.get("top10_1h", row.get("top1h", [])[:10]) for row in future_rows)
                     sample["label_future_top1h"] = int(future_mover and not item.get("already_top1h", False))
+                    sample["label_future_top10_1h"] = int(future_top10 and not item.get("already_top10_1h", False))
                 else:
                     future_mover = any(symbol in row.get("top24h", []) for row in future_rows)
                     sample["label_future_top24h"] = int(future_mover and not item.get("already_top24h", False))
@@ -1409,7 +1438,8 @@ def collect_learning_observations(signals):
                 "symbol": symbol, "bucket": bucket, "ranking_type": ranking_type,
                 "observed_at": stamp.isoformat(timespec="seconds"), "entry_price": price,
                 "horizon_minutes": horizon, "features": learning_features(signal),
-                "already_top1h": symbol in top1_symbols, "already_top24h": symbol in top24_symbols,
+                "already_top1h": symbol in top1_symbols, "already_top10_1h": symbol in top10_symbols,
+                "already_top24h": symbol in top24_symbols,
             })
     market = {
         "schema_version": 5, "method": "forward_returns_plus_future_top20_mover_classification",
@@ -1417,6 +1447,13 @@ def collect_learning_observations(signals):
         "tracked_symbols": [x.get("symbol") for x in selected_general],
         "top_gainers_24h": [x.get("symbol") for x in top_24h],
         "top_gainers_1h": [x.get("symbol") for x in top_1h],
+        "top10_1h_achievements": [
+            {"symbol": symbol, **stats} for symbol, stats in sorted(
+                mover_1h_stats.items(),
+                key=lambda pair: int(pair[1].get("top10_1h_appearances", 0)), reverse=True
+            )[:200]
+        ],
+        "top10_1h_stats": mover_1h_stats,
         "top_premover": [x.get("symbol") for x in premover_cohort],
         "top_technical": [x.get("symbol") for x in technical_cohort],
         "mover_radar_watchlist": [
