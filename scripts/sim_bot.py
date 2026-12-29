@@ -789,9 +789,9 @@ def build_v38_ai_market_brief(signals, wallet, market_news):
             reasons = row.get("entry_filter_reasons") or (
                 v24_pre_mover_entry_reasons(row) if not premover_ok else v26_technical_entry_reasons(row)
             )
-        elif not row.get("v38_orderbook_confirmed"):
+        elif not v41_orderflow_entry_ok(row):
             decision = "WAIT · ORDER FLOW BELUM KONFIRMASI"
-            reasons = ["Spread, bid depth, dan agresor beli belum lolos konfirmasi V38."]
+            reasons = ["Order book belum konfirmasi dan spread/tekanan beli alternatif V41 belum memenuhi syarat."]
         elif int(row.get("v38_news_sentiment_score", 0)) <= -2:
             decision = "AVOID · RISIKO BERITA"
             reasons = ["Headline yang cocok dengan ticker menunjukkan kata kunci risiko negatif."]
@@ -813,7 +813,7 @@ def build_v38_ai_market_brief(signals, wallet, market_news):
                 reasons = ["Batas risiko harian menghentikan entry baru."]
             else:
                 decision = "BUY READY · PAPER"
-                reasons = ["Prediksi V41 pre-mover dan konfirmasi teknikal/flow, order book, serta filter berita lolos sebelum target rank."]
+                reasons = ["Prediksi V41 pre-mover dan konfirmasi teknikal/flow serta filter order-flow V41 lolos sebelum target rank."]
         price = float(row.get("price_usdt", 0) or 0)
         recommendations.append({
             "symbol": symbol, "decision": decision, "reason": " ".join(str(x) for x in reasons[:3]),
@@ -857,7 +857,7 @@ def build_v38_ai_market_brief(signals, wallet, market_news):
             if item not in news_items:
                 news_items.append(item)
     return {
-        "version": "V38", "generated_at": now(),
+        "version": "V41", "generated_at": now(),
         "engine": "rule-based market analyst + per-coin forward-learning model",
         "summary": summary, "market_regime": market_regime,
         "top5_24h": [{"symbol": x.get("symbol"), "change_24h_pct": x.get("change_24h_pct")} for x in top24],
@@ -2249,6 +2249,26 @@ def v41_pre_mover_prediction(signal):
     return {"eligible": False, "reason": "Prediksi forward Top 10 1H/Top 20 24H belum melewati ambang atau sampel belum cukup", "target": None}
 
 
+def v41_orderflow_entry_ok(signal):
+    """V41: order-book confirmation is preferred, not an absolute veto for strong technical pre-movers."""
+    if signal.get("v38_orderbook_confirmed", False):
+        return True
+    # A technical setup may pass without full book confirmation only when the observed spread
+    # is exceptionally tight and independent buy-pressure/volume acceleration both confirm.
+    if not v26_technical_entry_ok(signal) or not signal.get("v38_orderbook_checked", False):
+        return False
+    spread = signal.get("v38_orderbook_spread_pct")
+    if spread is None:
+        return False
+    try:
+        spread = float(spread)
+        buy_pressure = float(signal.get("buy_pressure_pct", 0) or 0)
+        acceleration = float(signal.get("v24_quote_volume_acceleration_15m", 0) or 0)
+    except (TypeError, ValueError):
+        return False
+    return spread <= 0.10 and buy_pressure >= 54 and acceleration >= 1.25
+
+
 def v41_entry_block_reasons(signal):
     """V41: buy only a predicted future mover while it is still outside both target ranks."""
     reasons = []
@@ -2441,7 +2461,7 @@ def open_positions(wallet, signals, rate, price_map, closed_symbols):
     candidates = sorted(
         [signal for signal in signals
          if v41_pre_mover_prediction(signal).get("eligible", False)
-         and signal.get("v38_orderbook_confirmed", False)
+         and v41_orderflow_entry_ok(signal)
          and int(signal.get("v38_news_sentiment_score", 0) or 0) > -2
          and signal.get("symbol") not in opened
          and signal.get("symbol") not in closed_symbols
@@ -2720,7 +2740,7 @@ def main():
         wallet["capital_adjustment_ids"] = applied_v36[-100:]
         wallet["v36_capital_topup_idr"] = round(V36_CAPITAL_TOPUP_IDR, 2)
         print(f"[V36 CAPITAL] Added Rp{V36_CAPITAL_TOPUP_IDR:,.0f} once; existing positions/history preserved.")
-    wallet["agent_version"] = "38.0"
+    wallet["agent_version"] = "41.0"
     v33_daily_rollover(wallet)
     v29_skip_entries = False
     if fresh_wallet:
