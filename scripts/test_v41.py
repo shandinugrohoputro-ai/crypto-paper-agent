@@ -1,6 +1,6 @@
 import unittest
 from unittest.mock import patch
-from sim_bot import v41_entry_block_reasons, v41_pre_mover_prediction
+from sim_bot import v41_entry_block_reasons, v41_pre_mover_prediction, v41_orderflow_entry_ok
 
 
 class V41StrategyRepairTests(unittest.TestCase):
@@ -57,6 +57,29 @@ class V41StrategyRepairTests(unittest.TestCase):
             "ai_future_top20_24h_samples": 15}
         with patch("sim_bot.V41_MIN_FORWARD_SAMPLES", 40):
             self.assertFalse(v41_pre_mover_prediction(signal)["eligible"])
+
+    def test_tight_spread_technical_pre_mover_can_pass_without_full_book_confirmation(self):
+        signal = self.early_signal() | {
+            "v38_orderbook_checked": True,
+            "v38_orderbook_confirmed": False,
+            "v38_orderbook_spread_pct": 0.0368,
+            "buy_pressure_pct": 55.7,
+            "v24_quote_volume_acceleration_15m": 1.636,
+            "v26_technical_entry_eligible": True,
+            "trend_15m": "BULLISH",
+        }
+        self.assertTrue(v41_orderflow_entry_ok(signal))
+
+    def test_wide_spread_without_book_confirmation_stays_blocked(self):
+        signal = self.early_signal() | {
+            "v38_orderbook_checked": True,
+            "v38_orderbook_confirmed": False,
+            "v38_orderbook_spread_pct": 0.25,
+            "buy_pressure_pct": 60,
+            "v24_quote_volume_acceleration_15m": 1.8,
+            "v26_technical_entry_eligible": True,
+        }
+        self.assertFalse(v41_orderflow_entry_ok(signal))
 
 
 if __name__ == "__main__":
