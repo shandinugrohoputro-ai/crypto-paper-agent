@@ -1826,7 +1826,7 @@ def collect_learning_observations(signals):
                 "already_top24h": symbol in top24_symbols,
             })
     market = {
-        "schema_version": 6, "agent_version": "40.0", "method": "V41 predictive pre-mover learning: future Top 10 1H / Top 20 24H before rank membership", 
+        "schema_version": 7, "agent_version": "41.0", "method": "V41 predictive pre-mover learning: future Top 10 1H / Top 20 24H before rank membership", 
         "tracked_symbols_limit": LEARNING_SYMBOL_LIMIT,
         "tracked_symbols": [x.get("symbol") for x in selected_general],
         "top_gainers_24h": [x.get("symbol") for x in top_24h],
