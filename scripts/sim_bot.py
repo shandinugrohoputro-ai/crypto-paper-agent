@@ -2217,6 +2217,28 @@ def v24_pre_mover_entry_ok(signal):
     return not v24_pre_mover_entry_reasons(signal)
 
 
+def v42_premover_whale_assessment(signal):
+    """V42 early radar based on public taker-flow/volume proxies, not whale identity."""
+    def num(key, default=0.0):
+        try: return float(signal.get(key, default) if signal.get(key) is not None else default)
+        except (TypeError, ValueError): return default
+    flow = num("v24_whale_flow_score")
+    taker = num("buy_pressure_pct", 50)
+    delta = num("buy_pressure_change_pct")
+    accel = num("v26_quote_acceleration_3x5m", num("v24_quote_volume_acceleration_15m"))
+    rvol = num("rvol", num("volume_ratio_15m"))
+    accumulation = num("v26_accumulation_quality_score")
+    ret15, change24 = num("return_15m_pct"), num("change_24h_pct")
+    trend15, trend1h = signal.get("trend_15m") == "BULLISH", signal.get("trend_1h") == "BULLISH"
+    compression = num("v26_compression_range_pct", num("range_12_candles_pct", 99))
+    taker_score = max(0.0, min(100.0, 50 + (taker - 50) * 2.5))
+    score = round(flow*.35 + taker_score*.20 + max(0,min(100,accel/2*100))*.20 + max(0,min(100,rvol/2*100))*.10 + (100 if trend15 and trend1h else 75 if trend15 else 25)*.10 + max(accumulation,max(0,min(100,(5-compression)/5*100)))*.05, 1)
+    try: ranked = int(signal.get("mover_1h_rank") or 999) <= 10 or int(signal.get("mover_24h_rank") or 999) <= 20
+    except (TypeError, ValueError): ranked = False
+    whale = flow >= 85 and taker >= 60 and delta >= 1 and accel >= 1.5
+    eligible = (not ranked and score >= 72 and flow >= 70 and taker >= 56 and accel >= 1.15 and -0.5 <= ret15 <= 2.8 and change24 <= 20 and (trend15 or signal.get("trigger_5m_confirmed", False)))
+    reasons = [label for ok,label in [(flow>=70,"whale-flow kuat"),(taker>=56,"taker-buy dominan"),(delta>=1,"tekanan beli meningkat"),(accel>=1.15,"quote-volume berakselerasi"),(rvol>=1,"RVOL mendukung"),(trend15,"tren 15m bullish"),(trend1h,"tren 1H bullish"),(compression<=3,"harga masih terkompresi")] if ok]
+    return {"score":score,"eligible":bool(eligible),"whale_alert":bool(whale),"whale_alert_level":"STRONG" if whale else ("WATCH" if flow>=70 and taker>=56 else "LOW"),"flow_score":flow,"buy_pressure_pct":taker,"buy_pressure_delta_pct":delta,"quote_acceleration":accel,"rvol":rvol,"return_15m_pct":ret15,"change_24h_pct":change24,"reasons":reasons,"data_note":"Whale-flow proxy dari taker trades/volume/order book publik; bukan identifikasi wallet whale."}
 def v41_pre_mover_prediction(signal):
     """Require a forward estimate for entering Top 10 1H or Top 20 24H before rank membership."""
     try:
@@ -2240,13 +2262,12 @@ def v41_pre_mover_prediction(signal):
         p24 = -1.0
     hit1 = n1 >= V41_MIN_FORWARD_SAMPLES and p1 >= V41_MIN_TOP10_1H_PROBABILITY
     hit24 = n24 >= V41_MIN_FORWARD_SAMPLES and p24 >= V41_MIN_TOP20_24H_PROBABILITY
-    if hit1 and hit24:
-        return {"eligible": True, "reason": "Prediksi Top 10 1H + Top 20 24H sebelum ranking", "target": "BOTH", "probability": max(p1, p24)}
-    if hit1:
-        return {"eligible": True, "reason": "Prediksi Top 10 1H sebelum ranking", "target": "TOP10_1H", "probability": p1}
-    if hit24:
-        return {"eligible": True, "reason": "Prediksi Top 20 24H sebelum ranking", "target": "TOP20_24H", "probability": p24}
-    return {"eligible": False, "reason": "Prediksi forward Top 10 1H/Top 20 24H belum melewati ambang atau sampel belum cukup", "target": None}
+    if hit1 and hit24: return {"eligible": True, "reason": "Prediksi Top 10 1H + Top 20 24H sebelum ranking", "target": "BOTH", "probability": max(p1, p24), "mode": "LEARNED_FORWARD"}
+    if hit1: return {"eligible": True, "reason": "Prediksi Top 10 1H sebelum ranking", "target": "TOP10_1H", "probability": p1, "mode": "LEARNED_FORWARD"}
+    if hit24: return {"eligible": True, "reason": "Prediksi Top 20 24H sebelum ranking", "target": "TOP20_24H", "probability": p24, "mode": "LEARNED_FORWARD"}
+    early = v42_premover_whale_assessment(signal)
+    if early["eligible"]: return {"eligible": True, "reason": "V42 early radar: pre-mover + whale-flow kuat sebelum ranking; forward sample belum matang", "target": "EARLY_RADAR", "probability": None, "mode": "RULE_CONFIRMED_EARLY_RADAR", "radar_score": early["score"]}
+    return {"eligible": False, "reason": "Prediksi forward belum lolos dan skor early pre-mover/whale-flow belum cukup", "target": None, "mode": "WAIT"}
 
 
 def v41_orderflow_entry_ok(signal):
