@@ -38,6 +38,7 @@ h2{font-size:18px;margin:0}.pill{display:inline-block;border-radius:999px;paddin
   <div class="shortcut-links" id="shortcutLinks"></div>
 </nav>
 <section class="section card" id="aiMoverBrief"><div class="section-head"><h2>AI MARKET ANALYST — V41 PRE-MOVER INTELLIGENCE</h2><span class="pill strong" id="aiBriefStatus">MENGANALISIS</span></div><p class="ai-brief-summary" id="aiBriefSummary">AI sedang menggabungkan prediksi Top 10 mover 1H, Top 20 mover 24H sebelum ranking, radar pre-mover, tren multi-timeframe, order book Binance, arus transaksi agresor, dan headline berita.</p><div class="ai-brief-meta" id="aiBriefMeta">Menunggu hasil scan V41…</div><div class="table-wrap"><table class="table ai-brief-table"><thead><tr><th>Pair</th><th>Rank 1H</th><th>Rank 24H</th><th>Perubahan 1H / 24H</th><th>Instruksi AI</th><th>Bid Depth</th><th>Taker Buy</th><th>Spread</th><th>Entry / SL / TP USDT</th><th>Alasan</th></tr></thead><tbody id="aiBriefRows"><tr><td colspan="10" class="empty">Menunggu data V38…</td></tr></tbody></table></div><div class="ai-brief-news" id="aiBriefNews"></div><p class="sub">AI Analyst V41 memprediksi Top 10 mover 1H / Top 20 mover 24H sebelum ranking memakai forward learning per koin, aturan teknikal transparan, order book + aggTrades Binance, dan headline RSS. Analisis berita berbasis pencocokan ticker/kata kunci, bukan LLM. BUY READY hanya untuk paper trading; tidak mengirim order sungguhan.</p></section>
+<section class="section card" id="takeshiJournal"><div class="section-head"><h2>TAKESHI V42 — ENTRY & EXIT JOURNAL</h2><span class="pill strong">PRE-MOVER / WHALE RADAR</span></div><div id="takeshiJournalRows" class="sub">Menunggu narasi Takeshi…</div></section>
 <section class="section card" id="takeshiRisk"><div class="section-head"><h2>TAKESHI KOTEGAWA — AI RISK MANAGEMENT · V41</h2><span class="pill" id="v33RiskStatus">RISK MONITOR</span></div><div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr))"><article><div class="metric-label">PnL Today · net</div><div class="metric" id="v33TodayPnl">—</div></article><article><div class="metric-label">Total Nominal Entry Hari Ini</div><div class="metric" id="v33EntryTotal">—</div></article><article><div class="metric-label">Batas Rugi Harian</div><div class="metric" id="v33LossLimit">—</div></article><article><div class="metric-label">Pemakaian Batas Rugi Harian</div><div class="metric" id="v33RiskUsed">—</div></article><article><div class="metric-label">Risiko Stop Posisi Aktif</div><div class="metric" id="openStopRisk">—</div></article><article><div class="metric-label">Batas Risiko Portofolio</div><div class="metric" id="portfolioRiskCap">—</div></article></div><p class="sub" id="v33RiskDetail">Memisahkan batas rugi harian dari estimasi risiko stop seluruh posisi aktif.</p></section>
 <section class="section card" id="scanMonitor"><div class="section-head"><h2>Status Scan Otomatis</h2><span class="pill" id="scanResult">MENUNGGU</span></div><div id="scanDetail" class="sub">Memeriksa hasil scan terakhir…</div><div class="sub" id="nextScan" style="margin-top:6px">Jadwal scan berikutnya: menghitung…</div></section>
 <section class="grid" id="dashboardSummary">
@@ -348,9 +349,17 @@ function renderAiBrief(sd){
  news.innerHTML='<div><b>Headline terkait kandidat:</b> '+(headlines.length?headlines.map(x=>'<div>• '+esc(x.title)+'</div>').join(''):'Belum ada headline yang cocok dengan ticker kandidat.')+'</div><div>RSS: '+esc(feed||'belum tersedia')+'</div>';
 }
 
-async function render(){try{
+async function renderTakeshiJournal(w,sd){
+ const el=document.getElementById('takeshiJournalRows');if(!el)return;
+ const r=sd.v42_radar_summary||{};
+ const head='<div style="display:flex;gap:9px;flex-wrap:wrap;margin:8px 0 12px"><span class="pill strong">Radar: '+number(r.candidates||0,0)+'</span><span class="pill warning">Strong whale alert: '+number(r.strong_whale_alerts||0,0)+'</span><span class="pill">Dipantau: '+number(r.tracked_this_scan||0,0)+'</span></div>';
+ const events=(w.takeshi_journal||[]).slice(-8).reverse();
+ const body=events.length?events.map(e=>'<article style="border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>'+esc(e.type||'EVENT')+' · '+esc(e.symbol||'TAKESHI')+'</b><span class="sub">'+wibDateTime(e.timestamp)+'</span></div><div style="margin-top:6px">'+esc(e.message||'')+'</div></article>').join(''):'<div class="empty">Belum ada entry/exit V42. Radar tetap merekam kandidat sebelum masuk ranking.</div>';
+ el.innerHTML=head+body;
+}
+function render(){try{
  const [w,sd]=await Promise.all([getJSON('./data/wallet.json'),getJSON('./data/signals.json')]);
- walletData=w;signalData=sd;renderAiBrief(sd);renderPreMovers(sd);renderMoverRadar(sd);renderGainers(sd);const x=w.last_run||{};
+ walletData=w;signalData=sd;renderTakeshiJournal(w,sd);renderAiBrief(sd);renderPreMovers(sd);renderMoverRadar(sd);renderGainers(sd);const x=w.last_run||{};
  document.getElementById('cash').textContent=money(x.cash_idr??w.cash_idr);
  document.getElementById('winrate').textContent=number(x.win_rate_pct)+'%';
  document.getElementById('tradeCount').textContent=(x.closed_trades||0)+' trade selesai';
