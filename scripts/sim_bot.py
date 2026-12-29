@@ -26,6 +26,7 @@ LEARNING = DATA / "learning.json"
 
 INITIAL_CASH_USD = float(os.getenv("INITIAL_CASH_USD", "100000"))
 MAX_POS = int(os.getenv("MAX_OPEN_POSITIONS", "40"))
+CASH_RESERVE_IDR = float(os.getenv("CASH_RESERVE_IDR", "100000"))
 # V41: predictive pre-mover entry is enabled; reject all buys after target-rank membership.
 V41_ENTRY_ENABLED = os.getenv("V41_ENTRY_ENABLED", "true").lower() in ("1", "true", "yes")
 V41_MIN_TOP10_1H_PROBABILITY = float(os.getenv("V41_MIN_TOP10_1H_PROBABILITY", "0.12"))
@@ -600,6 +601,10 @@ def analyze(ticker, rate):
         "buy_pressure_pct": round(buy_pressure_recent * 100, 1),
         "buy_pressure_change_pct": round(buy_pressure_change * 100, 2),
         "distance_from_24h_low_pct": round(distance_from_low, 3),
+        "distance_from_24h_high_pct": round(safe_pct(price, high_24h), 3),
+        "quote_volume_24h_usdt": round(float(ticker.get("quote_volume", 0) or 0), 2),
+        "reclaim_ema9": bool(reclaim_ema9),
+        "higher_lows": bool(higher_lows),
         "range_12_candles_pct": round(range_12_pct, 3),
         "quote_volume_build_ratio": round(quote_volume_build, 2),
         "return_15m_pct": round(ret15 * 100, 3),
@@ -2494,6 +2499,89 @@ def v36_entry_assessment(coin_stats, method_stats):
         "method_wr":mwr,"method_samples":method_n}
 
 
+def v43_swing_entry_eligible(signal):
+    """Top-3 24h swing lane: liquid pullback followed by a confirmed rebound."""
+    try:
+        rank = int(signal.get("mover_24h_rank") or 999)
+        volume = float(signal.get("quote_volume_24h_usdt", signal.get("quote_volume", 0)) or 0)
+        pullback = abs(float(signal.get("distance_from_24h_high_pct", 0) or 0))
+        rvol = float(signal.get("rvol", 0) or 0)
+        rebound = float(signal.get("rebound_score", 0) or 0)
+        ret15 = float(signal.get("return_15m_pct", 0) or 0)
+        rsi = float(signal.get("rsi_5m", 50) or 50)
+    except (TypeError, ValueError):
+        return False
+    return bool(
+        rank <= 3
+        and volume >= float(os.getenv("SWING_MIN_24H_QUOTE_VOLUME", "2000000"))
+        and 0.4 <= pullback <= float(os.getenv("SWING_MAX_PULLBACK_FROM_HIGH_PCT", "8.0"))
+        and (signal.get("rebound_confirmed") or (
+            signal.get("rsi_rising") and (signal.get("reclaim_ema9") or signal.get("higher_lows"))
+            and rebound >= 55
+        ))
+        and rvol >= float(os.getenv("SWING_MIN_RVOL", "0.9"))
+        and -0.8 <= ret15 <= 2.5 and rsi < 78
+    )
+
+
+def v43_early_entry_eligible(signal):
+    """Technical, early flow, or forward model can qualify independently; avoid late chasing."""
+    try:
+        rank1 = int(signal.get("mover_1h_rank") or 999)
+        rank24 = int(signal.get("mover_24h_rank") or 999)
+        ret15 = float(signal.get("return_15m_pct", 0) or 0)
+        ret1h = float(signal.get("return_1h_pct", 0) or 0)
+        change24 = float(signal.get("change_24h_pct", 0) or 0)
+        score = float(signal.get("score", 0) or 0)
+        v17 = float(signal.get("v17_score", 0) or 0)
+        rvol = float(signal.get("rvol", 0) or 0)
+        flow = float(signal.get("v24_whale_flow_score", 0) or 0)
+        taker = float(signal.get("buy_pressure_pct", 50) or 50)
+        delta = float(signal.get("buy_pressure_change_pct", 0) or 0)
+        accel = float(signal.get("v26_quote_acceleration_3x5m", signal.get("v24_quote_volume_acceleration_15m", 0)) or 0)
+        rsi = float(signal.get("rsi_5m", 50) or 50)
+    except (TypeError, ValueError):
+        return False
+    # Top-1 1h and Top-3 24h are not chased; Top-3 24h uses the separate swing lane.
+    if rank1 <= 1 or rank24 <= 3:
+        return False
+    if ret15 > 3.5 or ret1h > 8.0 or change24 > 40 or rsi < 27 or rsi > 80:
+        return False
+    technical = (
+        (signal.get("trend_5m") == "BULLISH" or signal.get("trigger_5m_confirmed"))
+        and (signal.get("trend_15m") == "BULLISH" or signal.get("rebound_confirmed"))
+        and rvol >= 0.45 and rsi >= 30 and max(score, v17) >= 55
+    )
+    flow = (
+        (flow >= 55 or taker >= 52 or delta >= 0.5 or accel >= 0.95)
+        and (signal.get("trend_15m") == "BULLISH" or signal.get("trigger_5m_confirmed"))
+        and max(score, v17) >= 52
+    )
+    model = (
+        max(float(signal.get("ai_future_top10_1h_probability") or 0),
+            float(signal.get("ai_future_top20_24h_probability") or 0)) >= 0.06
+        and max(score, v17) >= 55
+    )
+    return bool(technical or flow or model or signal.get("v24_pre_mover_candidate"))
+
+
+def v43_entry_lane(signal):
+    if v43_swing_entry_eligible(signal):
+        return "SWING_PULLBACK_REBOUND"
+    if v43_early_entry_eligible(signal):
+        technical = (
+            (signal.get("trend_5m") == "BULLISH" or signal.get("trigger_5m_confirmed"))
+            and (signal.get("trend_15m") == "BULLISH" or signal.get("rebound_confirmed"))
+        )
+        flow = (
+            float(signal.get("v24_whale_flow_score", 0) or 0) >= 55
+            or float(signal.get("buy_pressure_pct", 0) or 0) >= 52
+            or float(signal.get("v26_quote_acceleration_3x5m", 0) or 0) >= 0.95
+        )
+        return "DUAL_CONFIRMATION" if technical and flow else ("TECHNICAL" if technical else "PREMOVER_WHALE_FLOW")
+    return None
+
+
 def open_positions(wallet, signals, rate, price_map, closed_symbols):
     v33_daily_rollover(wallet)
     if wallet.get("v33_daily_stop_triggered"):
@@ -2506,34 +2594,27 @@ def open_positions(wallet, signals, rate, price_map, closed_symbols):
         return
     opened = {position["symbol"] for position in wallet["positions"]}
     stats_by_symbol = learning_report(wallet).get("symbol_performance", {})
-    # V41: predictive PRE-MOVER only; never buy after entering Top 10 1H or Top 20 24H.
-    candidates = sorted(
-        [signal for signal in signals
-         if v41_pre_mover_prediction(signal).get("eligible", False)
-         and v41_orderflow_entry_ok(signal)
-         and int(signal.get("v38_news_sentiment_score", 0) or 0) > -2
-         and signal.get("symbol") not in opened
-         and signal.get("symbol") not in closed_symbols
-         and not recent_stop_cooldown(wallet, signal.get("symbol"))
-         and v24_pre_mover_entry_ok(signal)
-         and not v41_entry_block_reasons(signal)],
-        key=lambda item: (
-            -float((item.get("v41_pre_mover_prediction") or {}).get("probability", 0) or 0),
-            bool(item.get("v24_pre_mover_entry_eligible")),
-            float(
-                item.get("ai_premover_probability_15m")
-                if item.get("v24_pre_mover_entry_eligible") and not item.get("v22_entry_eligible")
-                and item.get("ai_premover_probability_15m") is not None
-                else item.get("ai_technical_probability_15m")
-                if item.get("ai_technical_probability_15m") is not None
-                else item.get("ai_rank_score") if item.get("ai_rank_score") is not None else 0.5
-            ) - float(item.get("v28_ai_soft_penalty", 0.0)),
-            float(item.get("v24_whale_flow_score", 0)),
-            bool(item.get("v17_entry_ready")),
-            float(item.get("v17_score", 0)),
-        ),
-        reverse=True,
-    )
+    # V43: independent technical / early-flow / learned pre-mover / swing entry lanes.
+    candidates = []
+    for signal in signals:
+        lane = v43_entry_lane(signal)
+        if not lane:
+            continue
+        if signal.get("symbol") in opened or signal.get("symbol") in closed_symbols:
+            continue
+        if recent_stop_cooldown(wallet, signal.get("symbol")):
+            continue
+        if signal.get("learning_blocked", False) and lane != "SWING_PULLBACK_REBOUND":
+            continue
+        signal["v43_entry_lane"] = lane
+        candidates.append(signal)
+    candidates.sort(key=lambda item: (
+        item.get("v43_entry_lane") == "SWING_PULLBACK_REBOUND",
+        float(item.get("score", 0) or 0),
+        float(item.get("v24_whale_flow_score", 0) or 0),
+        float(item.get("rvol", 0) or 0),
+        float(item.get("quote_volume_24h_usdt", 0) or 0),
+    ), reverse=True)
     for index, signal in enumerate(candidates):
         if len(wallet["positions"]) >= MAX_POS:
             print(f"[SKIP BUY] position cap reached ({MAX_POS})")
@@ -2559,14 +2640,18 @@ def open_positions(wallet, signals, rate, price_map, closed_symbols):
         risk_off_entry = bool(signal.get("v31_risk_off_recovery_eligible", False))
         technical_ok = v26_technical_entry_ok(signal)
         premover_ok = v24_pre_mover_entry_ok(signal)
-        entry_path = ("DUAL_CONFIRMATION" if technical_ok and premover_ok else ("TECHNICAL" if technical_ok else "PREMOVER_WHALE_FLOW"))
+        entry_path = signal.get("v43_entry_lane") or ("DUAL_CONFIRMATION" if technical_ok and premover_ok else ("TECHNICAL" if technical_ok else "PREMOVER_WHALE_FLOW"))
         coin_stats = stats_by_symbol.get(symbol, {})
         method_stats = (coin_stats.get("strategy_performance", {}) or {}).get(entry_path, {})
         tier = v36_entry_assessment(coin_stats, method_stats)
-        if tier["tier"] == "BLOCKED":
-            print(f"[SKIP BUY] {symbol}: {tier['reason']}")
-            continue
-        slot_budget = float(tier["entry_idr"])
+        # Historical weakness affects sizing preference, not an absolute entry veto.
+        slot_budget = float(tier["entry_idr"]) if tier["tier"] != "BLOCKED" else V36_LEARNING_ENTRY_IDR
+        remaining_slots = max(1, min(MAX_POS - len(wallet["positions"]), len(candidates) - index))
+        deployable_cash = max(0.0, float(wallet.get("cash_idr", 0)) - CASH_RESERVE_IDR)
+        slot_budget = min(slot_budget, deployable_cash / remaining_slots)
+        if deployable_cash <= 0 or slot_budget <= 0:
+            print(f"[CASH RESERVE] Rp{CASH_RESERVE_IDR:,.0f} minimum cash reserve reached.")
+            break
         open_risk = sum(float(p.get("risk_amount_idr", float(p.get("entry_total_idr", 0)) * V34_FIXED_SL_PCT) or 0) for p in wallet["positions"])
         requested_risk = min(available_cash, slot_budget) * V34_FIXED_SL_PCT
         if open_risk + requested_risk > capital_base * V36_PORTFOLIO_RISK_CAP_PCT:
@@ -2578,13 +2663,11 @@ def open_positions(wallet, signals, rate, price_map, closed_symbols):
             float(p.get("entry_total_idr", 0)) for p in wallet["positions"]
             if p.get("risk_off_entry", False)
         )
-        risk_off_room = max(
-            0.0, capital_base * (float(os.getenv("V31_RISK_OFF_MAX_EXPOSURE_PCT", "12")) / 100)
-            - risk_off_deployed
-        ) if risk_off_entry else deployment_room
-        allocation = min(available_cash, slot_budget, deployment_room, risk_off_room)
-        if allocation < slot_budget:
-            print(f"[SKIP BUY] {symbol}: full V34 nominal entry Rp{slot_budget:,.0f} unavailable; room={allocation:,.0f} IDR")
+        # Remove the old 12% risk-off exposure ceiling; portfolio stop-risk still protects capital.
+        risk_off_room = deployment_room
+        allocation = min(max(0.0, available_cash - CASH_RESERVE_IDR), slot_budget, deployment_room, risk_off_room)
+        if allocation < 10000:
+            print(f"[SKIP BUY] {symbol}: allocation too small after Rp{CASH_RESERVE_IDR:,.0f} cash reserve.")
             continue
 
         market_price = float(signal["price_usdt"])
@@ -2614,8 +2697,8 @@ def open_positions(wallet, signals, rate, price_map, closed_symbols):
             "v38_entry_mover_1h_rank": signal.get("mover_1h_rank"),
             "v38_entry_mover_24h_rank": signal.get("mover_24h_rank"),
             "v38_entry_orderbook_confirmed": bool(signal.get("v38_orderbook_confirmed")),
-            "v36_entry_tier": tier["tier"],
-            "v36_entry_tier_reason": tier["reason"],
+            "v36_entry_tier": tier["tier"] if tier["tier"] != "BLOCKED" else "LEARNING_OVERRIDE",
+            "v36_entry_tier_reason": tier["reason"] + " | V43: soft sizing preference, not a hard entry block.",
             "v36_entry_mover_1h_rank": int(signal.get("mover_1h_rank") or 999),
             "v36_entry_top10_1h_appearances": int(signal.get("top10_1h_appearances", 0) or 0),
             "v36_entry_coin_win_rate_pct": tier.get("coin_wr"),
@@ -2842,7 +2925,7 @@ def main():
         wallet["v33_daily_date"] = datetime.now(ZoneInfo("Asia/Jakarta")).date().isoformat()
         v42_skip_entries = True
         print(f"[V42 RESET] capital=Rp{v42_reset_amount:,.0f}; archived_positions={len(legacy_positions)}; legacy_trades={len(wallet.get('trades', []))}; first scan entries paused.")
-    wallet["agent_version"] = "42.0"
+    wallet["agent_version"] = "43.0"
     v33_daily_rollover(wallet)
     v29_skip_entries = False
     if fresh_wallet:
@@ -2891,7 +2974,7 @@ def main():
 
     signals, universe_count = scan(rate, [p["symbol"] for p in wallet["positions"]])
     market_learning = collect_learning_observations(signals)
-    v38_news_state = apply_v38_market_intelligence(signals)
+    v38_news_state = {"fetched_at": now(), "method": "V43 legacy analyst/news panel disabled"}
     apply_symbol_learning(signals, wallet)
     apply_ai_predictions(signals, wallet, market_learning)
     apply_ai_market_gate(signals)
@@ -2941,7 +3024,7 @@ def main():
 
     price_map.update(prices([position["symbol"] for position in wallet["positions"]]))
     summary = update_wallet_summary(wallet, rate, price_map)
-    ai_market_brief = build_v38_ai_market_brief(signals, wallet, v38_news_state)
+    ai_market_brief = None  # V43 legacy AI Market Analyst panel removed.
 
 
     radar_rows = []
@@ -2960,11 +3043,11 @@ def main():
     wallet["v42_radar_observations"] = history[-3000:]
     save(SIGNALS, {
         "generated_at": now(),
-        "agent_version": "42.0",
+        "agent_version": "43.0",
         "v42_radar_summary": {"candidates":sum(1 for x in radar_rows if x["eligible"]),
             "strong_whale_alerts":sum(1 for x in radar_rows if x["whale_alert"]),
             "tracked_this_scan":len(radar_rows)},
-        "ai_market_brief": ai_market_brief,
+        "v43_strategy": {"cash_reserve_idr": CASH_RESERVE_IDR, "swing_top3_24h_enabled": True, "entry_lanes": ["TECHNICAL", "PREMOVER_WHALE_FLOW", "DUAL_CONFIRMATION", "SWING_PULLBACK_REBOUND"]},
         "currency": "IDR",
         "usd_idr": round(rate, 2),
         "universe_pairs_considered": universe_count,
@@ -2989,7 +3072,7 @@ def main():
             "v35_exit_requires_pf_expectancy_momentum_and_loss": True,
             "v36_entry_logic": "Legacy V36: Top 10 current 1H movers only; proven WR/PF/expectancy gets Rp10T, collecting history gets Rp100B",
             "v38_entry_logic": "Retired as an entry trigger in V41; current mover ranks are never a BUY trigger.",
-            "v41_entry_logic": "PRE-MOVER + WHALE FLOW wajib; buy pressure dan quote-volume acceleration harus meningkat sebelum Top 10 1H/Top 20 24H; anti-late-entry; technical hanya konfirmasi tambahan.",
+            "v43_entry_logic": "Technical, early pre-mover/flow, atau swing pullback-rebound dapat qualify secara independen; Top-3 24H swing hanya setelah pullback, volume tinggi dan rebound.",
             "v38_top_1h_rank": V38_TOP_1H_RANK,
             "v38_top_24h_rank": V38_TOP_24H_RANK,
             "v38_orderbook_confirmation_required": True,
@@ -3017,6 +3100,7 @@ def main():
             "max_open_positions": MAX_POS,
             "slot_allocation_pct_initial_equity": SLOT_ALLOCATION_PCT * 100,
             "max_deployment_pct_initial_equity": MAX_DEPLOYMENT_PCT * 100,
+            "cash_reserve_idr": CASH_RESERVE_IDR,
             "fixed_allocation_per_slot_idr": round(float(wallet["initial_cash_idr"]) * SLOT_ALLOCATION_PCT, 2),
             "btc_market_risk_filter_enabled": True,
             "v31_balanced_risk_off_recovery_enabled": True,
