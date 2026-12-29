@@ -67,7 +67,7 @@ class V41StrategyRepairTests(unittest.TestCase):
             "v38_orderbook_checked": True,
             "v38_orderbook_confirmed": False,
             "v38_orderbook_spread_pct": 0.0368,
-            "buy_pressure_pct": 55.7,
+            "buy_pressure_pct": 56.7,
             "v24_quote_volume_acceleration_15m": 1.636,
             "v26_technical_entry_eligible": True,
             "trend_15m": "BULLISH",
