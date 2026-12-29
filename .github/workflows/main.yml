@@ -1,4 +1,4 @@
-name: Crypto Paper Agent V36
+name: Crypto Paper Agent V38
 
 on:
   push:
@@ -54,6 +54,12 @@ jobs:
       V36_MIN_WIN_RATE_PCT: "60"
       V36_MIN_PROFIT_FACTOR: "1.5"
       V36_MIN_EXPECTANCY_PCT: "0.25"
+      V38_TOP_24H_RANK: "5"
+      V38_TOP_1H_RANK: "3"
+      V38_MICROSTRUCTURE_LIMIT: "12"
+      V38_MAX_SPREAD_PCT: "0.35"
+      V38_MIN_BOOK_BID_SHARE_PCT: "52"
+      V38_MIN_TAKER_BUY_PCT: "52"
       V36_PORTFOLIO_RISK_CAP_PCT: "2.0"
       V36_DAILY_LOSS_CAP_PCT: "0.5"
       V33_DAILY_ENTRY_LOSS_PCT: "2.0"
@@ -134,9 +140,9 @@ jobs:
           Path("/tmp/dashboard.js").write_text("\n".join(scripts), encoding="utf-8")
           PY
           node --check /tmp/dashboard.js
-      - name: Run V36 Top 10 mover tiered-entry and Takeshi PnL risk regression tests
+      - name: Run V38 Top 3 1H / Top 5 24H mover intelligence, order-flow confirmation and Takeshi risk regression tests
         run: python -m unittest discover -s scripts -p "test_*.py" -v
-      - name: Full market scan, V36 Top 10 1H mover entries, Rp10T proven / Rp100B learning tiers, Takeshi PnL risk and Top 10 achievement learning
+      - name: Full market scan, V38 Top 3 1H OR Top 5 24H mover entries, live order-flow/news analyst, V36 sizing tiers and Takeshi PnL risk
         run: python scripts/sim_bot.py
       - name: Publish dashboard data
         run: |
