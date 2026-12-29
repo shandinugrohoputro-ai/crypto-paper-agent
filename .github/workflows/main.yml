@@ -1,4 +1,4 @@
-name: Crypto Paper Agent V42
+name: Crypto Paper Agent V44
 
 on:
   push:
@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: crypto-paper-agent-wallet-v43
+  group: crypto-paper-agent-wallet-v44
   cancel-in-progress: false
 
 permissions:
@@ -31,6 +31,7 @@ jobs:
       V32_OPERATION_ID: "V32_TOPUP_500B_20261228"
       V32_CAPITAL_TOPUP_IDR: "0"
       MAX_OPEN_POSITIONS: "40"
+      V44_ENTRY_RESET_ID: "V44_CLEAR_DAILY_STOP_20261229"
       V41_ENTRY_ENABLED: "true"
       V41_MIN_TOP10_1H_PROBABILITY: "0.05"
       V41_MIN_TOP20_24H_PROBABILITY: "0.05"
@@ -65,20 +66,20 @@ jobs:
       V38_TOP_1H_RANK: "3"
       V38_MICROSTRUCTURE_LIMIT: "40"
       CASH_RESERVE_IDR: "100000"
-      SWING_MIN_24H_QUOTE_VOLUME: "2000000"
-      SWING_MAX_PULLBACK_FROM_HIGH_PCT: "8.0"
-      SWING_MIN_RVOL: "0.9"
+      SWING_MIN_24H_QUOTE_VOLUME: "1500000"
+      SWING_MAX_PULLBACK_FROM_HIGH_PCT: "10.0"
+      SWING_MIN_RVOL: "0.65"
       SWING_STOP_LOSS_PCT: "2.5"
       SWING_TAKE_PROFIT_PCT: "8.0"
       V38_MAX_SPREAD_PCT: "0.35"
       V38_MIN_BOOK_BID_SHARE_PCT: "52"
       V38_MIN_TAKER_BUY_PCT: "52"
-      V36_PORTFOLIO_RISK_CAP_PCT: "2.5"
-      V36_DAILY_LOSS_CAP_PCT: "0.5"
-      V33_DAILY_ENTRY_LOSS_PCT: "2.0"
+      V36_PORTFOLIO_RISK_CAP_PCT: "5.0"
+      V36_DAILY_LOSS_CAP_PCT: "3.0"
+      V33_DAILY_ENTRY_LOSS_PCT: "3.0"
       V33_FIXED_SL_PCT: "1.8"
       V33_FIXED_TP_R_MULTIPLE: "3.0"
-      V33_MAX_PORTFOLIO_RISK_PCT: "2.0"
+      V33_MAX_PORTFOLIO_RISK_PCT: "5.0"
       MAX_UNIVERSE: "250"
       MAX_SIGNALS: "20"
       LEARNING_SYMBOL_LIMIT: "200"
