@@ -6,6 +6,8 @@ import os
 import sys
 import time
 import json
+import re
+import xml.etree.ElementTree as ET
 from pathlib import Path
 from datetime import datetime, timezone, timedelta
 from zoneinfo import ZoneInfo
@@ -65,6 +67,17 @@ V36_PORTFOLIO_RISK_CAP_PCT = float(os.getenv("V36_PORTFOLIO_RISK_CAP_PCT", "2.0"
 V36_DAILY_LOSS_CAP_PCT = float(os.getenv("V36_DAILY_LOSS_CAP_PCT", "0.5")) / 100
 V36_OPERATION_ID = os.getenv("V36_OPERATION_ID", "V36_TOPUP_100T_20261229").strip()
 V36_CAPITAL_TOPUP_IDR = float(os.getenv("V36_CAPITAL_TOPUP_IDR", "100000000000000"))
+
+# V38 priority mover cohort and microstructure thresholds.
+V38_TOP_24H_RANK = int(os.getenv("V38_TOP_24H_RANK", "5"))
+V38_TOP_1H_RANK = int(os.getenv("V38_TOP_1H_RANK", "3"))
+V38_MICROSTRUCTURE_LIMIT = int(os.getenv("V38_MICROSTRUCTURE_LIMIT", "12"))
+V38_MAX_SPREAD_PCT = float(os.getenv("V38_MAX_SPREAD_PCT", "0.35"))
+V38_MIN_BOOK_BID_SHARE_PCT = float(os.getenv("V38_MIN_BOOK_BID_SHARE_PCT", "52"))
+V38_MIN_TAKER_BUY_PCT = float(os.getenv("V38_MIN_TAKER_BUY_PCT", "52"))
+V38_NEWS_FEEDS = ("https://www.coindesk.com/arc/outboundfeeds/rss/", "https://cointelegraph.com/rss")
+V38_BULLISH_NEWS_TERMS = ("approval", "approved", "partnership", "launch", "integration", "adoption", "listing", "upgrade", "mainnet", "inflow", "surge", "bullish", "record high")
+V38_BEARISH_NEWS_TERMS = ("hack", "exploit", "lawsuit", "investigation", "delist", "delisting", "outage", "breach", "fraud", "bankruptcy", "liquidation", "withdrawals suspended", "bearish")
 
 
 MAX_ENTRY_RET15_PCT = float(os.getenv("MAX_ENTRY_RET15_PCT", "3.0"))
@@ -296,6 +309,7 @@ def universe():
             if quote_volume >= MIN_VOL and last_price > 0:
                 rows.append({
                     "symbol": symbol,
+                    "base_asset": base,
                     "quote_volume": quote_volume,
                     "change24": float(ticker["priceChangePercent"]),
                     "last": last_price,
@@ -544,6 +558,7 @@ def analyze(ticker, rate):
 
     return {
         "symbol": ticker["symbol"],
+        "base_asset": ticker.get("base_asset", ticker["symbol"][:-4] if ticker["symbol"].endswith("USDT") else ticker["symbol"]),
         "score": max(momentum_score, rebound_score),
         "momentum_score": momentum_score,
         "rebound_score": rebound_score,
@@ -1181,6 +1196,7 @@ def scan(rate, extra_symbols=None):
             row = api("/api/v3/ticker/24hr", {"symbol": symbol})
             tickers.append({
                 "symbol": symbol,
+                "base_asset": symbol[:-4] if symbol.endswith("USDT") else symbol,
                 "quote_volume": float(row.get("quoteVolume", 0)),
                 "change24": float(row.get("priceChangePercent", 0)),
                 "last": float(row.get("lastPrice", 0)),
@@ -1348,6 +1364,7 @@ def collect_learning_observations(signals):
     top10_1h = top_1h[:10]
     top10_symbols = [x.get("symbol") for x in top10_1h]
     rank_by_symbol = {x.get("symbol"): rank for rank, x in enumerate(top_1h, 1)}
+    rank24_by_symbol = {x.get("symbol"): rank for rank, x in enumerate(top_24h, 1)}
     mover_1h_stats = market.get("top10_1h_stats", {}) if isinstance(market, dict) else {}
     for rank, item in enumerate(top10_1h, 1):
         symbol = item.get("symbol")
@@ -1371,6 +1388,9 @@ def collect_learning_observations(signals):
     for item in signals:
         symbol = item.get("symbol")
         item["mover_1h_rank"] = rank_by_symbol.get(symbol)
+        item["mover_24h_rank"] = rank24_by_symbol.get(symbol)
+        item["top5_24h_rank"] = rank24_by_symbol.get(symbol) if (rank24_by_symbol.get(symbol) or 999) <= 5 else None
+        item["top3_1h_rank"] = rank_by_symbol.get(symbol) if (rank_by_symbol.get(symbol) or 999) <= 3 else None
         item["top10_1h_appearances"] = int(mover_1h_stats.get(symbol, {}).get("top10_1h_appearances", 0))
     mover_history = market.get("mover_history", []) if isinstance(market, dict) else []
     mover_history.append({"observed_at": stamp.isoformat(timespec="seconds"), "top1h": top1_symbols, "top10_1h": top10_symbols, "top24h": top24_symbols})
