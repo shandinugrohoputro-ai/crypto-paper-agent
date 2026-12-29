@@ -68,7 +68,8 @@ class V41StrategyRepairTests(unittest.TestCase):
             "v26_technical_entry_eligible": True,
             "trend_15m": "BULLISH",
         }
-        self.assertTrue(v41_orderflow_entry_ok(signal))
+        with patch("sim_bot.v26_technical_entry_ok", return_value=True):
+            self.assertTrue(v41_orderflow_entry_ok(signal))
 
     def test_wide_spread_without_book_confirmation_stays_blocked(self):
         signal = self.early_signal() | {
@@ -79,7 +80,8 @@ class V41StrategyRepairTests(unittest.TestCase):
             "v24_quote_volume_acceleration_15m": 1.8,
             "v26_technical_entry_eligible": True,
         }
-        self.assertFalse(v41_orderflow_entry_ok(signal))
+        with patch("sim_bot.v26_technical_entry_ok", return_value=True):
+            self.assertFalse(v41_orderflow_entry_ok(signal))
 
 
 if __name__ == "__main__":
