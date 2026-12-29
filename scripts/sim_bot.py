@@ -774,7 +774,10 @@ def build_v38_ai_market_brief(signals, wallet, market_news):
             priority.append(row)
             seen.add(symbol)
     active = {p.get("symbol") for p in wallet.get("positions", [])}
-    stats_by_symbol = learning_report(wallet).get("symbol_performance", {})
+    # Never let legacy huge-capital results block or inflate the fresh V42 Rp1m cohort.
+    cohort_wallet = dict(wallet)
+    cohort_wallet["trades"] = [t for t in wallet.get("trades", []) if t.get("capital_cohort") == "TAKESHI_V42"]
+    stats_by_symbol = learning_report(cohort_wallet).get("symbol_performance", {})
     recommendations = []
     for row in priority:
         symbol = row.get("symbol")
@@ -900,6 +903,12 @@ def equity(wallet, price_map, rate):
     return float(wallet["cash_idr"]) + market_value
 
 
+def takeshi_journal_add(wallet, event):
+    rows = wallet.setdefault('takeshi_journal', [])
+    rows.append(event)
+    wallet['takeshi_journal'] = rows[-100:]
+
+
 def close_position(wallet, position, price, rate, reason):
     gross = position["quantity"] * price * rate
     proceeds = gross * (1 - COST)
@@ -932,10 +941,24 @@ def close_position(wallet, position, price, rate, reason):
         "v36_entry_method_win_rate_pct": position.get("v36_entry_method_win_rate_pct"),
         "v36_entry_method_samples": position.get("v36_entry_method_samples"),
         "cost_per_side": COST,
+        "capital_cohort": position.get("capital_cohort", wallet.get("active_capital_cohort", "LEGACY_UNCLASSIFIED")),
     })
     if position.get("v33_trade"):
         wallet["trades"][-1]["v33_trade"] = True
     wallet["trades"] = wallet["trades"][-2000:]
+    trade = wallet["trades"][-1]
+    if trade.get("capital_cohort") == "TAKESHI_V42":
+        outcome = "untung" if pnl > 0 else "rugi"
+        tone = "Selamat" if pnl > 0 else "Maaf"
+        review = (f"{tone}, posisi {position['symbol']} ditutup {outcome}: PnL net Rp{pnl:,.0f} "
+                  f"({trade['pnl_pct']:.3f}%). Alasan keluar: {reason}. "
+                  f"Entry score {position.get('signal_score', 'n/a')}; whale-flow "
+                  f"{position.get('v24_whale_flow_score', 'n/a')}; jalur {position.get('entry_path', 'n/a')}. "
+                  "Hasil ini akan masuk evaluasi performa Takeshi.")
+        trade["takeshi_review"] = review
+        takeshi_journal_add(wallet, {"type":"EXIT","timestamp":now(),"symbol":position["symbol"],
+            "outcome":outcome.upper(),"pnl_idr":round(pnl,2),"pnl_pct":trade["pnl_pct"],
+            "reason":reason,"message":review,"capital_cohort":"TAKESHI_V42"})
     print(f"[SELL PAPER] {position['symbol']} {reason} pnl={pnl:.0f} IDR")
 
 
@@ -2217,6 +2240,28 @@ def v24_pre_mover_entry_ok(signal):
     return not v24_pre_mover_entry_reasons(signal)
 
 
+def v42_premover_whale_assessment(signal):
+    """V42 early radar based on public taker-flow/volume proxies, not whale identity."""
+    def num(key, default=0.0):
+        try: return float(signal.get(key, default) if signal.get(key) is not None else default)
+        except (TypeError, ValueError): return default
+    flow = num("v24_whale_flow_score")
+    taker = num("buy_pressure_pct", 50)
+    delta = num("buy_pressure_change_pct")
+    accel = num("v26_quote_acceleration_3x5m", num("v24_quote_volume_acceleration_15m"))
+    rvol = num("rvol", num("volume_ratio_15m"))
+    accumulation = num("v26_accumulation_quality_score")
+    ret15, change24 = num("return_15m_pct"), num("change_24h_pct")
+    trend15, trend1h = signal.get("trend_15m") == "BULLISH", signal.get("trend_1h") == "BULLISH"
+    compression = num("v26_compression_range_pct", num("range_12_candles_pct", 99))
+    taker_score = max(0.0, min(100.0, 50 + (taker - 50) * 2.5))
+    score = round(flow*.35 + taker_score*.20 + max(0,min(100,accel/2*100))*.20 + max(0,min(100,rvol/2*100))*.10 + (100 if trend15 and trend1h else 75 if trend15 else 25)*.10 + max(accumulation,max(0,min(100,(5-compression)/5*100)))*.05, 1)
+    try: ranked = int(signal.get("mover_1h_rank") or 999) <= 10 or int(signal.get("mover_24h_rank") or 999) <= 20
+    except (TypeError, ValueError): ranked = False
+    whale = flow >= 85 and taker >= 60 and delta >= 1 and accel >= 1.5
+    eligible = (not ranked and score >= 72 and flow >= 70 and taker >= 56 and accel >= 1.15 and -0.5 <= ret15 <= 2.8 and change24 <= 20 and (trend15 or signal.get("trigger_5m_confirmed", False)))
+    reasons = [label for ok,label in [(flow>=70,"whale-flow kuat"),(taker>=56,"taker-buy dominan"),(delta>=1,"tekanan beli meningkat"),(accel>=1.15,"quote-volume berakselerasi"),(rvol>=1,"RVOL mendukung"),(trend15,"tren 15m bullish"),(trend1h,"tren 1H bullish"),(compression<=3,"harga masih terkompresi")] if ok]
+    return {"score":score,"eligible":bool(eligible),"ranked_target_already":bool(ranked),"whale_alert":bool(whale),"whale_alert_level":"STRONG" if whale else ("WATCH" if flow>=70 and taker>=56 else "LOW"),"flow_score":flow,"buy_pressure_pct":taker,"buy_pressure_delta_pct":delta,"quote_acceleration":accel,"rvol":rvol,"return_15m_pct":ret15,"change_24h_pct":change24,"reasons":reasons,"data_note":"Whale-flow proxy dari taker trades/volume/order book publik; bukan identifikasi wallet whale."}
 def v41_pre_mover_prediction(signal):
     """Require a forward estimate for entering Top 10 1H or Top 20 24H before rank membership."""
     try:
@@ -2240,13 +2285,12 @@ def v41_pre_mover_prediction(signal):
         p24 = -1.0
     hit1 = n1 >= V41_MIN_FORWARD_SAMPLES and p1 >= V41_MIN_TOP10_1H_PROBABILITY
     hit24 = n24 >= V41_MIN_FORWARD_SAMPLES and p24 >= V41_MIN_TOP20_24H_PROBABILITY
-    if hit1 and hit24:
-        return {"eligible": True, "reason": "Prediksi Top 10 1H + Top 20 24H sebelum ranking", "target": "BOTH", "probability": max(p1, p24)}
-    if hit1:
-        return {"eligible": True, "reason": "Prediksi Top 10 1H sebelum ranking", "target": "TOP10_1H", "probability": p1}
-    if hit24:
-        return {"eligible": True, "reason": "Prediksi Top 20 24H sebelum ranking", "target": "TOP20_24H", "probability": p24}
-    return {"eligible": False, "reason": "Prediksi forward Top 10 1H/Top 20 24H belum melewati ambang atau sampel belum cukup", "target": None}
+    if hit1 and hit24: return {"eligible": True, "reason": "Prediksi Top 10 1H + Top 20 24H sebelum ranking", "target": "BOTH", "probability": max(p1, p24), "mode": "LEARNED_FORWARD"}
+    if hit1: return {"eligible": True, "reason": "Prediksi Top 10 1H sebelum ranking", "target": "TOP10_1H", "probability": p1, "mode": "LEARNED_FORWARD"}
+    if hit24: return {"eligible": True, "reason": "Prediksi Top 20 24H sebelum ranking", "target": "TOP20_24H", "probability": p24, "mode": "LEARNED_FORWARD"}
+    early = v42_premover_whale_assessment(signal)
+    if early["eligible"]: return {"eligible": True, "reason": "V42 early radar: pre-mover + whale-flow kuat sebelum ranking; forward sample belum matang", "target": "EARLY_RADAR", "probability": None, "mode": "RULE_CONFIRMED_EARLY_RADAR", "radar_score": early["score"]}
+    return {"eligible": False, "reason": "Prediksi forward belum lolos dan skor early pre-mover/whale-flow belum cukup", "target": None, "mode": "WAIT"}
 
 
 def v41_orderflow_entry_ok(signal):
@@ -2605,6 +2649,9 @@ def open_positions(wallet, signals, rate, price_map, closed_symbols):
             "v17_score": signal.get("v17_score"),
             "entry_trend_15m": signal.get("trend_15m"),
             "entry_trend_1h": signal.get("trend_1h"),
+            "capital_cohort": "TAKESHI_V42",
+            "v42_premover_whale_score": v42_premover_whale_assessment(signal)["score"],
+            "v42_whale_alert_level": v42_premover_whale_assessment(signal)["whale_alert_level"],
             "last_price_usdt": market_price,
             "momentum_state": "STRONG",
             "last_momentum_strong_at": now(),
@@ -2614,6 +2661,27 @@ def open_positions(wallet, signals, rate, price_map, closed_symbols):
         wallet["v33_daily_entry_notional_idr"] = float(wallet.get("v33_daily_entry_notional_idr", 0)) + debit
         opened.add(symbol)
         price_map[symbol] = market_price
+        assessment = v42_premover_whale_assessment(signal)
+        prediction = signal.get("v41_pre_mover_prediction") or {}
+        def fmt(value):
+            return "data belum tersedia" if value is None else f"{float(value):.2f}%"
+        narrative = (
+            f"TAKESHI ENTRY — {symbol} | {prediction.get('target', 'EARLY_RADAR')}. "
+            f"Radar {assessment['score']:.1f}/100; whale-flow {assessment['flow_score']:.1f}/100 "
+            f"({assessment['whale_alert_level']}); taker-buy {assessment['buy_pressure_pct']:.1f}%; "
+            f"delta tekanan beli {assessment['buy_pressure_delta_pct']:.2f}; "
+            f"akselerasi volume {assessment['quote_acceleration']:.2f}x; RVOL {assessment['rvol']:.2f}x; "
+            f"return 15m {assessment['return_15m_pct']:.2f}%; perubahan 24h {assessment['change_24h_pct']:.2f}%. "
+            f"Prediksi Top10 1H {fmt(signal.get('ai_future_top10_1h_probability'))}; "
+            f"Top20 24H {fmt(signal.get('ai_future_top20_24h_probability'))}. "
+            f"Entry Rp{debit:,.0f} pada {fill_price:.10g} USDT; "
+            f"SL {fill_price*(1-V34_FIXED_SL_PCT):.10g}; TP {fill_price*(1+V34_FIXED_SL_PCT*V34_FIXED_TP_R_MULTIPLE):.10g}. "
+            f"Alasan: {', '.join(assessment['reasons']) or 'konfirmasi teknikal dan flow'}. "
+            "Whale alert adalah proxy transaksi/order book publik, bukan identitas wallet whale."
+        )
+        takeshi_journal_add(wallet, {"type":"ENTRY","timestamp":now(),"symbol":symbol,
+            "message":narrative,"capital_cohort":"TAKESHI_V42","radar_score":assessment["score"],
+            "whale_alert_level":assessment["whale_alert_level"],"entry_idr":round(debit,2)})
         print(
             f"[BUY PAPER] {symbol} strategy={signal['strategy']} "
             f"score={signal['score']} rvol={signal.get('rvol')} allocation={debit:.0f} IDR"
@@ -2740,12 +2808,41 @@ def main():
         wallet["capital_adjustment_ids"] = applied_v36[-100:]
         wallet["v36_capital_topup_idr"] = round(V36_CAPITAL_TOPUP_IDR, 2)
         print(f"[V36 CAPITAL] Added Rp{V36_CAPITAL_TOPUP_IDR:,.0f} once; existing positions/history preserved.")
-    wallet["agent_version"] = "41.0"
+    # V42 one-time clean paper-capital reset; legacy trades remain archived for audit.
+    v42_reset_id = os.getenv("V42_RESET_OPERATION_ID", "TAKESHI_V42_RESET_1M_20261229").strip()
+    v42_reset_amount = float(os.getenv("V42_RESET_CAPITAL_IDR", "1000000"))
+    v42_skip_entries = False
+    applied_v42 = wallet.setdefault("capital_adjustment_ids", [])
+    if v42_reset_id and v42_reset_id not in applied_v42:
+        if v42_reset_amount <= 0: raise RuntimeError("V42 reset capital must be greater than zero.")
+        legacy_positions = list(wallet.get("positions", []))
+        wallet["legacy_open_positions_archive"] = {"archived_at": now(), "reason": "V42 capital reset; not booked as realized PnL", "positions": legacy_positions}
+        for old_trade in wallet.get("trades", []): old_trade.setdefault("capital_cohort", "LEGACY_PRE_TAKESHI_V42")
+        wallet["positions"] = []
+        wallet["cash_idr"] = round(v42_reset_amount, 2)
+        wallet["initial_cash_idr"] = round(v42_reset_amount, 2)
+        wallet["initial_cash_usd"] = round(v42_reset_amount / rate, 8)
+        wallet["initial_usd_idr"] = round(rate, 2)
+        wallet["active_capital_cohort"] = "TAKESHI_V42"
+        wallet["v42_reset_at"] = now()
+        wallet["v42_reset_capital_idr"] = round(v42_reset_amount, 2)
+        wallet["v42_legacy_trade_count"] = len(wallet.get("trades", []))
+        wallet["v42_legacy_open_positions_count"] = len(legacy_positions)
+        wallet["v42_radar_observations"] = []
+        wallet["takeshi_journal"] = [{"type": "SYSTEM", "timestamp": now(), "symbol": None, "capital_cohort": "TAKESHI_V42", "message": f"TAKESHI V42 AKTIF. Modal paper direset ke Rp{v42_reset_amount:,.0f}. {len(legacy_positions)} posisi lama diarsipkan tanpa dibukukan sebagai PnL; {len(wallet.get('trades', []))} trade lama dipertahankan sebagai data legacy dan dipisahkan dari statistik modal baru."}]
+        applied_v42.append(v42_reset_id)
+        wallet["capital_adjustment_ids"] = applied_v42[-100:]
+        wallet["v33_daily_entry_notional_idr"] = 0.0
+        wallet["v33_daily_stop_triggered"] = False
+        wallet["v33_daily_date"] = datetime.now(ZoneInfo("Asia/Jakarta")).date().isoformat()
+        v42_skip_entries = True
+        print(f"[V42 RESET] capital=Rp{v42_reset_amount:,.0f}; archived_positions={len(legacy_positions)}; legacy_trades={len(wallet.get('trades', []))}; first scan entries paused.")
+    wallet["agent_version"] = "42.0"
     v33_daily_rollover(wallet)
     v29_skip_entries = False
     if fresh_wallet:
         price_map, closed_symbols = {}, set()
-    elif v34_skip_entries:
+    elif v34_skip_entries or v42_skip_entries:
         price_map, closed_symbols = {}, set()
     else:
         operation_id = os.getenv("V29_OPERATION_ID", "").strip()
@@ -2823,13 +2920,15 @@ def main():
             (v24_reasons if not signal["v24_pre_mover_entry_eligible"] else [])
             + (technical_reasons if not signal["v26_technical_entry_eligible"] else [])
         ) or "Lolos jalur entry V27"
-    if not fresh_wallet and not v29_skip_entries and not v34_skip_entries:
+    if not fresh_wallet and not v29_skip_entries and not v34_skip_entries and not v42_skip_entries:
         timed_out = apply_momentum_timeout(wallet, signals, rate, price_map)
         closed_symbols.update(timed_out)
         closed_symbols.update(apply_v34_position_intelligence(wallet, signals, price_map, rate))
         open_positions(wallet, signals, rate, price_map, closed_symbols)
     elif v34_skip_entries:
         print("[V34 TRANSITION] Skip fresh entries on migration scan after closing all V33 positions.")
+    elif v42_skip_entries:
+        print("[V42 RESET] First scan after reset: collect radar observations; entries start on next scan.")
     elif v29_skip_entries:
         print("[V29 RESET] Skip fresh entries for one scan after closing legacy positions.")
     else:
@@ -2840,9 +2939,26 @@ def main():
     ai_market_brief = build_v38_ai_market_brief(signals, wallet, v38_news_state)
 
 
+    radar_rows = []
+    for item in signals:
+        assessment = v42_premover_whale_assessment(item)
+        item["v42_radar"] = assessment
+        radar_rows.append({"timestamp":now(),"symbol":item.get("symbol"),"radar_score":assessment["score"],
+            "eligible":assessment["eligible"],"whale_alert":assessment["whale_alert"],
+            "whale_alert_level":assessment["whale_alert_level"],"flow_score":assessment["flow_score"],
+            "buy_pressure_pct":assessment["buy_pressure_pct"],"quote_acceleration":assessment["quote_acceleration"],
+            "rvol":assessment["rvol"],"return_15m_pct":assessment["return_15m_pct"],
+            "change_24h_pct":assessment["change_24h_pct"],"mover_1h_rank":item.get("mover_1h_rank"),
+            "mover_24h_rank":item.get("mover_24h_rank")})
+    history = wallet.setdefault("v42_radar_observations", [])
+    history.extend(radar_rows)
+    wallet["v42_radar_observations"] = history[-3000:]
     save(SIGNALS, {
         "generated_at": now(),
-        "agent_version": "41.0",
+        "agent_version": "42.0",
+        "v42_radar_summary": {"candidates":sum(1 for x in radar_rows if x["eligible"]),
+            "strong_whale_alerts":sum(1 for x in radar_rows if x["whale_alert"]),
+            "tracked_this_scan":len(radar_rows)},
         "ai_market_brief": ai_market_brief,
         "currency": "IDR",
         "usd_idr": round(rate, 2),
