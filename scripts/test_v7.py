@@ -17,6 +17,7 @@ class V17StrategyTests(unittest.TestCase):
             "buy_pressure_pct": 62, "return_15m_pct": 0.8,
             "return_30m_pct": 1.4, "rsi_5m": 58, "rsi_15m": 56,
             "v17_score": 88, "v17_entry_ready": True,
+            "v38_orderbook_confirmed": True, "v38_news_sentiment_score": 0,
             "trigger_5m_confirmed": True, "volume_ratio_15m": 1.3,
         }
 
