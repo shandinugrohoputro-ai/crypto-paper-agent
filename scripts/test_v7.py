@@ -14,7 +14,7 @@ class V17StrategyTests(unittest.TestCase):
             "symbol": "ABCUSDT", "status": "SETUP KUAT", "momentum_score": 90,
             "rebound_score": 80, "rvol": 2.0, "trend_1h": "BULLISH",
             "trend_15m": "BULLISH", "trend_5m": "BULLISH",
-            "buy_pressure_pct": 62, "return_15m_pct": 0.8,
+            "buy_pressure_pct": 62, "buy_pressure_change_pct": 2.0, "v24_whale_flow_score": 90, "v26_quote_acceleration_3x5m": 1.6, "v24_pre_mover_candidate": True, "return_15m_pct": 0.8,
             "return_30m_pct": 1.4, "rsi_5m": 58, "rsi_15m": 56,
             "v17_score": 88, "v17_entry_ready": True,
             "v38_orderbook_confirmed": True, "v38_news_sentiment_score": 0,
