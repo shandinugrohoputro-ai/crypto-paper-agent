@@ -831,7 +831,7 @@ def apply_v34_position_intelligence(wallet, signals, price_map, rate):
         p["v35_method_expectancy_pct"] = assessment["method_expectancy_pct"]
         p["v35_momentum_weak"] = assessment["momentum_weak"]
         if assessment["exit"] and price:
-            close_position(wallet, p, float(price), rate, "V34_AI_HISTORICAL_WR_MOMENTUM_EXIT")
+            close_position(wallet, p, float(price), rate, "V35_TAKESHI_CONFIDENCE_RISK_EXIT")
             closed.add(p["symbol"])
         else:
             keep.append(p)
@@ -2226,6 +2226,11 @@ def main():
             "v35_coin_min_samples_for_risk_exit": V35_MIN_COIN_SAMPLES,
             "v35_exit_requires_pf_expectancy_momentum_and_loss": True,
             "v35_entry_logic_unchanged": True,
+            "v35_min_method_samples_for_warning": V35_MIN_METHOD_SAMPLES,
+            "v35_weak_profit_factor": V35_WEAK_PF,
+            "v35_weak_expectancy_pct": V35_WEAK_EXPECTANCY_PCT,
+            "v35_exit_loss_threshold_pct": V35_EXIT_LOSS_PCT,
+            "v35_wr_confidence_interval": "95_PERCENT_WILSON_LOWER_BOUND",
             "v33_daily_loss_pct_of_entry_notional": V33_DAILY_ENTRY_LOSS_PCT * 100,
             "v33_risk_reward_ratio": V33_FIXED_TP_R_MULTIPLE,
             "v33_portfolio_stop_risk_cap_pct": V33_MAX_PORTFOLIO_RISK_PCT * 100,
