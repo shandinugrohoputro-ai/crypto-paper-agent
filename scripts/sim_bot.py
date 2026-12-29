@@ -1070,7 +1070,7 @@ def learning_report(wallet):
         "minimum_closed_trades_for_symbol_filter": MIN_CLOSED_TRADES_FOR_COIN_GATE,
         "total_closed_trades_available": len(trades),
         "open_positions": len(wallet.get("positions", [])),
-        "learning_policy": "V35: confidence-adjusted historical coin/method metrics inform active-position risk; win rate alone never forces exit. EXIT requires sufficient coin samples, weak PF and expectancy, weak live momentum, and a loss threshold. Confident bearish AI market patterns may veto new entries; forward observations are not trade outcomes.",
+        "learning_policy": "V36: current Top 10 1H mover rank gates entries; high-sample positive coin/method WR, PF and expectancy qualify for Rp10T; low-sample entries stay at Rp100B; weak mature history is blocked. Takeshi uses a 2% portfolio stop-risk cap and a daily PnL loss cap. Confidence-adjusted historical coin/method metrics inform active-position risk; win rate alone never forces exit. EXIT requires sufficient coin samples, weak PF and expectancy, weak live momentum, and a loss threshold. Confident bearish AI market patterns may veto new entries; forward observations are not trade outcomes.",
         "entry_gate_config": {"coin_min_closed_trades": MIN_CLOSED_TRADES_FOR_COIN_GATE, "coin_min_profit_factor": COIN_MIN_PROFIT_FACTOR, "global_lookback_trades": GLOBAL_EXPECTANCY_LOOKBACK, "global_min_profit_factor": GLOBAL_MIN_PROFIT_FACTOR, "global_min_expectancy_pct": GLOBAL_MIN_EXPECTANCY_PCT, "ai_market_gate_enabled": AI_MARKET_GATE_ENABLED},
     }
 
@@ -2055,7 +2055,7 @@ def open_positions(wallet, signals, rate, price_map, closed_symbols):
             print(f"[SKIP BUY] {symbol}: {tier['reason']}")
             continue
         slot_budget = float(tier["entry_idr"])
-        open_risk = sum(float(p.get("risk_amount_idr", 0)) for p in wallet["positions"])
+        open_risk = sum(float(p.get("risk_amount_idr", float(p.get("entry_total_idr", 0)) * V34_FIXED_SL_PCT) or 0) for p in wallet["positions"])
         requested_risk = min(available_cash, slot_budget) * V34_FIXED_SL_PCT
         if open_risk + requested_risk > capital_base * V36_PORTFOLIO_RISK_CAP_PCT:
             print(f"[SKIP BUY] {symbol}: portfolio stop-risk budget reached")
