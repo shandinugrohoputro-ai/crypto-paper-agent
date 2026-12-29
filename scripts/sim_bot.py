@@ -2650,6 +2650,9 @@ def open_positions(wallet, signals, rate, price_map, closed_symbols):
         technical_ok = v26_technical_entry_ok(signal)
         premover_ok = v24_pre_mover_entry_ok(signal)
         entry_path = signal.get("v43_entry_lane") or ("DUAL_CONFIRMATION" if technical_ok and premover_ok else ("TECHNICAL" if technical_ok else "PREMOVER_WHALE_FLOW"))
+        is_swing = entry_path == "SWING_PULLBACK_REBOUND"
+        stop_pct = float(os.getenv("SWING_STOP_LOSS_PCT", "2.5")) / 100 if is_swing else V34_FIXED_SL_PCT
+        take_profit_pct = float(os.getenv("SWING_TAKE_PROFIT_PCT", "8.0")) / 100 if is_swing else V34_FIXED_SL_PCT * V34_FIXED_TP_R_MULTIPLE
         coin_stats = stats_by_symbol.get(symbol, {})
         method_stats = (coin_stats.get("strategy_performance", {}) or {}).get(entry_path, {})
         tier = v36_entry_assessment(coin_stats, method_stats)
@@ -2663,7 +2666,7 @@ def open_positions(wallet, signals, rate, price_map, closed_symbols):
             print(f"[CASH RESERVE] Rp{CASH_RESERVE_IDR:,.0f} minimum cash reserve reached.")
             break
         open_risk = sum(float(p.get("risk_amount_idr", float(p.get("entry_total_idr", 0)) * V34_FIXED_SL_PCT) or 0) for p in wallet["positions"])
-        requested_risk = min(available_cash, slot_budget) * V34_FIXED_SL_PCT
+        requested_risk = min(available_cash, slot_budget) * stop_pct
         if open_risk + requested_risk > capital_base * V36_PORTFOLIO_RISK_CAP_PCT:
             print(f"[SKIP BUY] {symbol}: portfolio stop-risk budget reached")
             continue
@@ -2697,9 +2700,9 @@ def open_positions(wallet, signals, rate, price_map, closed_symbols):
             "entry_price_idr": fill_price * rate,
             "entry_total_idr": round(debit, 2),
             "allocation_idr": round(debit, 2),
-            "stop_loss_usdt": fill_price * (1 - V34_FIXED_SL_PCT),
-            "active_stop_loss_usdt": fill_price * (1 - V34_FIXED_SL_PCT),
-            "take_profit_usdt": fill_price * (1 + V34_FIXED_SL_PCT * V34_FIXED_TP_R_MULTIPLE),
+            "stop_loss_usdt": fill_price * (1 - stop_pct),
+            "active_stop_loss_usdt": fill_price * (1 - stop_pct),
+            "take_profit_usdt": fill_price * (1 + take_profit_pct),
             "v33_trade": True,
             "v34_trade": True,
             "v36_trade": True,
@@ -2717,8 +2720,11 @@ def open_positions(wallet, signals, rate, price_map, closed_symbols):
             "v36_entry_coin_expectancy_pct": tier.get("coin_expectancy"),
             "v36_entry_method_win_rate_pct": tier.get("method_wr"),
             "v36_entry_method_samples": tier.get("method_samples", 0),
-            "risk_amount_idr": round(debit * V34_FIXED_SL_PCT, 2),
-            "risk_reward_ratio": V34_FIXED_TP_R_MULTIPLE,
+            "risk_amount_idr": round(debit * stop_pct, 2),
+            "risk_reward_ratio": round(take_profit_pct / stop_pct, 3) if stop_pct else V34_FIXED_TP_R_MULTIPLE,
+            "strategy_horizon": "SWING" if is_swing else "INTRADAY",
+            "swing_ai_probability": signal.get("v43_swing_ai_probability") if is_swing else None,
+            "swing_ai_samples": signal.get("v43_swing_ai_samples") if is_swing else None,
             "peak_price_usdt": market_price,
             "trailing_active": False,
             "opened_at": now(),
@@ -2773,7 +2779,7 @@ def open_positions(wallet, signals, rate, price_map, closed_symbols):
             f"Prediksi Top10 1H {fmt(signal.get('ai_future_top10_1h_probability'))}; "
             f"Top20 24H {fmt(signal.get('ai_future_top20_24h_probability'))}. "
             f"Entry Rp{debit:,.0f} pada {fill_price:.10g} USDT; "
-            f"SL {fill_price*(1-V34_FIXED_SL_PCT):.10g}; TP {fill_price*(1+V34_FIXED_SL_PCT*V34_FIXED_TP_R_MULTIPLE):.10g}. "
+            f"SL {fill_price*(1-stop_pct):.10g}; TP {fill_price*(1+take_profit_pct):.10g}. "
             f"Alasan: {', '.join(assessment['reasons']) or 'konfirmasi teknikal dan flow'}. "
             "Whale alert adalah proxy transaksi/order book publik, bukan identitas wallet whale."
         )
