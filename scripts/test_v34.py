@@ -11,7 +11,7 @@ class V34PositionRiskTests(unittest.TestCase):
             {"trend_5m": "BEARISH", "trend_15m": "BEARISH", "v17_score": 20},
             -2.0,
         )
-        self.assertEqual(result["status"], "DATA TERBATAS")
+        self.assertEqual(result["status"], "RIWAYAT AWAL")
         self.assertFalse(result["exit"])
 
     def test_low_win_rate_and_weak_momentum_can_exit(self):
