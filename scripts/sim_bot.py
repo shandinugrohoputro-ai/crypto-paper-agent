@@ -2646,6 +2646,9 @@ def open_positions(wallet, signals, rate, price_map, closed_symbols):
             "v17_score": signal.get("v17_score"),
             "entry_trend_15m": signal.get("trend_15m"),
             "entry_trend_1h": signal.get("trend_1h"),
+            "capital_cohort": "TAKESHI_V42",
+            "v42_premover_whale_score": v42_premover_whale_assessment(signal)["score"],
+            "v42_whale_alert_level": v42_premover_whale_assessment(signal)["whale_alert_level"],
             "last_price_usdt": market_price,
             "momentum_state": "STRONG",
             "last_momentum_strong_at": now(),
@@ -2655,6 +2658,27 @@ def open_positions(wallet, signals, rate, price_map, closed_symbols):
         wallet["v33_daily_entry_notional_idr"] = float(wallet.get("v33_daily_entry_notional_idr", 0)) + debit
         opened.add(symbol)
         price_map[symbol] = market_price
+        assessment = v42_premover_whale_assessment(signal)
+        prediction = signal.get("v41_pre_mover_prediction") or {}
+        def fmt(value):
+            return "data belum tersedia" if value is None else f"{float(value):.2f}%"
+        narrative = (
+            f"TAKESHI ENTRY — {symbol} | {prediction.get('target', 'EARLY_RADAR')}. "
+            f"Radar {assessment['score']:.1f}/100; whale-flow {assessment['flow_score']:.1f}/100 "
+            f"({assessment['whale_alert_level']}); taker-buy {assessment['buy_pressure_pct']:.1f}%; "
+            f"delta tekanan beli {assessment['buy_pressure_delta_pct']:.2f}; "
+            f"akselerasi volume {assessment['quote_acceleration']:.2f}x; RVOL {assessment['rvol']:.2f}x; "
+            f"return 15m {assessment['return_15m_pct']:.2f}%; perubahan 24h {assessment['change_24h_pct']:.2f}%. "
+            f"Prediksi Top10 1H {fmt(signal.get('ai_future_top10_1h_probability'))}; "
+            f"Top20 24H {fmt(signal.get('ai_future_top20_24h_probability'))}. "
+            f"Entry Rp{debit:,.0f} pada {fill_price:.10g} USDT; "
+            f"SL {fill_price*(1-V34_FIXED_SL_PCT):.10g}; TP {fill_price*(1+V34_FIXED_SL_PCT*V34_FIXED_TP_R_MULTIPLE):.10g}. "
+            f"Alasan: {', '.join(assessment['reasons']) or 'konfirmasi teknikal dan flow'}. "
+            "Whale alert adalah proxy transaksi/order book publik, bukan identitas wallet whale."
+        )
+        takeshi_journal_add(wallet, {"type":"ENTRY","timestamp":now(),"symbol":symbol,
+            "message":narrative,"capital_cohort":"TAKESHI_V42","radar_score":assessment["score"],
+            "whale_alert_level":assessment["whale_alert_level"],"entry_idr":round(debit,2)})
         print(
             f"[BUY PAPER] {symbol} strategy={signal['strategy']} "
             f"score={signal['score']} rvol={signal.get('rvol')} allocation={debit:.0f} IDR"
