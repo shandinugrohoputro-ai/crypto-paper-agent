@@ -27,7 +27,7 @@ LEARNING = DATA / "learning.json"
 INITIAL_CASH_USD = float(os.getenv("INITIAL_CASH_USD", "100000"))
 MAX_POS = int(os.getenv("MAX_OPEN_POSITIONS", "40"))
 # V41: entry engine remains paused while historical strategy performance is audited.
-V41_ENTRY_ENABLED = os.getenv("V41_ENTRY_ENABLED", "false").lower() in ("1", "true", "yes")
+V41_ENTRY_ENABLED = os.getenv("V41_ENTRY_ENABLED", "true").lower() in ("1", "true", "yes")
 V41_MIN_ENTRY_PROBABILITY = float(os.getenv("V41_MIN_ENTRY_PROBABILITY", "0.55"))
 V41_MIN_ENTRY_SCORE = float(os.getenv("V41_MIN_ENTRY_SCORE", "72"))
 SL = float(os.getenv("STOP_LOSS_PCT", "1.8")) / 100
