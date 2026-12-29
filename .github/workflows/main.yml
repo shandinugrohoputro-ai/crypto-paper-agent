@@ -1,4 +1,4 @@
-name: Crypto Paper Agent V35
+name: Crypto Paper Agent V36
 
 on:
   push:
@@ -28,7 +28,7 @@ jobs:
       INITIAL_CASH_USD: "100000"
       V32_OPERATION_ID: "V32_TOPUP_500B_20261228"
       V32_CAPITAL_TOPUP_IDR: "500000000000"
-      MAX_OPEN_POSITIONS: "40"
+      MAX_OPEN_POSITIONS: "200"
       V33_ENTRY_IDR: "10000000000"
       V34_OPERATION_ID: "V34_TOPUP_1T_CLOSE_ALL_20261228"
       V34_CAPITAL_TOPUP_IDR: "1000000000000"
@@ -45,10 +45,21 @@ jobs:
       V35_WEAK_EXPECTANCY_PCT: "-0.20"
       V35_EXIT_LOSS_PCT: "-0.60"
       V35_WEAK_MTF_SCORE: "45"
+      V36_OPERATION_ID: "V36_TOPUP_100T_20261229"
+      V36_CAPITAL_TOPUP_IDR: "100000000000000"
+      V36_BIG_ENTRY_IDR: "10000000000000"
+      V36_LEARNING_ENTRY_IDR: "100000000000"
+      V36_MIN_COIN_SAMPLES: "30"
+      V36_MIN_METHOD_SAMPLES: "15"
+      V36_MIN_WIN_RATE_PCT: "60"
+      V36_MIN_PROFIT_FACTOR: "1.5"
+      V36_MIN_EXPECTANCY_PCT: "0.25"
+      V36_PORTFOLIO_RISK_CAP_PCT: "2.0"
+      V36_DAILY_LOSS_CAP_PCT: "0.5"
       V33_DAILY_ENTRY_LOSS_PCT: "2.0"
       V33_FIXED_SL_PCT: "1.8"
       V33_FIXED_TP_R_MULTIPLE: "3.0"
-      V33_MAX_PORTFOLIO_RISK_PCT: "8.0"
+      V33_MAX_PORTFOLIO_RISK_PCT: "2.0"
       MAX_UNIVERSE: "250"
       MAX_SIGNALS: "20"
       LEARNING_SYMBOL_LIMIT: "200"
@@ -110,10 +121,10 @@ jobs:
           python -m pip install --upgrade pip
           pip install requests
       - name: Validate Python syntax
-        run: python -m py_compile scripts/sim_bot.py scripts/v17_engine.py scripts/test_v7.py scripts/test_v24.py scripts/test_v25.py scripts/test_v34.py scripts/test_v35.py
-      - name: Run V35 Takeshi confidence-aware risk and regression tests
+        run: python -m py_compile scripts/sim_bot.py scripts/v17_engine.py scripts/test_v7.py scripts/test_v24.py scripts/test_v25.py scripts/test_v34.py scripts/test_v35.py scripts/test_v36.py
+      - name: Run V36 Top 10 mover tiered-entry and Takeshi PnL risk regression tests
         run: python -m unittest discover -s scripts -p "test_*.py" -v
-      - name: Full market scan, V34 Rp100B nominal entries, V35 Takeshi adaptive risk and Top 20 mover learning
+      - name: Full market scan, V36 Top 10 1H mover entries, Rp10T proven / Rp100B learning tiers, Takeshi PnL risk and Top 10 achievement learning
         run: python scripts/sim_bot.py
       - name: Publish dashboard data
         run: |
