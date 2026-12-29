@@ -18,12 +18,27 @@ h2{font-size:18px;margin:0}.pill{display:inline-block;border-radius:999px;paddin
 .chart-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.chart-tools select{padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:white;color:var(--ink)}.chart-tools button{padding:7px 11px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);cursor:pointer}.chart-tools button.active{background:#eaf1ff;border-color:#9bb6f4;color:var(--blue)}.chart-frame{width:100%;overflow:hidden}.chart-frame canvas{display:block;width:100%;height:340px}.chart-legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin-top:8px}.foot{margin-top:22px;color:var(--muted);font-size:12px}.error{color:var(--red);font-size:13px}
 @media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.top{align-items:flex-start;flex-direction:column}.stamp{text-align:left}}
 @media(max-width:420px){.wrap{padding:18px 12px 36px}.grid{gap:9px}.card{padding:13px}.metric{font-size:20px}}
+
+/* Dashboard section shortcuts */
+.dashboard-shortcuts{position:sticky;top:8px;z-index:50;margin:0 0 18px;padding:10px 12px;background:rgba(255,255,255,.97);border:1px solid var(--line);border-radius:14px;box-shadow:0 6px 22px #17203312;backdrop-filter:blur(10px)}
+.shortcut-heading{display:flex;align-items:baseline;gap:10px;margin:0 0 8px;font-size:12px}.shortcut-heading strong{color:var(--ink);font-size:13px}.shortcut-heading span{color:var(--muted);font-size:11px}
+.shortcut-links{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;max-height:104px;overflow-y:auto;overscroll-behavior:contain}
+.shortcut-btn{min-width:0;padding:7px 9px;border:1px solid var(--line);border-radius:9px;background:#f8faff;color:#334155;font:600 11px/1.25 Inter,system-ui,sans-serif;text-align:left;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+.shortcut-btn:hover{border-color:#9bb6f4;background:#eef4ff;color:var(--blue)}.shortcut-btn.active{border-color:#2457c5;background:#eaf1ff;color:#1746a2}
+.section,.dashboard-summary{scroll-margin-top:150px}
+@media(max-width:800px){.shortcut-links{grid-template-columns:repeat(4,minmax(0,1fr));max-height:116px}}
+@media(max-width:520px){.dashboard-shortcuts{padding:9px;margin-bottom:14px}.shortcut-links{grid-template-columns:repeat(3,minmax(0,1fr));max-height:126px}.shortcut-btn{font-size:10px;padding:7px 6px}.shortcut-heading span{font-size:10px}}
+
 </style></head>
 <body><main class="wrap">
 <header class="top"><div><h1>Crypto Paper Agent</h1><div class="sub">Binance market scanner · Paper wallet IDR · Tidak mengirim order sungguhan</div></div><div class="stamp"><div id="updated">Memuat data…</div><div style="margin-top:6px"><span class="pill offline" id="liveStatus">BINANCE CONNECTING</span> <span id="liveUpdated">Menunggu harga live…</span></div></div></header>
+<nav class="dashboard-shortcuts" id="dashboardShortcuts" aria-label="Shortcut bagian dashboard">
+  <div class="shortcut-heading"><strong>Shortcut Dashboard</strong><span>Tekan untuk langsung menuju bagian</span></div>
+  <div class="shortcut-links" id="shortcutLinks"></div>
+</nav>
 <section class="section card" id="takeshiRisk"><div class="section-head"><h2>TAKESHI KOTEGAWA — AI RISK MANAGEMENT · V36</h2><span class="pill" id="v33RiskStatus">RISK MONITOR</span></div><div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr))"><article><div class="metric-label">PnL Today · net</div><div class="metric" id="v33TodayPnl">—</div></article><article><div class="metric-label">Total Nominal Entry Hari Ini</div><div class="metric" id="v33EntryTotal">—</div></article><article><div class="metric-label">Batas Rugi Harian</div><div class="metric" id="v33LossLimit">—</div></article><article><div class="metric-label">Pemakaian Batas Rugi Harian</div><div class="metric" id="v33RiskUsed">—</div></article><article><div class="metric-label">Risiko Stop Posisi Aktif</div><div class="metric" id="openStopRisk">—</div></article><article><div class="metric-label">Batas Risiko Portofolio</div><div class="metric" id="portfolioRiskCap">—</div></article></div><p class="sub" id="v33RiskDetail">Memisahkan batas rugi harian dari estimasi risiko stop seluruh posisi aktif.</p></section>
 <section class="section card" id="scanMonitor"><div class="section-head"><h2>Status Scan Otomatis</h2><span class="pill" id="scanResult">MENUNGGU</span></div><div id="scanDetail" class="sub">Memeriksa hasil scan terakhir…</div><div class="sub" id="nextScan" style="margin-top:6px">Jadwal scan berikutnya: menghitung…</div></section>
-<section class="grid">
+<section class="grid" id="dashboardSummary">
 <article class="card"><div class="metric-label">Total Equity <span style="font-weight:400">(harga live)</span></div><div class="metric" id="equity">—</div></article>
 <article class="card"><div class="metric-label">Total PnL <span style="font-weight:400">(net estimasi)</span></div><div class="metric" id="pnl">—</div><div class="metric-label" id="pnlPct"></div><div class="metric-label">Gabungan PnL terealisasi + posisi aktif, setelah estimasi biaya jual.</div></article>
 <article class="card"><div class="metric-label">PNL Today <span style="font-weight:400">(realisasi hari ini + posisi aktif)</span></div><div class="metric" id="pnlToday">—</div><div class="metric-label" id="pnlTodayDetail">WIB · menunggu data</div></article>
@@ -325,5 +340,50 @@ if(aiToggle&&aiContent){aiToggle.onclick=()=>{const hidden=aiContent.hidden;aiCo
 const aiSection=document.getElementById('coinLearning')?.closest('section');
 if(aiSection&&'IntersectionObserver'in window){const aiObserver=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){loadLearningData();aiObserver.disconnect()}},{rootMargin:'250px'});aiObserver.observe(aiSection);}
 else if(aiSection){window.addEventListener('scroll',()=>{if(aiSection.getBoundingClientRect().top<window.innerHeight+250)loadLearningData()},{once:true,passive:true});}
+
+// Dashboard shortcuts: generate a button for every titled dashboard section.
+(()=>{
+  const links=document.getElementById('shortcutLinks');
+  if(!links)return;
+  const summary=document.getElementById('dashboardSummary');
+  if(summary)summary.classList.add('dashboard-summary');
+  const sections=[...document.querySelectorAll('section.section.card')];
+  const targets=[];
+  sections.forEach((section,index)=>{
+    const heading=section.querySelector('.section-head h2, h2');
+    if(!heading)return;
+    const label=heading.textContent.replace(/\\s+/g,' ').trim();
+    if(!section.id){
+      const slug=label.toLowerCase().normalize('NFKD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+      section.id='dashboard-'+(slug||('section-'+index));
+    }
+    targets.push({id:section.id,label});
+  });
+  if(summary)targets.splice(2,0,{id:'dashboardSummary',label:'Ringkasan Equity & PnL'});
+  targets.forEach(item=>{
+    const button=document.createElement('button');
+    button.type='button';button.className='shortcut-btn';button.textContent=item.label;
+    button.dataset.target=item.id;
+    button.setAttribute('aria-label','Ke bagian '+item.label);
+    button.addEventListener('click',()=>{
+      const target=document.getElementById(item.id);
+      if(!target)return;
+      target.scrollIntoView({behavior:'smooth',block:'start'});
+      links.querySelectorAll('.shortcut-btn').forEach(b=>b.classList.toggle('active',b===button));
+    });
+    links.appendChild(button);
+  });
+  if('IntersectionObserver' in window){
+    const observer=new IntersectionObserver(entries=>{
+      entries.forEach(entry=>{
+        if(!entry.isIntersecting)return;
+        const active=links.querySelector('[data-target="'+entry.target.id+'"]');
+        if(active)links.querySelectorAll('.shortcut-btn').forEach(b=>b.classList.toggle('active',b===active));
+      });
+    },{rootMargin:'-18% 0px -72% 0px',threshold:0});
+    targets.forEach(item=>{const el=document.getElementById(item.id);if(el)observer.observe(el);});
+  }
+})();
+
 ['tradeDate','aiDate'].forEach(id=>document.getElementById(id).addEventListener('change',renderHistoryPanels));render();setInterval(render,60000);
 </script></body></html>
