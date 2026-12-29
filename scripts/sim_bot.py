@@ -2300,10 +2300,18 @@ def v41_orderflow_entry_ok(signal):
         flow_score = float(signal.get("v24_whale_flow_score", 0) or 0)
     except (TypeError, ValueError):
         return False
+    # A wide quoted spread is a hard execution-quality veto even when taker flow is strong.
+    spread_checked = bool(signal.get("v38_orderbook_checked", False))
+    try:
+        spread_pct = float(signal.get("v38_orderbook_spread_pct", 0) or 0)
+    except (TypeError, ValueError):
+        return False
+    spread_ok = (not spread_checked) or spread_pct <= 0.10
     return (buy_pressure >= max(56.0, V24_MIN_BUY_PRESSURE)
             and delta >= max(1.0, V24_MIN_BUY_PRESSURE_DELTA)
             and acceleration >= max(1.15, V24_MIN_QUOTE_ACCELERATION)
-            and flow_score >= 70.0)
+            and flow_score >= 70.0
+            and spread_ok)
 
 
 def v41_entry_block_reasons(signal):
@@ -2981,7 +2989,7 @@ def main():
             "v35_exit_requires_pf_expectancy_momentum_and_loss": True,
             "v36_entry_logic": "Legacy V36: Top 10 current 1H movers only; proven WR/PF/expectancy gets Rp10T, collecting history gets Rp100B",
             "v38_entry_logic": "Retired as an entry trigger in V41; current mover ranks are never a BUY trigger.",
-            "v41_entry_logic": "Buy only predicted future Top 10 1H or Top 20 24H movers before they enter either rank; requires forward sample threshold, early technical/flow confirmation and live order-book confirmation.",
+            "v41_entry_logic": "PRE-MOVER + WHALE FLOW wajib; buy pressure dan quote-volume acceleration harus meningkat sebelum Top 10 1H/Top 20 24H; anti-late-entry; technical hanya konfirmasi tambahan.",
             "v38_top_1h_rank": V38_TOP_1H_RANK,
             "v38_top_24h_rank": V38_TOP_24H_RANK,
             "v38_orderbook_confirmation_required": True,
@@ -3039,13 +3047,16 @@ def main():
             "closed_candles_only": True,
             "scan_interval_minutes": 5,
             "strategy_version": "V31_BALANCED_MOMENTUM_RISK_OFF_RECOVERY",
-            "entry_methods": ["PREMOVER_WHALE_FLOW", "TECHNICAL", "DUAL_CONFIRMATION"],
-            "technical_lane": "V26_RESPONSIVE_EARLY_TRIGGER_NOT_FULL_V22_STACK",
-            "premover_lane": "V27_FLOW_LED_ENTRY_RVOL_SUPPORTING_NOT_MANDATORY",
+            "entry_methods": ["PREMOVER_WHALE_FLOW", "DUAL_CONFIRMATION"],
+            "technical_lane": "SUPPORTING_CONFIRMATION_ONLY_NEVER_STANDALONE",
+            "premover_lane": "MANDATORY_PREMOVER_WHALE_FLOW_WITH_RISING_TAKER_BUY_AND_QUOTE_ACCELERATION",
             "mover_ranking_size": 20,
             "premover_rvol_is_hard_gate": False,
+            "technical_only_entry_allowed": False,
+            "rising_order_flow_required": True,
+            "max_orderbook_spread_pct_for_entry": 0.10,
             "mover_radar_enabled": True,
-            "premover_entry_is_relaxed": True,
+            "premover_entry_is_relaxed": False,
             "v24_pre_mover_enabled": V24_PREMOVER_ENABLED,
             "v24_whale_flow_is_proxy_not_wallet_identity": True,
             "v24_min_whale_score": V24_MIN_WHALE_SCORE,
