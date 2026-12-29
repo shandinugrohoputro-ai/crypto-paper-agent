@@ -1972,13 +1972,25 @@ def v36_entry_assessment(coin_stats, method_stats):
     mpf_raw = method_stats.get("profit_factor")
     mpf = float("inf") if mpf_raw == "inf" else (float(mpf_raw) if mpf_raw is not None else 0.0)
     mexp = float(method_stats.get("expectancy_pct", method_stats.get("avg_pnl_pct", 0)) or 0)
+    coin_proven = (
+        wr >= V36_MIN_WIN_RATE_PCT and pf >= V36_MIN_PROFIT_FACTOR
+        and exp >= V36_MIN_EXPECTANCY_PCT
+    )
+    if coin_n >= V36_MIN_COIN_SAMPLES and not coin_proven:
+        return {"tier":"BLOCKED","entry_idr":0,
+            "reason":"Riwayat koin sudah cukup tetapi WR/PF/expectancy koin belum memenuhi standar; entry ditolak.",
+            "coin_wr":wr,"coin_samples":coin_n,"coin_pf":pf_raw,"coin_expectancy":exp,
+            "method_wr":mwr if method_n else None,"method_samples":method_n}
     if coin_n < V36_MIN_COIN_SAMPLES or method_n < V36_MIN_METHOD_SAMPLES:
         return {"tier":"LEARNING","entry_idr":V36_LEARNING_ENTRY_IDR,
             "reason":f"Riwayat belum cukup: koin {coin_n}/{V36_MIN_COIN_SAMPLES}, metode {method_n}/{V36_MIN_METHOD_SAMPLES}.",
             "coin_wr":wr if coin_n else None,"coin_samples":coin_n,"coin_pf":pf_raw,
             "coin_expectancy":exp,"method_wr":mwr if method_n else None,"method_samples":method_n}
-    proven = (wr >= V36_MIN_WIN_RATE_PCT and pf >= V36_MIN_PROFIT_FACTOR and exp >= V36_MIN_EXPECTANCY_PCT
-        and mwr >= V36_MIN_WIN_RATE_PCT and mpf >= V36_MIN_PROFIT_FACTOR and mexp >= V36_MIN_EXPECTANCY_PCT)
+    method_proven = (
+        mwr >= V36_MIN_WIN_RATE_PCT and mpf >= V36_MIN_PROFIT_FACTOR
+        and mexp >= V36_MIN_EXPECTANCY_PCT
+    )
+    proven = coin_proven and method_proven
     if proven:
         return {"tier":"PROVEN","entry_idr":V36_BIG_ENTRY_IDR,
             "reason":"Statistik koin dan metode memenuhi ambang WR, PF, expectancy, dan jumlah sampel.",
