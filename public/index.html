@@ -234,7 +234,7 @@ function renderLiveValues(){
  const todayKey=dateKeyWib(new Date());
  const realizedToday=(w.trades||[]).filter(t=>dateKeyWib(t.closed_at)===todayKey).reduce((sum,t)=>sum+Number(t.pnl_idr||0),0);
  const pnlToday=realizedToday+openUnrealizedPnl;
- const v33Today=Number(x.v33_daily_pnl_idr??pnlToday),v33Entry=Number(x.v33_daily_entry_notional_idr||0),v33Limit=Number(x.v33_daily_loss_limit_idr||0),v33Used=Number(x.v33_daily_loss_used_pct||0);
+ const v33Today=pnlToday,v33Entry=Number(x.v33_daily_entry_notional_idr||0),v33Limit=Number(x.v33_daily_loss_limit_idr??(initial*0.005)),v33Used=v33Limit>0?Math.max(0,Math.abs(Math.min(0,v33Today))/v33Limit*100):0;
  const v33p=document.getElementById("v33TodayPnl");v33p.textContent=money(v33Today);v33p.className="metric "+cls(v33Today);
  document.getElementById("v33EntryTotal").textContent=money(v33Entry);document.getElementById("v33LossLimit").textContent=money(v33Limit);document.getElementById("v33RiskUsed").textContent=number(v33Used,1)+"%";
  const stopped=!!x.v33_daily_stop_triggered;const rb=document.getElementById("v33RiskStatus");rb.textContent=stopped?"CIRCUIT BREAKER AKTIF":"RISK MONITOR";rb.className="pill "+(stopped?"offline":"strong");
@@ -361,8 +361,9 @@ async function render(){try{
  const [w,sd]=await Promise.all([getJSON('./data/wallet.json'),getJSON('./data/signals.json')]);
  walletData=w;signalData=sd;renderTakeshiJournal(w,sd);renderAiBrief(sd);renderPreMovers(sd);renderMoverRadar(sd);renderGainers(sd);const x=w.last_run||{};
  document.getElementById('cash').textContent=money(x.cash_idr??w.cash_idr);
- document.getElementById('winrate').textContent=number(x.win_rate_pct)+'%';
- document.getElementById('tradeCount').textContent=(x.closed_trades||0)+' trade selesai';
+ const activeTrades=Array.isArray(w.trades)?w.trades:[];const activeWins=activeTrades.filter(t=>Number(t.pnl_idr||0)>0).length;
+ document.getElementById('winrate').textContent=number(activeTrades.length?activeWins/activeTrades.length*100:0)+'%';
+ document.getElementById('tradeCount').textContent=activeTrades.length+' trade selesai';
  document.getElementById('updated').textContent='Scan terakhir: '+wibDateTime(sd.generated_at||x.updated_at||w.updated_at)+' · USD/IDR '+number(x.usd_idr,0);
  const scanAt=new Date(sd.generated_at||x.updated_at||w.updated_at), age=(Date.now()-scanAt.getTime())/60000, nextAt=new Date(scanAt.getTime()+5*60000);
  const ok=Number.isFinite(age)&&age<=7&&sd.scan_status!=='FAILED';
