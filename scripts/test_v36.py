@@ -1,6 +1,10 @@
 import unittest
+from unittest.mock import patch
 
+import sim_bot
 from sim_bot import (
+    close_position,
+    learning_report,
     V36_BIG_ENTRY_IDR,
     V36_LEARNING_ENTRY_IDR,
     v36_entry_assessment,
@@ -33,6 +37,35 @@ class V36Top10MoverTests(unittest.TestCase):
         result = v36_entry_assessment(stats, method)
         self.assertEqual(result["tier"], "PROVEN")
         self.assertEqual(result["entry_idr"], V36_BIG_ENTRY_IDR)
+
+    def test_top10_scan_appearance_count_is_persisted(self):
+        signals = [
+            {"symbol": f"COIN{i}USDT", "price_usdt": 1.0,
+             "return_1h_pct": 20-i, "change_24h_pct": 5-i,
+             "score": 90-i, "rvol": 2.0}
+            for i in range(12)
+        ]
+        previous = {"market_learning": {"pending": [], "samples": [], "mover_history": [], "top10_1h_stats": {}}}
+        with patch.object(sim_bot, "load", return_value=previous), patch.object(sim_bot, "save"):
+            market = sim_bot.collect_learning_observations(signals)
+        self.assertEqual(market["top10_1h_stats"]["COIN0USDT"]["top10_1h_appearances"], 1)
+        self.assertNotIn("COIN10USDT", market["top10_1h_stats"])
+        self.assertEqual(signals[0]["mover_1h_rank"], 1)
+
+    def test_closed_top10_mover_trade_contributes_to_per_coin_wr(self):
+        wallet = {"cash_idr": 0, "positions": [], "trades": []}
+        position = {
+            "symbol": "AAAUSDT", "quantity": 1.0, "opened_at": "2026-12-29T09:00:00+07:00",
+            "entry_price_usdt": 1.0, "entry_total_idr": 16000.0,
+            "strategy": "TECHNICAL_MOMENTUM", "entry_path": "TECHNICAL",
+            "v36_trade": True, "v36_entry_tier": "LEARNING",
+            "v36_entry_mover_1h_rank": 2, "v36_entry_top10_1h_appearances": 4,
+        }
+        close_position(wallet, position, 1.02, 16000, "TEST_TP")
+        stats = learning_report(wallet)["symbol_performance"]["AAAUSDT"]["top10_1h_mover_performance"]
+        self.assertEqual(stats["closed_trades"], 1)
+        self.assertEqual(stats["wins"], 1)
+        self.assertEqual(stats["win_rate_pct"], 100.0)
 
     def test_mature_but_weak_history_is_blocked_not_upgraded(self):
         stats = {"closed_trades": 40, "wins": 19, "win_rate_pct": 47.5,
