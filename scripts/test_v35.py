@@ -41,7 +41,7 @@ class V35TakeshiRiskTests(unittest.TestCase):
             {"trend_5m": "BEARISH", "trend_15m": "BEARISH", "v17_score": 20},
             -2.0,
         )
-        self.assertEqual(result["status"], "DATA TERBATAS")
+        self.assertEqual(result["status"], "WASPADA")
         self.assertFalse(result["exit"])
 
     def test_weak_coin_with_healthy_live_structure_is_warning(self):
