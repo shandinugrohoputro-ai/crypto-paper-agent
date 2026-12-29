@@ -34,7 +34,7 @@ class V42EarlyRadarTests(unittest.TestCase):
         signal = self.strong_early_signal() | {
             "ai_future_top10_1h_probability": 0.24,
             "ai_future_top10_1h_samples": 80,
-            "ai_future_top20_24h_probability": 0.10,
+            "ai_future_top20_24h_probability": 0.20,
             "ai_future_top20_24h_samples": 80,
         }
         with patch("sim_bot.V41_MIN_FORWARD_SAMPLES", 40), patch("sim_bot.V41_MIN_TOP10_1H_PROBABILITY", 0.12):
