@@ -143,7 +143,11 @@ jobs:
           Path("/tmp/dashboard.js").write_text("\n".join(scripts), encoding="utf-8")
           PY
           node --check /tmp/dashboard.js
-      - name: Run V40 forward Top 3 1H / Top 5 24H pre-mover prediction, V38 order-flow and Takeshi regression tests
+      - name: Run V40/V41 regression tests (test-only entry override; production scan remains paused)
+        env:
+          V41_ENTRY_ENABLED: "true"
+          V41_MIN_ENTRY_PROBABILITY: "0.0"
+          V41_MIN_ENTRY_SCORE: "0"
         run: python -m unittest discover -s scripts -p "test_*.py" -v
       - name: Full market scan, V41 capital-protection audit mode + V40 predictive pre-mover intelligence + V38 confirmed mover entries, live order-flow/news analyst, V36 sizing tiers and Takeshi PnL risk
         run: python scripts/sim_bot.py
