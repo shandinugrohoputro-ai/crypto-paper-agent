@@ -65,8 +65,8 @@ class V30RiskOffSelectivePremoverTests(unittest.TestCase):
             "positions": [],
             "trades": [],
         }
-        signal = self.strong_risk_off_signal()
-        with patch.object(sim_bot, "V34_ENTRY_IDR", 10000000000):
+        signal = self.strong_risk_off_signal() | {"mover_1h_rank": 1}
+        with patch.object(sim_bot, "V36_LEARNING_ENTRY_IDR", 10000000000):
             sim_bot.open_positions(wallet, [signal], 16000, {}, set())
         self.assertEqual(len(wallet["positions"]), 1)
         self.assertTrue(wallet["positions"][0]["risk_off_entry"])
