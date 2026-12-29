@@ -142,6 +142,8 @@ jobs:
           python -m pip install --upgrade pip
           pip install requests
       - name: Run strategy regression tests
+        env:
+          FIXED_ENTRY_ALLOCATION_IDR: "0"
         run: python -m unittest discover -s scripts -p 'test_*.py' -v
       - name: Validate Python syntax
         run: python -m py_compile scripts/sim_bot.py scripts/v17_engine.py scripts/test_v7.py scripts/test_v24.py scripts/test_v25.py scripts/test_v34.py scripts/test_v35.py scripts/test_v36.py
@@ -164,6 +166,7 @@ jobs:
           V41_MIN_TOP20_24H_PROBABILITY: "0.0"
           V41_MIN_FORWARD_SAMPLES: "0"
           V41_MIN_ENTRY_SCORE: "0"
+          FIXED_ENTRY_ALLOCATION_IDR: "0"
         run: python -m unittest discover -s scripts -p "test_*.py" -v
       - name: Full market scan, V41 predictive pre-mover entries before Top 10 1H / Top 20 24H ranks, live order-flow/news analyst, V36 sizing tiers and Takeshi PnL risk
         run: python scripts/sim_bot.py
