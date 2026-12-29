@@ -674,10 +674,14 @@ def apply_v38_market_intelligence(signals):
     by_symbol = {row.get("symbol"): row for row in signals}
     top24 = sorted(signals, key=lambda x: float(x.get("change_24h_pct", -999)), reverse=True)
     top1 = sorted(signals, key=lambda x: float(x.get("return_1h_pct", -999)), reverse=True)
-    radar = sorted(signals, key=lambda x: float(x.get("v26_accumulation_quality_score", 0)), reverse=True)
+    # Prioritize early-flow/radar candidates for order-book checks; current leaders are not V41 entry targets.
+    radar = sorted(
+        [x for x in signals if x.get("v24_pre_mover_candidate") or float(x.get("v26_accumulation_quality_score", 0) or 0) >= 35],
+        key=lambda x: (float(x.get("v24_whale_flow_score", 0) or 0), float(x.get("v26_accumulation_quality_score", 0) or 0), float(x.get("rvol", 0) or 0)),
+        reverse=True,
+    )
     shortlist, seen = [], set()
-    pool = top24[:V38_TOP_24H_RANK] + top1[:V38_TOP_1H_RANK]
-    pool += [x for x in radar if float(x.get("v26_accumulation_quality_score", 0)) >= 70][:4]
+    pool = radar[:V38_MICROSTRUCTURE_LIMIT] + top24[:V38_TOP_24H_RANK] + top1[:V38_TOP_1H_RANK]
     for row in pool:
         symbol = row.get("symbol")
         if symbol and symbol not in seen and len(shortlist) < V38_MICROSTRUCTURE_LIMIT:
@@ -1733,6 +1737,7 @@ def collect_learning_observations(signals):
                 else:
                     future_mover = any(symbol in row.get("top24h", []) for row in future_rows)
                     sample["label_future_top24h"] = int(future_mover and not item.get("already_top24h", False))
+                    sample["label_future_top20_24h"] = sample["label_future_top24h"]
                     future_top5 = any(symbol in row.get("top5_24h", row.get("top24h", [])[:5]) for row in future_rows)
                     sample["label_future_top5_24h"] = int(future_top5 and not item.get("already_top5_24h", False))
             samples.append(sample)
@@ -1846,6 +1851,7 @@ def collect_learning_observations(signals):
              "tracking_reason": "FLOW/RADAR/MOVER"}
             for x in radar_cohort
         ],
+        "v41_pre_mover_targets": {"top10_1h": True, "top20_24h": True, "entry_must_precede_rank": True},
         "v40_tracking": {
             "candidate_count": len(radar_cohort),
             "tracked_even_without_buy": True,
@@ -1855,7 +1861,7 @@ def collect_learning_observations(signals):
         "pending": kept[-7000:], "samples": samples[-LEARNING_MAX_SAMPLES:],
         "mover_history": mover_history[-300:],
         "newly_labelled_this_scan": added, "last_collection_at": now(),
-        "label_rule": "Forward net returns after costs plus PREMOVER_RADAR labels for entering Top 20 1H/24H within the following horizon; mover rankings are limited to the analyzed Binance Spot USDT universe",
+        "label_rule": "PREMOVER_RADAR candidates are labelled only when they enter Top 10 1H or Top 20 24H after observation; already-ranked candidates are negative for new-entry eligibility. Ranking universe is the analyzed Binance Spot USDT universe.",
         "cost_model": {"fee_per_side_pct": FEE_PER_SIDE * 100, "slippage_per_side_pct": SLIPPAGE_PER_SIDE * 100, "round_trip_pct": 2 * COST * 100},
     }
     previous["market_learning"] = market
@@ -1983,7 +1989,7 @@ def apply_ai_predictions(signals, wallet, market_learning=None):
         gain24 = predict_pattern_probability(samples, signal, 15, "GAIN_24H")
         gain1h = predict_pattern_probability(samples, signal, 15, "GAIN_1H")
         future_top1h = predict_future_mover_probability(samples, signal, 60, "label_future_top1h")
-        future_top24h = predict_future_mover_probability(samples, signal, 1440, "label_future_top24h")
+        future_top24h = predict_future_mover_probability(samples, signal, 1440, "label_future_top20_24h")
         future_top10_1h = predict_future_mover_probability(samples, signal, 60, "label_future_top10_1h")
         future_top20_24h = predict_future_mover_probability(samples, signal, 1440, "label_future_top24h")
         future_top3_1h = predict_future_mover_probability(samples, signal, 60, "label_future_top3_1h")
