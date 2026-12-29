@@ -26,6 +26,10 @@ LEARNING = DATA / "learning.json"
 
 INITIAL_CASH_USD = float(os.getenv("INITIAL_CASH_USD", "100000"))
 MAX_POS = int(os.getenv("MAX_OPEN_POSITIONS", "40"))
+# V41: entry engine remains paused while historical strategy performance is audited.
+V41_ENTRY_ENABLED = os.getenv("V41_ENTRY_ENABLED", "false").lower() in ("1", "true", "yes")
+V41_MIN_ENTRY_PROBABILITY = float(os.getenv("V41_MIN_ENTRY_PROBABILITY", "0.55"))
+V41_MIN_ENTRY_SCORE = float(os.getenv("V41_MIN_ENTRY_SCORE", "72"))
 SL = float(os.getenv("STOP_LOSS_PCT", "1.8")) / 100
 TP = float(os.getenv("TAKE_PROFIT_PCT", "12")) / 100
 FIXED_TP_ENABLED = os.getenv("FIXED_TP_ENABLED", "false").lower() in ("1", "true", "yes")
@@ -1325,8 +1329,8 @@ def learning_report(wallet):
 
     return {
         "updated_at": now(),
-        "agent_version": "36.0",
-        "method": "v36_top10_1h_mover_ranked_entries_tiered_sizing_takeshi_pnl_caps",
+        "agent_version": "41.0",
+        "method": "v41_strategy_repair_capital_protection_forward_validation",
         "learning_description": "Profit factor, average win/loss and expectancy use completed paper trades net of simulated costs. Forward market samples are separate.",
         "not_a_predictive_probability_model": False,
         "day_wib": today,
@@ -1347,6 +1351,17 @@ def learning_report(wallet):
         "total_closed_trades_available": len(trades),
         "open_positions": len(wallet.get("positions", [])),
         "learning_policy": "V36: current Top 10 1H mover rank gates entries; high-sample positive coin/method WR, PF and expectancy qualify for Rp10T; low-sample entries stay at Rp100B; weak mature history is blocked. Takeshi uses a 2% portfolio stop-risk cap and a daily PnL loss cap. Confidence-adjusted historical coin/method metrics inform active-position risk; win rate alone never forces exit. EXIT requires sufficient coin samples, weak PF and expectancy, weak live momentum, and a loss threshold. Confident bearish AI market patterns may veto new entries; forward observations are not trade outcomes.",
+        "v41_strategy_repair": {
+            "status": "ENTRY_PAUSED_FOR_AUDIT" if not V41_ENTRY_ENABLED else "STRICT_ENTRY_GATE_ENABLED",
+            "new_entries_enabled": V41_ENTRY_ENABLED,
+            "minimum_entry_probability": V41_MIN_ENTRY_PROBABILITY,
+            "minimum_entry_score": V41_MIN_ENTRY_SCORE,
+            "strategy_performance_scope": "last_100_completed_paper_trades; net of simulated fees and slippage",
+            "forward_labels_are_not_trade_pnl": True,
+            "capital_protection": "Existing positions remain under Takeshi exit/risk management; no forced portfolio liquidation.",
+            "strategy_performance_last_100": performance,
+            "total_closed_trades_available": len(trades),
+        },
         "entry_gate_config": {"coin_min_closed_trades": MIN_CLOSED_TRADES_FOR_COIN_GATE, "coin_min_profit_factor": COIN_MIN_PROFIT_FACTOR, "global_lookback_trades": GLOBAL_EXPECTANCY_LOOKBACK, "global_min_profit_factor": GLOBAL_MIN_PROFIT_FACTOR, "global_min_expectancy_pct": GLOBAL_MIN_EXPECTANCY_PCT, "ai_market_gate_enabled": AI_MARKET_GATE_ENABLED},
     }
 
@@ -2182,6 +2197,36 @@ def v24_pre_mover_entry_ok(signal):
     return not v24_pre_mover_entry_reasons(signal)
 
 
+def v41_entry_block_reasons(signal):
+    """V41: reject weakly calibrated entries; radar eligibility is never a BUY by itself."""
+    reasons = []
+    if not V41_ENTRY_ENABLED:
+        reasons.append("V41 audit lock: entry baru dijeda; radar dan forward-learning tetap berjalan")
+        return reasons
+    technical = v26_technical_entry_ok(signal)
+    premover = v24_pre_mover_entry_ok(signal)
+    if not (technical or premover):
+        reasons.append("Konfirmasi teknikal/flow tidak lolos")
+    probability = (
+        signal.get("ai_technical_probability_15m") if technical and not premover
+        else signal.get("ai_premover_probability_15m") if premover and not technical
+        else signal.get("ai_rank_score")
+    )
+    try:
+        probability = float(probability)
+    except (TypeError, ValueError):
+        probability = 0.0
+    if probability < V41_MIN_ENTRY_PROBABILITY:
+        reasons.append(f"Probabilitas model {probability:.1%} di bawah ambang V41 {V41_MIN_ENTRY_PROBABILITY:.0%}")
+    if float(signal.get("score", 0) or 0) < V41_MIN_ENTRY_SCORE:
+        reasons.append(f"Skor sinyal di bawah ambang V41 {V41_MIN_ENTRY_SCORE:.0f}")
+    if signal.get("trend_15m") != "BULLISH":
+        reasons.append("Tren 15m belum bullish")
+    if signal.get("trend_1h") == "BEARISH":
+        reasons.append("Tren 1H bearish")
+    return list(dict.fromkeys(reasons))
+
+
 def apply_market_regime_filter(signals):
     """Block fresh entries when BTC confirms a broad 1h + 15m bearish regime."""
     btc = next((item for item in signals if item.get("symbol") == "BTCUSDT"), None)
@@ -2341,6 +2386,11 @@ def open_positions(wallet, signals, rate, price_map, closed_symbols):
     if wallet.get("v33_daily_stop_triggered"):
         print("[V33 RISK STOP] Entries disabled for this WIB day.")
         return
+    if not V41_ENTRY_ENABLED:
+        wallet["v41_entry_status"] = "PAUSED_FOR_STRATEGY_AUDIT"
+        wallet["v41_entry_blocked_at"] = now()
+        print("[V41 CAPITAL PROTECTION] New entries paused; existing positions continue through Takeshi risk management.")
+        return
     opened = {position["symbol"] for position in wallet["positions"]}
     stats_by_symbol = learning_report(wallet).get("symbol_performance", {})
     # V38: target Top 3 1H OR Top 5 24H movers; require live order-flow confirmation.
@@ -2352,7 +2402,8 @@ def open_positions(wallet, signals, rate, price_map, closed_symbols):
          and signal.get("symbol") not in opened
          and signal.get("symbol") not in closed_symbols
          and not recent_stop_cooldown(wallet, signal.get("symbol"))
-         and (v26_technical_entry_ok(signal) or v24_pre_mover_entry_ok(signal))],
+         and (v26_technical_entry_ok(signal) or v24_pre_mover_entry_ok(signal))
+         and not v41_entry_block_reasons(signal)],
         key=lambda item: (
             -int(item.get("mover_1h_rank", 999) or 999),
             bool(item.get("v24_pre_mover_entry_eligible")),
