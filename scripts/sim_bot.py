@@ -2503,6 +2503,7 @@ def v43_swing_entry_eligible(signal):
     """Top-3 24h swing lane: liquid pullback followed by a confirmed rebound."""
     try:
         rank = int(signal.get("mover_24h_rank") or 999)
+        rank1 = int(signal.get("mover_1h_rank") or 999)
         volume = float(signal.get("quote_volume_24h_usdt", signal.get("quote_volume", 0)) or 0)
         pullback = abs(float(signal.get("distance_from_24h_high_pct", 0) or 0))
         rvol = float(signal.get("rvol", 0) or 0)
@@ -2512,7 +2513,7 @@ def v43_swing_entry_eligible(signal):
     except (TypeError, ValueError):
         return False
     return bool(
-        rank <= 3
+        rank <= 3 and rank1 > 1
         and volume >= float(os.getenv("SWING_MIN_24H_QUOTE_VOLUME", "2000000"))
         and 0.4 <= pullback <= float(os.getenv("SWING_MAX_PULLBACK_FROM_HIGH_PCT", "8.0"))
         and (signal.get("rebound_confirmed") or (
@@ -2645,10 +2646,11 @@ def open_positions(wallet, signals, rate, price_map, closed_symbols):
         method_stats = (coin_stats.get("strategy_performance", {}) or {}).get(entry_path, {})
         tier = v36_entry_assessment(coin_stats, method_stats)
         # Historical weakness affects sizing preference, not an absolute entry veto.
-        slot_budget = float(tier["entry_idr"]) if tier["tier"] != "BLOCKED" else V36_LEARNING_ENTRY_IDR
         remaining_slots = max(1, min(MAX_POS - len(wallet["positions"]), len(candidates) - index))
         deployable_cash = max(0.0, float(wallet.get("cash_idr", 0)) - CASH_RESERVE_IDR)
-        slot_budget = min(slot_budget, deployable_cash / remaining_slots)
+        # Divide all deployable cash across qualified candidates, rather than
+        # capping every buy at the old Rp100k learning slot.
+        slot_budget = deployable_cash / remaining_slots
         if deployable_cash <= 0 or slot_budget <= 0:
             print(f"[CASH RESERVE] Rp{CASH_RESERVE_IDR:,.0f} minimum cash reserve reached.")
             break
@@ -3131,16 +3133,16 @@ def main():
             "closed_candles_only": True,
             "scan_interval_minutes": 5,
             "strategy_version": "V31_BALANCED_MOMENTUM_RISK_OFF_RECOVERY",
-            "entry_methods": ["PREMOVER_WHALE_FLOW", "DUAL_CONFIRMATION"],
-            "technical_lane": "SUPPORTING_CONFIRMATION_ONLY_NEVER_STANDALONE",
-            "premover_lane": "MANDATORY_PREMOVER_WHALE_FLOW_WITH_RISING_TAKER_BUY_AND_QUOTE_ACCELERATION",
+            "entry_methods": ["TECHNICAL", "PREMOVER_WHALE_FLOW", "DUAL_CONFIRMATION", "SWING_PULLBACK_REBOUND"],
+            "technical_lane": "INDEPENDENT_ENTRY_LANE_ALLOWED",
+            "premover_lane": "OPTIONAL_INDEPENDENT_EARLY_FLOW_LANE",
             "mover_ranking_size": 20,
             "premover_rvol_is_hard_gate": False,
-            "technical_only_entry_allowed": False,
-            "rising_order_flow_required": True,
+            "technical_only_entry_allowed": True,
+            "rising_order_flow_required": False,
             "max_orderbook_spread_pct_for_entry": 0.10,
             "mover_radar_enabled": True,
-            "premover_entry_is_relaxed": False,
+            "premover_entry_is_relaxed": True,
             "v24_pre_mover_enabled": V24_PREMOVER_ENABLED,
             "v24_whale_flow_is_proxy_not_wallet_identity": True,
             "v24_min_whale_score": V24_MIN_WHALE_SCORE,
