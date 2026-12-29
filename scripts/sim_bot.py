@@ -205,7 +205,7 @@ def default_wallet(rate):
     stamp = now()
     return {
         "schema_version": 2,
-        "agent_version": "35.0",
+        "agent_version": "36.0",
         "currency": "IDR",
         "initial_cash_usd": INITIAL_CASH_USD,
         "initial_usd_idr": round(rate, 2),
@@ -1014,7 +1014,7 @@ def learning_report(wallet):
 
     return {
         "updated_at": now(),
-        "agent_version": "35.0",
+        "agent_version": "36.0",
         "method": "v36_top10_1h_mover_ranked_entries_tiered_sizing_takeshi_pnl_caps",
         "learning_description": "Profit factor, average win/loss and expectancy use completed paper trades net of simulated costs. Forward market samples are separate.",
         "not_a_predictive_probability_model": False,
@@ -2329,7 +2329,7 @@ def main():
 
     save(SIGNALS, {
         "generated_at": now(),
-        "agent_version": "35.0",
+        "agent_version": "36.0",
         "currency": "IDR",
         "usd_idr": round(rate, 2),
         "universe_pairs_considered": universe_count,
