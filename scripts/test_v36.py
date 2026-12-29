@@ -9,7 +9,23 @@ from sim_bot import (
     V36_LEARNING_ENTRY_IDR,
     v36_entry_assessment,
     v36_is_top10_1h_mover,
+    v38_is_priority_mover,
+    v38_orderbook_is_confirmed,
 )
+
+
+class V38MoverIntelligenceTests(unittest.TestCase):
+    def test_only_top_three_1h_or_top_five_24h_are_priority(self):
+        self.assertTrue(v38_is_priority_mover({"mover_1h_rank": 1, "mover_24h_rank": 20}))
+        self.assertTrue(v38_is_priority_mover({"mover_1h_rank": 4, "mover_24h_rank": 5}))
+        self.assertFalse(v38_is_priority_mover({"mover_1h_rank": 4, "mover_24h_rank": 6}))
+        self.assertFalse(v38_is_priority_mover({"mover_1h_rank": 11, "mover_24h_rank": None}))
+
+    def test_orderbook_requires_spread_depth_and_aggressive_buy(self):
+        self.assertTrue(v38_orderbook_is_confirmed(0.2, 55, 56))
+        self.assertFalse(v38_orderbook_is_confirmed(0.5, 55, 56))
+        self.assertFalse(v38_orderbook_is_confirmed(0.2, 49, 56))
+        self.assertFalse(v38_orderbook_is_confirmed(0.2, 55, 48))
 
 
 class V36Top10MoverTests(unittest.TestCase):
