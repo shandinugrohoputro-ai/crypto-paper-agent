@@ -802,9 +802,7 @@ def build_v38_ai_market_brief(signals, wallet, market_news):
             decision = "WAIT · BTC RISK-OFF"
             reasons = ["Pasar luas sedang risk-off; tunggu pemulihan yang terkonfirmasi."]
         else:
-            path = "DUAL_CONFIRMATION" if technical_ok and premover_ok else (
-                "TECHNICAL" if technical_ok else "PREMOVER_WHALE_FLOW"
-            )
+            path = "DUAL_CONFIRMATION" if technical_ok else "PREMOVER_WHALE_FLOW"
             coin = stats_by_symbol.get(symbol, {})
             method = (coin.get("strategy_performance", {}) or {}).get(path, {})
             tier = v36_entry_assessment(coin, method)
@@ -2208,8 +2206,9 @@ def v24_pre_mover_entry_reasons(signal):
         reasons.append("Belum ada kombinasi arus beli awal yang cukup")
     if flow_score < V24_MIN_WHALE_SCORE:
         reasons.append("Flow score di bawah ambang PRE-MOVER")
-    if not ((taker >= 54 and (delta >= 1.0 or accel >= 1.25)) or (taker >= 58 and accel >= 1.0) or (delta >= 5.0 and accel >= 1.0)):
-        reasons.append("Tekanan beli dan akselerasi belum sinkron")
+    # V43: flow must be demonstrably strengthening; high buy share alone is not enough.
+    if not (taker >= V24_MIN_BUY_PRESSURE and delta >= V24_MIN_BUY_PRESSURE_DELTA and accel >= V24_MIN_QUOTE_ACCELERATION):
+        reasons.append("Order flow belum meningkat: taker-buy, delta tekanan beli, dan akselerasi volume wajib lolos bersama")
     if signal.get("market_risk_off", False) and not risk_off_exception:
         reasons.append("BTC risk-off: belum memenuhi syarat recovery V31")
     if signal.get("premover_learning_blocked", False) or signal.get("learning_blocked", False):
@@ -2259,7 +2258,8 @@ def v42_premover_whale_assessment(signal):
     try: ranked = int(signal.get("mover_1h_rank") or 999) <= 10 or int(signal.get("mover_24h_rank") or 999) <= 20
     except (TypeError, ValueError): ranked = False
     whale = flow >= 85 and taker >= 60 and delta >= 1 and accel >= 1.5
-    eligible = (not ranked and score >= 72 and flow >= 70 and taker >= 56 and accel >= 1.15 and -0.5 <= ret15 <= 2.8 and change24 <= 20 and (trend15 or signal.get("trigger_5m_confirmed", False)))
+    # V43: mandatory rising buy pressure before either mover ranking; no late entry.
+    eligible = (not ranked and score >= 72 and flow >= 70 and taker >= 56 and delta >= 1.0 and accel >= 1.15 and -0.5 <= ret15 <= 2.8 and change24 <= 20 and (trend15 or signal.get("trigger_5m_confirmed", False)))
     reasons = [label for ok,label in [(flow>=70,"whale-flow kuat"),(taker>=56,"taker-buy dominan"),(delta>=1,"tekanan beli meningkat"),(accel>=1.15,"quote-volume berakselerasi"),(rvol>=1,"RVOL mendukung"),(trend15,"tren 15m bullish"),(trend1h,"tren 1H bullish"),(compression<=3,"harga masih terkompresi")] if ok]
     return {"score":score,"eligible":bool(eligible),"ranked_target_already":bool(ranked),"whale_alert":bool(whale),"whale_alert_level":"STRONG" if whale else ("WATCH" if flow>=70 and taker>=56 else "LOW"),"flow_score":flow,"buy_pressure_pct":taker,"buy_pressure_delta_pct":delta,"quote_acceleration":accel,"rvol":rvol,"return_15m_pct":ret15,"change_24h_pct":change24,"reasons":reasons,"data_note":"Whale-flow proxy dari taker trades/volume/order book publik; bukan identifikasi wallet whale."}
 def v41_pre_mover_prediction(signal):
@@ -2294,23 +2294,18 @@ def v41_pre_mover_prediction(signal):
 
 
 def v41_orderflow_entry_ok(signal):
-    """V41: order-book confirmation is preferred, not an absolute veto for strong technical pre-movers."""
-    if signal.get("v38_orderbook_confirmed", False):
-        return True
-    # A technical setup may pass without full book confirmation only when the observed spread
-    # is exceptionally tight and independent buy-pressure/volume acceleration both confirm.
-    if not v26_technical_entry_ok(signal) or not signal.get("v38_orderbook_checked", False):
-        return False
-    spread = signal.get("v38_orderbook_spread_pct")
-    if spread is None:
-        return False
+    """V43: every entry requires rising public taker-buy flow before mover rank membership."""
     try:
-        spread = float(spread)
         buy_pressure = float(signal.get("buy_pressure_pct", 0) or 0)
-        acceleration = float(signal.get("v24_quote_volume_acceleration_15m", 0) or 0)
+        delta = float(signal.get("buy_pressure_change_pct", 0) or 0)
+        acceleration = float(signal.get("v26_quote_acceleration_3x5m", signal.get("v24_quote_volume_acceleration_15m", 0)) or 0)
+        flow_score = float(signal.get("v24_whale_flow_score", 0) or 0)
     except (TypeError, ValueError):
         return False
-    return spread <= 0.10 and buy_pressure >= 54 and acceleration >= 1.25
+    return (buy_pressure >= max(56.0, V24_MIN_BUY_PRESSURE)
+            and delta >= max(1.0, V24_MIN_BUY_PRESSURE_DELTA)
+            and acceleration >= max(1.15, V24_MIN_QUOTE_ACCELERATION)
+            and flow_score >= 70.0)
 
 
 def v41_entry_block_reasons(signal):
@@ -2324,8 +2319,12 @@ def v41_entry_block_reasons(signal):
         reasons.append(prediction["reason"])
     technical = v26_technical_entry_ok(signal)
     premover = v24_pre_mover_entry_ok(signal)
-    if not (technical or premover):
-        reasons.append("Konfirmasi teknikal/flow tidak lolos")
+    if not premover:
+        reasons.append("PRE-MOVER + WHALE FLOW wajib lolos; teknikal tidak boleh menjadi jalur entry mandiri")
+    elif technical:
+        signal["entry_path"] = "DUAL_CONFIRMATION"
+    else:
+        signal["entry_path"] = "PREMOVER_WHALE_FLOW"
     if float(signal.get("score", 0) or 0) < V41_MIN_ENTRY_SCORE:
         reasons.append(f"Skor sinyal di bawah ambang V41 {V41_MIN_ENTRY_SCORE:.0f}")
     if signal.get("trend_15m") != "BULLISH" and not v31_risk_off_recovery_eligible(signal):
@@ -2510,7 +2509,7 @@ def open_positions(wallet, signals, rate, price_map, closed_symbols):
          and signal.get("symbol") not in opened
          and signal.get("symbol") not in closed_symbols
          and not recent_stop_cooldown(wallet, signal.get("symbol"))
-         and (v26_technical_entry_ok(signal) or v24_pre_mover_entry_ok(signal))
+         and v24_pre_mover_entry_ok(signal)
          and not v41_entry_block_reasons(signal)],
         key=lambda item: (
             -float((item.get("v41_pre_mover_prediction") or {}).get("probability", 0) or 0),
@@ -2907,11 +2906,11 @@ def main():
         signal["v26_technical_entry_eligible"] = not technical_reasons
         signal["v24_pre_mover_filter_reasons"] = v24_reasons
         signal["v26_technical_filter_reasons"] = technical_reasons
-        signal["entry_eligible"] = not technical_reasons or not v24_reasons
+        # V43: PRE-MOVER + rising WHALE FLOW is mandatory; technical is optional support only.
+        signal["entry_eligible"] = not v24_reasons
         signal["entry_path"] = (
             "DUAL_CONFIRMATION" if not technical_reasons and not v24_reasons else
-            ("TECHNICAL" if not technical_reasons else
-             ("PREMOVER_WHALE_FLOW" if not v24_reasons else None))
+            ("PREMOVER_WHALE_FLOW" if not v24_reasons else None)
         )
         signal["entry_filter_reasons"] = technical_reasons if technical_reasons else v24_reasons
         signal["v28_premover_tier"] = signal.get("v28_premover_tier", "PRE-MOVER EARLY")
