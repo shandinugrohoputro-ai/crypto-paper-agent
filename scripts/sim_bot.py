@@ -2936,9 +2936,26 @@ def main():
     ai_market_brief = build_v38_ai_market_brief(signals, wallet, v38_news_state)
 
 
+    radar_rows = []
+    for item in signals:
+        assessment = v42_premover_whale_assessment(item)
+        item["v42_radar"] = assessment
+        radar_rows.append({"timestamp":now(),"symbol":item.get("symbol"),"radar_score":assessment["score"],
+            "eligible":assessment["eligible"],"whale_alert":assessment["whale_alert"],
+            "whale_alert_level":assessment["whale_alert_level"],"flow_score":assessment["flow_score"],
+            "buy_pressure_pct":assessment["buy_pressure_pct"],"quote_acceleration":assessment["quote_acceleration"],
+            "rvol":assessment["rvol"],"return_15m_pct":assessment["return_15m_pct"],
+            "change_24h_pct":assessment["change_24h_pct"],"mover_1h_rank":item.get("mover_1h_rank"),
+            "mover_24h_rank":item.get("mover_24h_rank")})
+    history = wallet.setdefault("v42_radar_observations", [])
+    history.extend(radar_rows)
+    wallet["v42_radar_observations"] = history[-3000:]
     save(SIGNALS, {
         "generated_at": now(),
-        "agent_version": "41.0",
+        "agent_version": "42.0",
+        "v42_radar_summary": {"candidates":sum(1 for x in radar_rows if x["eligible"]),
+            "strong_whale_alerts":sum(1 for x in radar_rows if x["whale_alert"]),
+            "tracked_this_scan":len(radar_rows)},
         "ai_market_brief": ai_market_brief,
         "currency": "IDR",
         "usd_idr": round(rate, 2),
