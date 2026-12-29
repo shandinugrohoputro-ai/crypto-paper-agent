@@ -146,7 +146,7 @@ class V17StrategyTests(unittest.TestCase):
                 "ai_future_top10_1h_probability": 0.25, "ai_future_top10_1h_samples": 60,
                 "ai_future_top20_24h_probability": 0.30, "ai_future_top20_24h_samples": 60,
             })
-        with patch.object(sim_bot, "FIXED_ENTRY_ALLOCATION_IDR", 0), patch.object(sim_bot, "V36_LEARNING_ENTRY_IDR", 30000), patch.object(sim_bot, "V34_FIXED_SL_PCT", 0.01):
+        with patch.object(sim_bot, "FIXED_ENTRY_ALLOCATION_IDR", 0), patch.object(sim_bot, "CASH_RESERVE_IDR", 100000), patch.object(sim_bot, "V36_LEARNING_ENTRY_IDR", 30000), patch.object(sim_bot, "V34_FIXED_SL_PCT", 0.01):
             sim_bot.open_positions(wallet, signals, 16000, {}, set())
         self.assertEqual(len(wallet["positions"]), 3)
         self.assertAlmostEqual(wallet["cash_idr"], 100000, delta=1)
@@ -162,7 +162,7 @@ class V17StrategyTests(unittest.TestCase):
             "ai_future_top20_24h_probability": 0.40, "ai_future_top20_24h_samples": 60,
             "ai_technical_probability_15m": 0.70, "strategy": "MOMENTUM",
         }
-        with patch.object(sim_bot, "FIXED_ENTRY_ALLOCATION_IDR", 0), patch.object(sim_bot, "V36_LEARNING_ENTRY_IDR", 1400000000):
+        with patch.object(sim_bot, "FIXED_ENTRY_ALLOCATION_IDR", 0), patch.object(sim_bot, "CASH_RESERVE_IDR", 100000), patch.object(sim_bot, "V36_LEARNING_ENTRY_IDR", 1400000000):
             sim_bot.open_positions(wallet, [signal], 16000, {}, set())
         self.assertEqual(len(wallet["positions"]), 1)
         self.assertAlmostEqual(wallet["positions"][0]["allocation_idr"], 111999900000, delta=1000)
